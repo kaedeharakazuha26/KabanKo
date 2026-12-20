@@ -6,9 +6,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -21,15 +26,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(KaBankoException.class)
     public ResponseEntity<ApiErrorResponse> handleKaBankoException(KaBankoException ex) {
-        HttpStatus status = ex.getStatus();
-        ApiErrorResponse body = new ApiErrorResponse(
-                Instant.now(),
-                status.value(),
-                status.getReasonPhrase(),
-                ex.getMessage(),
-                ex.getWittyMessage()
-        );
-        return ResponseEntity.status(status).body(body);
+        return buildError(ex.getStatus(), ex.getMessage(), ex.getWittyMessage(), null);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -43,41 +40,93 @@ public class GlobalExceptionHandler {
                 ? InvalidAmountException.WITTY_MESSAGE
                 : "Double-check your inputs — even imaginary banking needs valid details.";
 
-        HttpStatus status = HttpStatus.BAD_REQUEST;
-        ApiErrorResponse body = new ApiErrorResponse(
-                Instant.now(),
-                status.value(),
-                status.getReasonPhrase(),
-                "Validation failed.",
-                wittyMessage,
-                fieldErrors
-        );
-        return ResponseEntity.status(status).body(body);
+        return buildError(HttpStatus.BAD_REQUEST, "Validation failed.", wittyMessage, fieldErrors);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiErrorResponse> handleUnreadableBody(HttpMessageNotReadableException ex) {
-        HttpStatus status = HttpStatus.BAD_REQUEST;
-        ApiErrorResponse body = new ApiErrorResponse(
-                Instant.now(),
-                status.value(),
-                status.getReasonPhrase(),
+        return buildError(
+                HttpStatus.BAD_REQUEST,
                 "Malformed request body.",
-                "We couldn't read that request. Send clean JSON and try again."
+                "We couldn't read that request. Send clean JSON and try again.",
+                null
         );
-        return ResponseEntity.status(status).body(body);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleNoResourceFound(NoResourceFoundException ex) {
+        return buildError(
+                HttpStatus.NOT_FOUND,
+                "Resource not found.",
+                ResourceNotFoundException.WITTY_MESSAGE,
+                null
+        );
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+        return buildError(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "HTTP method " + ex.getMethod() + " is not supported for this endpoint.",
+                "Right vault, wrong door. Try a different HTTP method.",
+                null
+        );
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiErrorResponse> handleMissingRequestParameter(MissingServletRequestParameterException ex) {
+        return buildError(
+                HttpStatus.BAD_REQUEST,
+                "Required query parameter '" + ex.getParameterName() + "' is missing.",
+                "You forgot a required detail. Even imaginary tellers need the full slip.",
+                null
+        );
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex) {
+        return buildError(
+                HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                "Unsupported content type: " + ex.getContentType(),
+                "We only speak JSON at this counter.",
+                null
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return buildError(
+                HttpStatus.BAD_REQUEST,
+                "Invalid value for parameter '" + ex.getName() + "'.",
+                "That value doesn't fit the slot. Check the format and try again.",
+                null
+        );
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpectedException(Exception ex) {
         log.error("Unhandled exception in KabanKo API", ex);
-        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
+        return buildError(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected error occurred.",
+                "Something tripped in the vault. No money was harmed.",
+                null
+        );
+    }
+
+    private ResponseEntity<ApiErrorResponse> buildError(
+            HttpStatus status,
+            String message,
+            String wittyMessage,
+            Map<String, String> fieldErrors
+    ) {
         ApiErrorResponse body = new ApiErrorResponse(
                 Instant.now(),
                 status.value(),
                 status.getReasonPhrase(),
-                "An unexpected error occurred.",
-                "Something tripped in the vault. No money was harmed."
+                message,
+                wittyMessage,
+                fieldErrors
         );
         return ResponseEntity.status(status).body(body);
     }

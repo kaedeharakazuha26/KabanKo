@@ -1,5 +1,6 @@
 package com.kabanko.domain.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.kabanko.domain.enums.AccountStatus;
 import com.kabanko.domain.enums.UserRole;
 import jakarta.persistence.Column;
@@ -27,6 +28,7 @@ public class User {
     @Column(name = "username", nullable = false, unique = true, length = 100, updatable = false)
     private String username;
 
+    @JsonIgnore
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
@@ -94,6 +96,7 @@ public class User {
         return username;
     }
 
+    @JsonIgnore
     public String getPasswordHash() {
         return passwordHash;
     }
