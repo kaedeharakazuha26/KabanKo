@@ -7,8 +7,8 @@ CREATE TABLE users (
     role VARCHAR(32) NOT NULL,
     status VARCHAR(32) NOT NULL,
     token_version INT NOT NULL DEFAULT 0,
-    created_at TIMESTAMPTZ NOT NULL,
-    updated_at TIMESTAMPTZ NOT NULL
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL
 );
 
 CREATE TABLE bank_accounts (
@@ -17,8 +17,8 @@ CREATE TABLE bank_accounts (
     account_number VARCHAR(32) NOT NULL UNIQUE,
     balance NUMERIC(19,2) NOT NULL DEFAULT 0.00 CHECK (balance >= 0),
     status VARCHAR(32) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL,
-    updated_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL,
     CONSTRAINT fk_bank_accounts_user FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
@@ -31,7 +31,7 @@ CREATE TABLE transactions (
     amount NUMERIC(19,2) NOT NULL CHECK (amount > 0),
     status VARCHAR(32) NOT NULL,
     note VARCHAR(200),
-    created_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
     CONSTRAINT fk_transactions_source_account FOREIGN KEY (source_account_id) REFERENCES bank_accounts(id),
     CONSTRAINT fk_transactions_destination_account FOREIGN KEY (destination_account_id) REFERENCES bank_accounts(id)
 );
@@ -43,7 +43,7 @@ CREATE TABLE transaction_entries (
     entry_type VARCHAR(16) NOT NULL,
     amount NUMERIC(19,2) NOT NULL,
     balance_after NUMERIC(19,2) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
     CONSTRAINT fk_transaction_entries_transaction FOREIGN KEY (transaction_id) REFERENCES transactions(id),
     CONSTRAINT fk_transaction_entries_account FOREIGN KEY (account_id) REFERENCES bank_accounts(id)
 );
@@ -55,7 +55,7 @@ CREATE TABLE account_security_logs (
     event_type VARCHAR(64) NOT NULL,
     ip_address VARCHAR(64),
     details VARCHAR(500),
-    created_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
     CONSTRAINT fk_account_security_logs_user FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
