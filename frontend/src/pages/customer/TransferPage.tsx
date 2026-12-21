@@ -21,6 +21,7 @@ import {
   formatManilaDateTime,
   formatPhp,
   MAX_NOTE_LENGTH,
+  normalizePhMobile,
   parseMoneyToCents,
   validateTransactionAmount,
 } from '../../lib/format';
@@ -77,16 +78,16 @@ export function TransferPage() {
     setApiError(null);
     setAccountError(null);
 
-    const normalized = accountNumberInput.trim().toUpperCase();
-    if (!normalized) {
-      setAccountError('Recipient account number is required.');
+    const mobileCheck = normalizePhMobile(accountNumberInput);
+    if (!mobileCheck.valid || !mobileCheck.normalized) {
+      setAccountError(mobileCheck.error ?? 'Recipient mobile number is required.');
       return;
     }
 
     setLookingUp(true);
     try {
       const { data } = await api.get<RecipientLookupResponse>('/customer/accounts/lookup', {
-        params: { accountNumber: normalized },
+        params: { accountNumber: mobileCheck.normalized },
       });
       setRecipient(data);
       setAccountNumberInput(data.accountNumber);
@@ -287,9 +288,9 @@ export function TransferPage() {
               <input
                 id="transfer-recipient-account"
                 name="recipientAccountNumber"
-                type="text"
+                type="tel"
+                inputMode="tel"
                 autoComplete="off"
-                autoCapitalize="characters"
                 value={accountNumberInput}
                 onChange={(event) => {
                   setAccountNumberInput(event.target.value);
@@ -298,8 +299,8 @@ export function TransferPage() {
                 }}
                 aria-invalid={Boolean(accountError)}
                 aria-describedby={accountError ? 'transfer-account-error' : 'transfer-account-hint'}
-                placeholder="KBK-XXXX-XXXX"
-                className="mt-1.5 block min-h-[48px] w-full rounded-lg border border-border-control bg-surface-card px-3.5 font-mono text-base font-semibold tracking-wide text-ink uppercase tabular-nums placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-ink-subtle focus:border-brand"
+                placeholder="0917 123 4567"
+                className="mt-1.5 block min-h-[48px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 px-3.5 font-mono text-base font-semibold tracking-wide text-ink tabular-nums placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-subtle focus:border-brand focus:bg-white"
               />
               {accountError ? (
                 <p id="transfer-account-error" className="mt-1.5 text-xs font-medium text-danger-text">
@@ -307,7 +308,7 @@ export function TransferPage() {
                 </p>
               ) : (
                 <p id="transfer-account-hint" className="mt-1.5 text-xs text-ink-muted">
-                  Enter an active customer account number other than your own
+                  Enter an active PH mobile number (+63 or 09, spaces/dashes okay) other than your own
                   {user?.accountNumber ? ` (${user.accountNumber})` : ''}.
                 </p>
               )}

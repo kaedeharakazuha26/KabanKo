@@ -19,6 +19,7 @@ import com.kabanko.exception.ResourceNotFoundException;
 import com.kabanko.repository.BankAccountRepository;
 import com.kabanko.repository.TransactionEntryRepository;
 import com.kabanko.repository.TransactionRepository;
+import com.kabanko.util.PhilippineMobileNumber;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -373,11 +374,11 @@ public class CustomerBankingService {
         if (rawAccountNumber == null || rawAccountNumber.isBlank()) {
             throw new KaBankoException(
                     HttpStatus.BAD_REQUEST,
-                    "Recipient account number is required.",
-                    "Give us an account number before asking the vault to move money."
+                    "Recipient mobile number is required.",
+                    "Give us a PH mobile number before asking the vault to move money."
             );
         }
-        return rawAccountNumber.trim().toUpperCase(Locale.ROOT);
+        return PhilippineMobileNumber.normalize(rawAccountNumber);
     }
 
     private static String normalizeNote(String rawNote) {

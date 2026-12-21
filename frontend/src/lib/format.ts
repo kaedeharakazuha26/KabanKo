@@ -181,3 +181,39 @@ export function validateTransactionAmount(raw: string): AmountValidationResult {
     normalizedAmount: centsToDecimalString(cents),
   };
 }
+
+export interface PhMobileValidationResult {
+  valid: boolean;
+  normalized?: string;
+  error?: string;
+}
+
+/**
+ * Validates and normalizes Philippine mobile numbers into canonical 11-digit `09XXXXXXXXX`.
+ * Accepts `09171234567`, `+639171234567`, `639171234567`, `9171234567`, and formatted spaces/hyphens.
+ */
+export function normalizePhMobile(raw: string): PhMobileValidationResult {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { valid: false, error: 'Mobile number is required.' };
+  }
+
+  const compact = trimmed.replace(/[\s\-().]+/g, '');
+  let candidate = compact;
+  if (compact.startsWith('+63')) {
+    candidate = `0${compact.slice(3)}`;
+  } else if (compact.startsWith('63') && compact.length === 12) {
+    candidate = `0${compact.slice(2)}`;
+  } else if (compact.startsWith('9') && compact.length === 10) {
+    candidate = `0${compact}`;
+  }
+
+  if (!/^09\d{9}$/.test(candidate)) {
+    return {
+      valid: false,
+      error: 'Enter a valid Philippine mobile number (e.g. 09171234567 or +639171234567).',
+    };
+  }
+
+  return { valid: true, normalized: candidate };
+}

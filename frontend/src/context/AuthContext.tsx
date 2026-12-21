@@ -118,6 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       firstName: payload.firstName.trim(),
       lastName: payload.lastName.trim(),
       username: payload.username.trim(),
+      mobileNumber: payload.mobileNumber.trim(),
       password: payload.password,
     });
     sessionEpochRef.current += 1;

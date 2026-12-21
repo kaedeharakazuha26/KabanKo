@@ -36,6 +36,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
@@ -53,6 +54,7 @@ class AdminModuleIntegrationTest {
 
     private static final Instant FIXED_NOW = Instant.parse("2026-12-21T02:00:00Z"); // 2026-12-21 10:00 Asia/Manila
     private static final ZoneId MANILA_ZONE = ZoneId.of("Asia/Manila");
+    private static final AtomicInteger MOBILE_SEQ = new AtomicInteger(0);
 
     @Autowired
     private MockMvc mockMvc;
@@ -757,6 +759,7 @@ class AdminModuleIntegrationTest {
     }
 
     private CustomerSession registerCustomer(String firstName, String lastName, String username) throws Exception {
+        String mobileNumber = String.format("09173%06d", MOBILE_SEQ.incrementAndGet());
         MvcResult result = mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -764,9 +767,10 @@ class AdminModuleIntegrationTest {
                                   "firstName": "%s",
                                   "lastName": "%s",
                                   "username": "%s",
+                                  "mobileNumber": "%s",
                                   "password": "Password123!"
                                 }
-                                """.formatted(firstName, lastName, username)))
+                                """.formatted(firstName, lastName, username, mobileNumber)))
                 .andExpect(status().isCreated())
                 .andReturn();
 

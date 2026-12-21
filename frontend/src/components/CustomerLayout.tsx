@@ -88,7 +88,7 @@ export function CustomerLayout() {
                 Share your kaban
               </p>
               <p className="mt-0.5 text-[11px] leading-snug text-ink-muted">
-                Send this number to receive peso transfers.
+                Share your PH mobile number to receive transfers.
               </p>
               <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-white px-2.5 py-1.5">
                 <span className="truncate font-mono text-xs font-bold text-ink tabular-nums">

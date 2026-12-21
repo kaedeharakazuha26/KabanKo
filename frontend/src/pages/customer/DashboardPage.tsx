@@ -193,7 +193,7 @@ export function DashboardPage() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-emerald-100">Account No.</span>
+                  <span className="text-xs font-medium text-emerald-100">Mobile / Account No.</span>
                   <button
                     type="button"
                     onClick={handleCopyAccount}

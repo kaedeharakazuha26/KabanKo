@@ -9,4 +9,8 @@ public class DuplicateResourceException extends KaBankoException {
     public DuplicateResourceException(String message) {
         super(HttpStatus.CONFLICT, message, WITTY_MESSAGE);
     }
+
+    public DuplicateResourceException(String message, String wittyMessage) {
+        super(HttpStatus.CONFLICT, message, wittyMessage);
+    }
 }
