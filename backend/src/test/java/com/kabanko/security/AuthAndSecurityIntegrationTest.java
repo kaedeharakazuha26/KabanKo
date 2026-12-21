@@ -11,6 +11,8 @@ import com.kabanko.exception.AccountDisabledException;
 import com.kabanko.repository.AccountSecurityLogRepository;
 import com.kabanko.repository.BankAccountRepository;
 import com.kabanko.repository.UserRepository;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -25,6 +27,9 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -60,6 +65,9 @@ class AuthAndSecurityIntegrationTest {
 
     @Autowired
     private AccountSecurityLogRepository accountSecurityLogRepository;
+
+    @Autowired
+    private JwtProperties jwtProperties;
 
     @TestConfiguration
     static class TestAdminEndpointConfig {
@@ -420,6 +428,107 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"))
                 .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, containsString("POST")));
+    }
+
+    @Test
+    void publicEndpoints_ignoreStaleInvalidBearerToken() throws Exception {
+        String staleHeader = "Bearer stale.invalid.token";
+
+        mockMvc.perform(get("/api/health")
+                        .header(HttpHeaders.AUTHORIZATION, staleHeader))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+
+        mockMvc.perform(post("/api/auth/register")
+                        .header(HttpHeaders.AUTHORIZATION, staleHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName": "Stale",
+                                  "lastName": "Caller",
+                                  "username": "stale.caller",
+                                  "password": "ValidPassword1!"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.token").isNotEmpty());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .header(HttpHeaders.AUTHORIZATION, staleHeader)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "stale.caller",
+                                  "password": "ValidPassword1!"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty());
+    }
+
+    @Test
+    void protectedEndpoint_rejectsEmptyMalformedAndExpiredBearerTokensWith401() throws Exception {
+        mockMvc.perform(get("/api/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer "))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer not-a-jwt"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
+
+        Instant now = Instant.now();
+        String expiredToken = Jwts.builder()
+                .subject("admin")
+                .claim("uid", 1L)
+                .claim("role", UserRole.ADMIN.name())
+                .claim("ver", 0)
+                .issuedAt(Date.from(now.minusSeconds(7200)))
+                .expiration(Date.from(now.minusSeconds(60)))
+                .signWith(Keys.hmacShaKeyFor(jwtProperties.getSecret().getBytes(StandardCharsets.UTF_8)), Jwts.SIG.HS256)
+                .compact();
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + expiredToken))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
+    }
+
+    @Test
+    void login_unknownUsername_recordsLoginFailedWithNullUser_andWrongPasswordOnDisabledReturns401() throws Exception {
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "username": "Ghost.User", "password": "AnyPassword1!" }
+                                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.wittyMessage").value("Nice try. That's not your password."));
+
+        List<AccountSecurityLog> ghostLogs = accountSecurityLogRepository.findAll().stream()
+                .filter(log -> "ghost.user".equals(log.getUsernameAttempted()))
+                .toList();
+        assertThat(ghostLogs).hasSize(1);
+        assertThat(ghostLogs.get(0).getUser()).isNull();
+        assertThat(ghostLogs.get(0).getEventType()).isEqualTo(SecurityEventType.LOGIN_FAILED);
+
+        registerCustomer("Nora", "DisabledWrong", "nora.disabled", "CorrectPass1!");
+        User nora = userRepository.findByUsernameIgnoreCase("nora.disabled").orElseThrow();
+        nora.deactivate();
+        userRepository.saveAndFlush(nora);
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "username": "nora.disabled", "password": "WrongPassword9!" }
+                                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.wittyMessage").value("Nice try. That's not your password."));
     }
 
     private String registerCustomer(String firstName, String lastName, String username, String password) throws Exception {
