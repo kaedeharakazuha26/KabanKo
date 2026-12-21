@@ -10,8 +10,8 @@ import {
   EyeOff,
   Loader2,
   Lock,
+  Mail,
   Phone,
-  User,
 } from 'lucide-react';
 import { AuthShell } from '../components/AuthShell';
 import { SessionLoadingScreen } from '../components/ProtectedRoute';
@@ -22,27 +22,29 @@ import { COPY } from '../lib/copy';
 import { copyToClipboard, formatPhp, normalizePhMobile } from '../lib/format';
 import type { AuthResponse, ExtractedApiError } from '../types/api';
 
-const USERNAME_PATTERN = /^[A-Za-z0-9._-]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface RegisterFieldErrors {
   firstName?: string;
   lastName?: string;
-  username?: string;
+  email?: string;
   mobileNumber?: string;
   password?: string;
+  confirmPassword?: string;
 }
 
 function validateRegisterForm(values: {
   firstName: string;
   lastName: string;
-  username: string;
+  email: string;
   mobileNumber: string;
   password: string;
+  confirmPassword: string;
 }): RegisterFieldErrors {
   const errors: RegisterFieldErrors = {};
   const firstName = values.firstName.trim();
   const lastName = values.lastName.trim();
-  const username = values.username.trim();
+  const email = values.email.trim();
 
   if (!firstName) {
     errors.firstName = 'First name is required.';
@@ -56,12 +58,12 @@ function validateRegisterForm(values: {
     errors.lastName = 'Last name must not exceed 100 characters.';
   }
 
-  if (!username) {
-    errors.username = 'Username is required.';
-  } else if (username.length < 3 || username.length > 50) {
-    errors.username = 'Username must be between 3 and 50 characters.';
-  } else if (!USERNAME_PATTERN.test(username)) {
-    errors.username = 'Username may only contain letters, numbers, dots, underscores, and hyphens.';
+  if (!email) {
+    errors.email = 'Email address is required.';
+  } else if (email.length > 100) {
+    errors.email = 'Email address must not exceed 100 characters.';
+  } else if (!EMAIL_PATTERN.test(email)) {
+    errors.email = 'Enter a valid email address.';
   }
 
   const mobileCheck = normalizePhMobile(values.mobileNumber);
@@ -77,6 +79,12 @@ function validateRegisterForm(values: {
     errors.password = 'Password must not exceed 100 characters.';
   }
 
+  if (!values.confirmPassword) {
+    errors.confirmPassword = 'Please confirm your password.';
+  } else if (values.confirmPassword !== values.password) {
+    errors.confirmPassword = 'Passwords do not match.';
+  }
+
   return errors;
 }
 
@@ -86,10 +94,12 @@ export function RegisterPage() {
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<ExtractedApiError | null>(null);
   const [fieldErrors, setFieldErrors] = useState<RegisterFieldErrors>({});
@@ -117,9 +127,10 @@ export function RegisterPage() {
     const validationErrors = validateRegisterForm({
       firstName,
       lastName,
-      username,
+      email,
       mobileNumber,
       password,
+      confirmPassword,
     });
     setFieldErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
@@ -133,7 +144,7 @@ export function RegisterPage() {
       const response = await register({
         firstName,
         lastName,
-        username,
+        email,
         mobileNumber: normalizedMobile,
         password,
       });
@@ -150,7 +161,7 @@ export function RegisterPage() {
         setFieldErrors({
           firstName: extracted.fieldErrors.firstName,
           lastName: extracted.fieldErrors.lastName,
-          username: extracted.fieldErrors.username,
+          email: extracted.fieldErrors.email ?? extracted.fieldErrors.username,
           mobileNumber: extracted.fieldErrors.mobileNumber,
           password: extracted.fieldErrors.password,
         });
@@ -181,7 +192,7 @@ export function RegisterPage() {
           Join <span className="text-kabanko-gradient">{COPY.mascotName}&apos;s</span> club!
         </>
       }
-      heroSubtitle="Use your Philippine mobile number as your KabanKo account number, starting at ₱0.00."
+      heroSubtitle="Use your email and Philippine mobile number as your KabanKo account, starting at ₱0.00."
       mascotQuip="Fresh vault, zero balance, unlimited bragging rights."
       activeTab="register"
     >
@@ -263,14 +274,14 @@ export function RegisterPage() {
               Create your account
             </h1>
             <p className="text-sm text-ink-muted">
-              Start with a clean slate, a unique account number, and ₱0.00.
+              Start with your email, PH mobile number, and ₱0.00.
             </p>
           </header>
 
           {formError ? (
             <div
               role="alert"
-              className="mt-5 flex items-start gap-3 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-danger-text"
+              className="mt-4 flex items-start gap-3 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-danger-text"
             >
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
               <div className="min-w-0 text-sm">
@@ -282,8 +293,8 @@ export function RegisterPage() {
             </div>
           ) : null}
 
-          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-3.5">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="register-first-name"
@@ -305,8 +316,8 @@ export function RegisterPage() {
                   aria-describedby={
                     fieldErrors.firstName ? 'register-first-name-error' : undefined
                   }
-                  placeholder="Your first name"
-                  className="mt-1.5 block min-h-[46px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 px-3.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
+                  placeholder="Juan"
+                  className="mt-1 block min-h-[44px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 px-3.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
                 />
                 {fieldErrors.firstName ? (
                   <p
@@ -339,8 +350,8 @@ export function RegisterPage() {
                   aria-describedby={
                     fieldErrors.lastName ? 'register-last-name-error' : undefined
                   }
-                  placeholder="Your last name"
-                  className="mt-1.5 block min-h-[46px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 px-3.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
+                  placeholder="Dela Cruz"
+                  className="mt-1 block min-h-[44px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 px-3.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
                 />
                 {fieldErrors.lastName ? (
                   <p
@@ -355,47 +366,41 @@ export function RegisterPage() {
 
             <div>
               <label
-                htmlFor="register-username"
+                htmlFor="register-email"
                 className="block text-sm font-semibold text-ink-secondary"
               >
-                Username
+                Email address
               </label>
-              <div className="relative mt-1.5">
-                <User
+              <div className="relative mt-1">
+                <Mail
                   className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-teal"
                   aria-hidden="true"
                 />
                 <input
-                  id="register-username"
-                  name="username"
-                  type="text"
-                  autoComplete="username"
+                  id="register-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
                   autoCapitalize="none"
-                  value={username}
+                  value={email}
                   onChange={(event) => {
-                    setUsername(event.target.value);
-                    clearFieldError('username');
+                    setEmail(event.target.value);
+                    clearFieldError('email');
                   }}
-                  aria-invalid={Boolean(fieldErrors.username)}
-                  aria-describedby={
-                    fieldErrors.username ? 'register-username-error' : 'register-username-hint'
-                  }
-                  placeholder="choose.a.username"
-                  className="block min-h-[46px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'register-email-error' : undefined}
+                  placeholder="you@example.com"
+                  className="block min-h-[44px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
                 />
               </div>
-              {fieldErrors.username ? (
+              {fieldErrors.email ? (
                 <p
-                  id="register-username-error"
+                  id="register-email-error"
                   className="mt-1 text-xs font-medium text-danger-text"
                 >
-                  {fieldErrors.username}
+                  {fieldErrors.email}
                 </p>
-              ) : (
-                <p id="register-username-hint" className="mt-1 text-xs text-ink-subtle">
-                  3 to 50 characters: letters, numbers, dots, underscores, or hyphens.
-                </p>
-              )}
+              ) : null}
             </div>
 
             <div>
@@ -405,7 +410,7 @@ export function RegisterPage() {
               >
                 Mobile number
               </label>
-              <div className="relative mt-1.5">
+              <div className="relative mt-1">
                 <Phone
                   className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-teal"
                   aria-hidden="true"
@@ -426,7 +431,7 @@ export function RegisterPage() {
                     fieldErrors.mobileNumber ? 'register-mobile-error' : 'register-mobile-hint'
                   }
                   placeholder="0917 123 4567"
-                  className="block min-h-[46px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-3.5 font-mono text-sm text-ink tabular-nums placeholder:font-sans placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
+                  className="block min-h-[44px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-3.5 font-mono text-sm text-ink tabular-nums placeholder:font-sans placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
                 />
               </div>
               {fieldErrors.mobileNumber ? (
@@ -438,71 +443,121 @@ export function RegisterPage() {
                 </p>
               ) : (
                 <p id="register-mobile-hint" className="mt-1 text-xs text-ink-subtle">
-                  PH mobile number — this becomes your account number (e.g. 09171234567).
+                  Becomes your account number &amp; optional login ID (e.g. 09171234567).
                 </p>
               )}
             </div>
 
-            <div>
-              <label
-                htmlFor="register-password"
-                className="block text-sm font-semibold text-ink-secondary"
-              >
-                Password
-              </label>
-              <div className="relative mt-1.5">
-                <Lock
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-teal"
-                  aria-hidden="true"
-                />
-                <input
-                  id="register-password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    clearFieldError('password');
-                  }}
-                  aria-invalid={Boolean(fieldErrors.password)}
-                  aria-describedby={
-                    fieldErrors.password ? 'register-password-error' : 'register-password-hint'
-                  }
-                  placeholder="At least 8 characters"
-                  className="block min-h-[46px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-12 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-emerald-100/70 hover:text-ink"
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="register-password"
+                  className="block text-sm font-semibold text-ink-secondary"
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </button>
+                  Password
+                </label>
+                <div className="relative mt-1">
+                  <Lock
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-teal"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="register-password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      clearFieldError('password');
+                    }}
+                    aria-invalid={Boolean(fieldErrors.password)}
+                    aria-describedby={
+                      fieldErrors.password ? 'register-password-error' : undefined
+                    }
+                    placeholder="Min 8 chars"
+                    className="block min-h-[44px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-11 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-emerald-100/70 hover:text-ink"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                {fieldErrors.password ? (
+                  <p
+                    id="register-password-error"
+                    className="mt-1 text-xs font-medium text-danger-text"
+                  >
+                    {fieldErrors.password}
+                  </p>
+                ) : null}
               </div>
-              {fieldErrors.password ? (
-                <p
-                  id="register-password-error"
-                  className="mt-1 text-xs font-medium text-danger-text"
+
+              <div>
+                <label
+                  htmlFor="register-confirm-password"
+                  className="block text-sm font-semibold text-ink-secondary"
                 >
-                  {fieldErrors.password}
-                </p>
-              ) : (
-                <p id="register-password-hint" className="mt-1 text-xs text-ink-subtle">
-                  Minimum 8 characters. Keep it safer than your birthday.
-                </p>
-              )}
+                  Confirm password
+                </label>
+                <div className="relative mt-1">
+                  <Lock
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-teal"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="register-confirm-password"
+                    name="confirmPassword"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(event) => {
+                      setConfirmPassword(event.target.value);
+                      clearFieldError('confirmPassword');
+                    }}
+                    aria-invalid={Boolean(fieldErrors.confirmPassword)}
+                    aria-describedby={
+                      fieldErrors.confirmPassword ? 'register-confirm-password-error' : undefined
+                    }
+                    placeholder="Repeat password"
+                    className="block min-h-[44px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-11 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                    className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-emerald-100/70 hover:text-ink"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                {fieldErrors.confirmPassword ? (
+                  <p
+                    id="register-confirm-password-error"
+                    className="mt-1 text-xs font-medium text-danger-text"
+                  >
+                    {fieldErrors.confirmPassword}
+                  </p>
+                ) : null}
+              </div>
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="btn-kabanko-gradient inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-white transition-all active:scale-[0.99] disabled:opacity-60"
+              className="btn-kabanko-gradient inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-white transition-all active:scale-[0.99] disabled:opacity-60"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
               <span>{submitting ? 'Creating account...' : 'Create account'}</span>
@@ -510,7 +565,7 @@ export function RegisterPage() {
             </button>
           </form>
 
-          <footer className="mt-6 border-t border-emerald-100 pt-5 text-sm text-ink-muted">
+          <footer className="mt-5 border-t border-emerald-100 pt-4 text-sm text-ink-muted">
             Already have a vault?{' '}
             <Link
               to="/login"

@@ -16,6 +16,7 @@ import com.kabanko.exception.ResourceNotFoundException;
 import com.kabanko.repository.BankAccountRepository;
 import com.kabanko.repository.UserRepository;
 import com.kabanko.security.JwtService;
+import com.kabanko.util.AvatarCatalog;
 import com.kabanko.util.PhilippineMobileNumber;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -61,11 +62,11 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request, String ipAddress) {
-        String normalizedUsername = normalizeUsername(request.username());
+        String normalizedEmail = normalizeIdentifier(request.email());
         String accountNumber = PhilippineMobileNumber.normalize(request.mobileNumber());
 
-        if (userRepository.existsByUsernameIgnoreCase(normalizedUsername)) {
-            throw new DuplicateResourceException("Username '" + normalizedUsername + "' is already taken.");
+        if (userRepository.existsByUsernameIgnoreCase(normalizedEmail)) {
+            throw new DuplicateResourceException("Email '" + normalizedEmail + "' is already registered.");
         }
         if (bankAccountRepository.existsByAccountNumber(accountNumber)) {
             throw new DuplicateResourceException(
@@ -75,17 +76,18 @@ public class AuthService {
         }
 
         User user = new User(
-                normalizedUsername,
+                normalizedEmail,
                 passwordEncoder.encode(request.password()),
                 request.firstName().trim(),
                 request.lastName().trim(),
                 UserRole.CUSTOMER
         );
+        user.changeAvatar(AvatarCatalog.randomAvatarId());
 
         try {
             user = userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException ex) {
-            throw new DuplicateResourceException("Username '" + normalizedUsername + "' is already taken.");
+            throw new DuplicateResourceException("Email '" + normalizedEmail + "' is already registered.");
         }
 
         BankAccount account = new BankAccount(user, accountNumber, new BigDecimal("0.00"));
@@ -100,7 +102,7 @@ public class AuthService {
 
         securityLogService.record(
                 user,
-                normalizedUsername,
+                normalizedEmail,
                 SecurityEventType.REGISTER,
                 ipAddress,
                 "Customer account registered with " + accountNumber
@@ -117,20 +119,21 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request, String ipAddress) {
-        String normalizedUsername = normalizeUsername(request.username());
-        User user = userRepository.findByUsernameIgnoreCase(normalizedUsername).orElse(null);
+        String rawIdentifier = request.username().trim();
+        String normalizedIdentifier = normalizeIdentifier(rawIdentifier);
+        User user = resolveUserForLogin(rawIdentifier, normalizedIdentifier);
 
         if (user == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             securityLogService.record(
                     user,
-                    normalizedUsername,
+                    normalizedIdentifier,
                     SecurityEventType.LOGIN_FAILED,
                     ipAddress,
-                    user == null ? "Unknown username" : "Invalid password"
+                    user == null ? "Unknown email or mobile number" : "Invalid password"
             );
             throw new KaBankoException(
                     HttpStatus.UNAUTHORIZED,
-                    "Invalid username or password.",
+                    "Invalid email, mobile number, or password.",
                     LOGIN_FAILED_WITTY_MESSAGE
             );
         }
@@ -138,7 +141,7 @@ public class AuthService {
         if (!user.isActive()) {
             securityLogService.record(
                     user,
-                    normalizedUsername,
+                    user.getUsername(),
                     SecurityEventType.LOGIN_FAILED,
                     ipAddress,
                     "Account disabled"
@@ -148,7 +151,7 @@ public class AuthService {
 
         securityLogService.record(
                 user,
-                normalizedUsername,
+                user.getUsername(),
                 SecurityEventType.LOGIN_SUCCESS,
                 ipAddress,
                 "Login successful"
@@ -163,6 +166,31 @@ public class AuthService {
                 "Login successful.",
                 LOGIN_SUCCESS_WITTY_MESSAGE
         );
+    }
+
+    private User resolveUserForLogin(String rawIdentifier, String normalizedIdentifier) {
+        User byUsername = userRepository.findByUsernameIgnoreCase(normalizedIdentifier).orElse(null);
+        if (byUsername != null) {
+            return byUsername;
+        }
+        if (PhilippineMobileNumber.isValid(rawIdentifier)) {
+            String normalizedMobile = PhilippineMobileNumber.normalize(rawIdentifier);
+            return bankAccountRepository.findByAccountNumberWithUser(normalizedMobile)
+                    .map(BankAccount::getUser)
+                    .orElse(null);
+        }
+        return null;
+    }
+
+    @Transactional
+    public UserProfileDto updateAvatar(Long userId, String rawAvatarId) {
+        String avatarId = AvatarCatalog.validateOrThrow(rawAvatarId);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        user.changeAvatar(avatarId);
+        user = userRepository.save(user);
+        BankAccount account = bankAccountRepository.findByUserId(userId).orElse(null);
+        return UserProfileDto.from(user, account);
     }
 
     @Transactional
@@ -245,7 +273,7 @@ public class AuthService {
         );
     }
 
-    private static String normalizeUsername(String rawUsername) {
-        return rawUsername.trim().toLowerCase(Locale.ROOT);
+    private static String normalizeIdentifier(String rawIdentifier) {
+        return rawIdentifier.trim().toLowerCase(Locale.ROOT);
     }
 }

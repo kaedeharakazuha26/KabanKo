@@ -26,6 +26,7 @@ interface AuthContextValue {
   logout: () => Promise<LogoutResponse>;
   refreshUser: () => Promise<UserProfileDto | null>;
   updateToken: (newToken: string, nextUser?: UserProfileDto) => void;
+  updateUser: (nextUser: UserProfileDto) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -117,7 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = await api.post<AuthResponse>('/auth/register', {
       firstName: payload.firstName.trim(),
       lastName: payload.lastName.trim(),
-      username: payload.username.trim(),
+      email: payload.email.trim().toLowerCase(),
       mobileNumber: payload.mobileNumber.trim(),
       password: payload.password,
     });
@@ -183,6 +184,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(false);
   }, []);
 
+  const updateUser = useCallback((nextUser: UserProfileDto) => {
+    setUser(nextUser);
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -193,8 +198,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       refreshUser,
       updateToken,
+      updateUser,
     }),
-    [user, token, loading, login, register, logout, refreshUser, updateToken],
+    [user, token, loading, login, register, logout, refreshUser, updateToken, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

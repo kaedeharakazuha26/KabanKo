@@ -475,7 +475,7 @@ class CustomerBankingIntegrationTest {
     }
 
     private CustomerSession registerCustomer(String firstName, String lastName) throws Exception {
-        String username = firstName.toLowerCase() + "." + UUID.randomUUID().toString().substring(0, 8);
+        String email = firstName.toLowerCase() + "." + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
         String mobileNumber = String.format("09172%06d", MOBILE_SEQ.incrementAndGet());
         MvcResult result = mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -483,11 +483,11 @@ class CustomerBankingIntegrationTest {
                                 {
                                   "firstName": "%s",
                                   "lastName": "%s",
-                                  "username": "%s",
+                                  "email": "%s",
                                   "mobileNumber": "%s",
                                   "password": "Password123!"
                                 }
-                                """.formatted(firstName, lastName, username, mobileNumber)))
+                                """.formatted(firstName, lastName, email, mobileNumber)))
                 .andExpect(status().isCreated())
                 .andReturn();
 

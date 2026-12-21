@@ -12,6 +12,7 @@ export interface UserProfileDto {
   accountNumber: string | null;
   balance: number | string | null;
   accountStatus: AccountStatus | null;
+  avatarId?: string;
   createdAt: string;
 }
 
@@ -31,7 +32,7 @@ export interface LoginPayload {
 export interface RegisterPayload {
   firstName: string;
   lastName: string;
-  username: string;
+  email: string;
   password: string;
   mobileNumber: string;
 }

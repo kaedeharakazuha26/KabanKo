@@ -28,6 +28,7 @@ function makeCustomer(overrides: Partial<UserProfileDto> = {}): UserProfileDto {
     accountNumber: '09171234567',
     balance: '1250.00',
     accountStatus: 'ACTIVE',
+    avatarId: 'sprout',
     createdAt: '2026-12-21T02:00:00Z',
     ...overrides,
   };
@@ -70,7 +71,7 @@ afterEach(() => {
 });
 
 describe('Task 6: Frontend Customer Banking Portal', () => {
-  it('dashboardPage_displaysFormattedBalanceAccountNumberTotalsAndRecentTransactions', async () => {
+  it('dashboardPage_displaysFormattedBalanceAccountNumberQuickActionsAndRecentTransactions', async () => {
     vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
       if (url === '/auth/me') {
         return { data: makeCustomer() };
@@ -122,9 +123,14 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     const main = screen.getByRole('main');
     expect(await within(main).findByText('₱1,250.00')).toBeInTheDocument();
     expect(within(main).getByText('09171234567')).toBeInTheDocument();
-    expect(within(main).getByText('₱2,000.00')).toBeInTheDocument();
-    expect(within(main).getByText('₱1,000.00')).toBeInTheDocument();
-    expect(within(main).getByText('₱250.00')).toBeInTheDocument();
+    expect(within(main).queryByText(/total cash in/i)).not.toBeInTheDocument();
+    expect(within(main).queryByText(/total transferred out/i)).not.toBeInTheDocument();
+    expect(within(main).queryByText(/total received in/i)).not.toBeInTheDocument();
+    const quickActions = within(main).getByRole('navigation', { name: /quick banking actions/i });
+    expect(within(quickActions).getByRole('link', { name: /top up/i })).toHaveAttribute('href', '/cash-in');
+    expect(within(quickActions).getByRole('link', { name: /send funds/i })).toHaveAttribute('href', '/transfer');
+    expect(within(quickActions).getByRole('link', { name: /ledger/i })).toHaveAttribute('href', '/transactions');
+    expect(within(quickActions).getByRole('link', { name: /security/i })).toHaveAttribute('href', '/security');
     expect(within(main).getByText('TXN-20261221-100001')).toBeInTheDocument();
     expect(within(main).getByText('Maria Santos')).toBeInTheDocument();
     expect(within(main).getByText('+₱500.00')).toBeInTheDocument();
@@ -579,6 +585,41 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     expect(screen.getByLabelText(/^current password$/i)).toHaveValue('');
     expect(screen.getByLabelText(/^new password$/i)).toHaveValue('');
     expect(screen.getByLabelText(/^confirm new password$/i)).toHaveValue('');
+  });
+
+  it('securityPage_updatesAvatar_callsAvatarEndpointAndUpdatesSelection', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url === '/auth/me') {
+        return { data: makeCustomer({ avatarId: 'sprout' }) };
+      }
+      if (url === '/customer/security/logs') {
+        return { data: [] };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+    const putSpy = vi.spyOn(api, 'put').mockResolvedValueOnce({
+      data: makeCustomer({ avatarId: 'ocean' }),
+    });
+
+    renderCustomerApp(['/security']);
+
+    const sproutButton = await screen.findByRole('button', { name: /choose sprout avatar/i });
+    const oceanButton = screen.getByRole('button', { name: /choose ocean avatar/i });
+    expect(sproutButton).toHaveAttribute('aria-pressed', 'true');
+    expect(oceanButton).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(oceanButton);
+
+    await waitFor(() => {
+      expect(putSpy).toHaveBeenCalledWith('/customer/security/avatar', {
+        avatarId: 'ocean',
+      });
+    });
+
+    expect(await screen.findByText('Profile picture updated!')).toBeInTheDocument();
+    expect(oceanButton).toHaveAttribute('aria-pressed', 'true');
+    expect(sproutButton).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('formatMoneyHelpers_rejectMalformedCommas_andAcceptValidGrouping', () => {

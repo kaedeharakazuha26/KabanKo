@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
+  Check,
   Eye,
   EyeOff,
   Loader2,
@@ -9,7 +10,9 @@ import {
   LogOut,
   Shield,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
+import { AVATAR_OPTIONS, UserAvatar } from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api, extractApiError } from '../../lib/api';
@@ -19,6 +22,7 @@ import type {
   ExtractedApiError,
   SecurityEventType,
   SecurityLogDto,
+  UserProfileDto,
 } from '../../types/api';
 
 const EVENT_BADGES: Record<SecurityEventType, { label: string; className: string }> = {
@@ -53,9 +57,34 @@ const EVENT_BADGES: Record<SecurityEventType, { label: string; className: string
 };
 
 export function SecurityPage() {
-  const { user, logout, updateToken } = useAuth();
+  const { user, logout, updateToken, updateUser } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+
+  const [selectedAvatar, setSelectedAvatar] = useState<string>(user?.avatarId ?? 'sprout');
+  const [savingAvatar, setSavingAvatar] = useState(false);
+
+  useEffect(() => {
+    if (user?.avatarId) {
+      setSelectedAvatar(user.avatarId);
+    }
+  }, [user?.avatarId]);
+
+  const handleSaveAvatar = async (avatarId: string) => {
+    setSelectedAvatar(avatarId);
+    setSavingAvatar(true);
+    try {
+      const { data } = await api.put<UserProfileDto>('/customer/security/avatar', { avatarId });
+      updateUser(data);
+      showToast('Profile picture updated!', 'Looking sharp in the vault.', 'success');
+    } catch (err) {
+      const extracted = extractApiError(err);
+      showToast(extracted.message, extracted.wittyMessage, 'error');
+      setSelectedAvatar(user?.avatarId ?? 'sprout');
+    } finally {
+      setSavingAvatar(false);
+    }
+  };
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -180,6 +209,69 @@ export function SecurityPage() {
         </button>
       </header>
 
+      {/* Profile Picture Picker Card */}
+      <section aria-label="Profile picture" className="card-soft-solid rounded-3xl p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <UserAvatar
+              avatarId={selectedAvatar}
+              size="xl"
+              alt={`${user?.fullName ?? 'Your'} profile picture`}
+            />
+            <div>
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                <h2 className="text-lg font-bold text-ink">Profile Picture</h2>
+              </div>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Pick any avatar you like — saved to your account immediately.
+              </p>
+            </div>
+          </div>
+          {savingAvatar ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              Saving...
+            </span>
+          ) : null}
+        </div>
+
+        <div className="mt-5 grid grid-cols-4 gap-3 sm:grid-cols-6 lg:grid-cols-12">
+          {AVATAR_OPTIONS.map((option) => {
+            const isSelected = selectedAvatar === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                disabled={savingAvatar}
+                onClick={() => void handleSaveAvatar(option.id)}
+                aria-pressed={isSelected}
+                aria-label={`Choose ${option.label} avatar`}
+                title={option.label}
+                className={`relative flex flex-col items-center gap-1.5 rounded-2xl border p-2 transition-all ${
+                  isSelected
+                    ? 'border-brand bg-brand-soft ring-2 ring-brand/30'
+                    : 'border-emerald-100 bg-white hover:border-emerald-300 hover:bg-emerald-50/40'
+                }`}
+              >
+                <UserAvatar avatarId={option.id} size="md" />
+                <span className="truncate text-[10px] font-bold text-ink-secondary">
+                  {option.label}
+                </span>
+                {isSelected ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1.5 right-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-brand text-white"
+                  >
+                    <Check className="h-2.5 w-2.5" />
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         {/* Account Summary Card */}
         <section
@@ -211,8 +303,8 @@ export function SecurityPage() {
                 <dd className="font-semibold text-ink">{user.fullName}</dd>
               </div>
               <div className="flex items-center justify-between gap-3 py-3">
-                <dt className="text-ink-muted">Username</dt>
-                <dd className="font-medium text-ink">{user.username}</dd>
+                <dt className="text-ink-muted">Email</dt>
+                <dd className="truncate font-medium text-ink">{user.username}</dd>
               </div>
               {user.accountNumber ? (
                 <div className="flex items-center justify-between gap-3 py-3">

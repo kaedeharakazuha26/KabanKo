@@ -11,6 +11,7 @@ import com.kabanko.exception.AccountDisabledException;
 import com.kabanko.repository.AccountSecurityLogRepository;
 import com.kabanko.repository.BankAccountRepository;
 import com.kabanko.repository.UserRepository;
+import com.kabanko.util.AvatarCatalog;
 import com.kabanko.util.PhilippineMobileNumber;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -74,7 +75,7 @@ class AuthAndSecurityIntegrationTest {
                 {
                   "firstName": "Juan",
                   "lastName": "Dela Cruz",
-                  "username": "Juan.DC",
+                  "email": "Juan.DC@example.com",
                   "mobileNumber": "09171000001",
                   "password": "%s",
                   "role": "ADMIN"
@@ -88,7 +89,7 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(jsonPath("$.token").isNotEmpty())
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.wittyMessage").value("Congratulations! You're officially broke with us."))
-                .andExpect(jsonPath("$.user.username").value("juan.dc"))
+                .andExpect(jsonPath("$.user.username").value("juan.dc@example.com"))
                 .andExpect(jsonPath("$.user.firstName").value("Juan"))
                 .andExpect(jsonPath("$.user.lastName").value("Dela Cruz"))
                 .andExpect(jsonPath("$.user.fullName").value("Juan Dela Cruz"))
@@ -97,6 +98,7 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(jsonPath("$.user.accountNumber").value(matchesPattern("09\\d{9}")))
                 .andExpect(jsonPath("$.user.balance").value(0.00))
                 .andExpect(jsonPath("$.user.accountStatus").value("ACTIVE"))
+                .andExpect(jsonPath("$.user.avatarId").isNotEmpty())
                 .andExpect(jsonPath("$.user.createdAt").isNotEmpty())
                 .andReturn();
 
@@ -104,8 +106,13 @@ class AuthAndSecurityIntegrationTest {
         assertThat(body).doesNotContain("passwordHash");
         assertThat(body).doesNotContain(rawPassword);
 
-        User saved = userRepository.findByUsernameIgnoreCase("juan.dc").orElseThrow();
+        JsonNode registerJson = objectMapper.readTree(body);
+        String assignedAvatarId = registerJson.get("user").get("avatarId").asText();
+        assertThat(assignedAvatarId).isIn(AvatarCatalog.ALL_IDS);
+
+        User saved = userRepository.findByUsernameIgnoreCase("juan.dc@example.com").orElseThrow();
         assertThat(saved.getRole()).isEqualTo(UserRole.CUSTOMER);
+        assertThat(saved.getAvatarId()).isEqualTo(assignedAvatarId);
         assertThat(saved.getPasswordHash()).isNotEqualTo(rawPassword);
         assertThat(saved.getPasswordHash()).startsWith("$2");
 
@@ -119,13 +126,14 @@ class AuthAndSecurityIntegrationTest {
         assertThat(logs).extracting(AccountSecurityLog::getEventType)
                 .contains(SecurityEventType.REGISTER);
 
-        String token = objectMapper.readTree(body).get("token").asText();
+        String token = registerJson.get("token").asText();
         MvcResult meResult = mockMvc.perform(get("/api/auth/me")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("juan.dc"))
+                .andExpect(jsonPath("$.username").value("juan.dc@example.com"))
                 .andExpect(jsonPath("$.role").value("CUSTOMER"))
                 .andExpect(jsonPath("$.accountNumber").value(account.getAccountNumber()))
+                .andExpect(jsonPath("$.avatarId").value(assignedAvatarId))
                 .andReturn();
 
         assertThat(meResult.getResponse().getContentAsString())
@@ -134,14 +142,14 @@ class AuthAndSecurityIntegrationTest {
     }
 
     @Test
-    void register_duplicateUsername_caseInsensitive_returns409() throws Exception {
-        registerCustomer("CaseCheck", "User", "Maria_Santos", "StrongPass1!");
+    void register_duplicateEmail_caseInsensitive_returns409() throws Exception {
+        registerCustomer("CaseCheck", "User", "Maria_Santos@example.com", "StrongPass1!");
 
         String duplicatePayload = """
                 {
                   "firstName": "Maria",
                   "lastName": "Clone",
-                  "username": "MARIA_SANTOS",
+                  "email": "MARIA_SANTOS@EXAMPLE.COM",
                   "mobileNumber": "09171000901",
                   "password": "AnotherPassword1!"
                 }
@@ -162,7 +170,7 @@ class AuthAndSecurityIntegrationTest {
                 {
                   "firstName": "Bad",
                   "lastName": "Input",
-                  "username": "a!",
+                  "email": "not-an-email",
                   "password": "short"
                 }
                 """;
@@ -173,9 +181,28 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.wittyMessage").isNotEmpty())
-                .andExpect(jsonPath("$.fieldErrors.username").isNotEmpty())
+                .andExpect(jsonPath("$.fieldErrors.email").isNotEmpty())
                 .andExpect(jsonPath("$.fieldErrors.password").isNotEmpty())
                 .andExpect(jsonPath("$.fieldErrors.mobileNumber").isNotEmpty());
+    }
+
+    @Test
+    void register_invalidEmail_returns400() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName": "Bad",
+                                  "lastName": "Email",
+                                  "email": "missing-at-sign",
+                                  "mobileNumber": "09175550999",
+                                  "password": "StrongPassword1!"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.fieldErrors.email").isNotEmpty())
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
     }
 
     @Test
@@ -186,7 +213,7 @@ class AuthAndSecurityIntegrationTest {
                                 {
                                   "firstName": "Lito",
                                   "lastName": "Format",
-                                  "username": "lito.format",
+                                  "email": "lito.format@example.com",
                                   "mobileNumber": "+63 917-555-0101",
                                   "password": "StrongPassword1!"
                                 }
@@ -194,7 +221,7 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.user.accountNumber").value("09175550101"));
 
-        User saved = userRepository.findByUsernameIgnoreCase("lito.format").orElseThrow();
+        User saved = userRepository.findByUsernameIgnoreCase("lito.format@example.com").orElseThrow();
         BankAccount account = bankAccountRepository.findByUserId(saved.getId()).orElseThrow();
         assertThat(account.getAccountNumber()).isEqualTo("09175550101");
     }
@@ -207,7 +234,7 @@ class AuthAndSecurityIntegrationTest {
                                 {
                                   "firstName": "Bad",
                                   "lastName": "Mobile",
-                                  "username": "bad.mobile",
+                                  "email": "bad.mobile@example.com",
                                   "mobileNumber": "08171234567",
                                   "password": "StrongPassword1!"
                                 }
@@ -226,7 +253,7 @@ class AuthAndSecurityIntegrationTest {
                                 {
                                   "firstName": "First",
                                   "lastName": "Owner",
-                                  "username": "first.owner",
+                                  "email": "first.owner@example.com",
                                   "mobileNumber": "09175550202",
                                   "password": "StrongPassword1!"
                                 }
@@ -240,7 +267,7 @@ class AuthAndSecurityIntegrationTest {
                                 {
                                   "firstName": "Second",
                                   "lastName": "Owner",
-                                  "username": "second.owner",
+                                  "email": "second.owner@example.com",
                                   "mobileNumber": "+63 917 555 0202",
                                   "password": "StrongPassword1!"
                                 }
@@ -252,11 +279,11 @@ class AuthAndSecurityIntegrationTest {
 
     @Test
     void login_wrongPassword_returns401WithWittyMessage_andRecordsLoginFailedLog() throws Exception {
-        registerCustomer("Pedro", "Penduko", "pedro.p", "CorrectPass1!");
+        registerCustomer("Pedro", "Penduko", "pedro.p@example.com", "CorrectPass1!");
 
         String wrongLogin = """
                 {
-                  "username": "PEDRO.P",
+                  "username": "PEDRO.P@EXAMPLE.COM",
                   "password": "WrongPassword99!"
                 }
                 """;
@@ -268,7 +295,7 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.wittyMessage").value("Nice try. That's not your password."));
 
-        User pedro = userRepository.findByUsernameIgnoreCase("pedro.p").orElseThrow();
+        User pedro = userRepository.findByUsernameIgnoreCase("pedro.p@example.com").orElseThrow();
         List<AccountSecurityLog> logs = accountSecurityLogRepository.findAll().stream()
                 .filter(log -> pedro.getId().equals(log.getUser() != null ? log.getUser().getId() : null))
                 .toList();
@@ -277,7 +304,7 @@ class AuthAndSecurityIntegrationTest {
 
         String validLogin = """
                 {
-                  "username": "pedro.p",
+                  "username": "pedro.p@example.com",
                   "password": "CorrectPass1!"
                 }
                 """;
@@ -290,9 +317,101 @@ class AuthAndSecurityIntegrationTest {
     }
 
     @Test
+    void login_withPhilippineMobileNumber_acceptsCanonicalAndFormattedForms() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName": "Moby",
+                                  "lastName": "Login",
+                                  "email": "mobile.login@example.com",
+                                  "mobileNumber": "09179000111",
+                                  "password": "MobilePassword1!"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.accountNumber").value("09179000111"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "09179000111",
+                                  "password": "MobilePassword1!"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.user.username").value("mobile.login@example.com"))
+                .andExpect(jsonPath("$.user.accountNumber").value("09179000111"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "+63 917-900-0111",
+                                  "password": "MobilePassword1!"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.user.username").value("mobile.login@example.com"))
+                .andExpect(jsonPath("$.user.accountNumber").value("09179000111"));
+    }
+
+    @Test
+    void updateAvatar_persistsValidCatalogAvatar_andRejectsInvalidIdWith400() throws Exception {
+        String token = registerCustomer("Ava", "Tar", "ava.tar@example.com", "AvatarPass1!");
+        User initialUser = userRepository.findByUsernameIgnoreCase("ava.tar@example.com").orElseThrow();
+        assertThat(initialUser.getAvatarId()).isIn(AvatarCatalog.ALL_IDS);
+
+        String targetAvatar = "ocean".equals(initialUser.getAvatarId()) ? "peach" : "ocean";
+
+        mockMvc.perform(put("/api/customer/security/avatar")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "avatarId": "%s" }
+                                """.formatted(targetAvatar)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("ava.tar@example.com"))
+                .andExpect(jsonPath("$.avatarId").value(targetAvatar));
+
+        assertThat(userRepository.findByUsernameIgnoreCase("ava.tar@example.com").orElseThrow().getAvatarId())
+                .isEqualTo(targetAvatar);
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avatarId").value(targetAvatar));
+
+        mockMvc.perform(put("/api/customer/security/avatar")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "avatarId": "dragon" }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
+
+        mockMvc.perform(put("/api/customer/security/avatar")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "avatarId": "   " }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+
+        assertThat(userRepository.findByUsernameIgnoreCase("ava.tar@example.com").orElseThrow().getAvatarId())
+                .isEqualTo(targetAvatar);
+    }
+
+    @Test
     void logout_incrementsTokenVersion_andImmediatelyRejectsOldJwtWith401() throws Exception {
-        String token = registerCustomer("Liza", "Soberano", "liza.logout", "MyPassword123!");
-        User before = userRepository.findByUsernameIgnoreCase("liza.logout").orElseThrow();
+        String token = registerCustomer("Liza", "Soberano", "liza.logout@example.com", "MyPassword123!");
+        User before = userRepository.findByUsernameIgnoreCase("liza.logout@example.com").orElseThrow();
         int initialVersion = before.getTokenVersion();
 
         mockMvc.perform(post("/api/auth/logout")
@@ -301,7 +420,7 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(jsonPath("$.message").isNotEmpty())
                 .andExpect(jsonPath("$.wittyMessage").value("Leaving already? Your money will miss you."));
 
-        User after = userRepository.findByUsernameIgnoreCase("liza.logout").orElseThrow();
+        User after = userRepository.findByUsernameIgnoreCase("liza.logout@example.com").orElseThrow();
         assertThat(after.getTokenVersion()).isEqualTo(initialVersion + 1);
 
         mockMvc.perform(get("/api/auth/me")
@@ -319,7 +438,7 @@ class AuthAndSecurityIntegrationTest {
 
     @Test
     void changePassword_returnsFreshJwt_andRevokesPreviousJwt() throws Exception {
-        String oldToken = registerCustomer("Ramon", "Magsaysay", "ramon.pw", "OldPassword1!");
+        String oldToken = registerCustomer("Ramon", "Magsaysay", "ramon.pw@example.com", "OldPassword1!");
 
         // Wrong current password rejected with 400
         mockMvc.perform(put("/api/customer/security/password")
@@ -371,21 +490,21 @@ class AuthAndSecurityIntegrationTest {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "username": "ramon.pw", "password": "OldPassword1!" }
+                                { "username": "ramon.pw@example.com", "password": "OldPassword1!" }
                                 """))
                 .andExpect(status().isUnauthorized());
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "username": "ramon.pw", "password": "NewPassword2!" }
+                                { "username": "ramon.pw@example.com", "password": "NewPassword2!" }
                                 """))
                 .andExpect(status().isOk());
     }
 
     @Test
     void roleIsolation_customerRejectedFromAdmin_andAdminRejectedFromCustomer() throws Exception {
-        String customerToken = registerCustomer("Carlo", "Cust", "carlo.role", "CustPass123!");
+        String customerToken = registerCustomer("Carlo", "Cust", "carlo.role@example.com", "CustPass123!");
         String adminToken = loginAs("admin", "Admin@1234");
 
         // Customer cannot access admin endpoint
@@ -422,9 +541,9 @@ class AuthAndSecurityIntegrationTest {
 
     @Test
     void disabledUser_cannotLogin_andExistingTokenImmediatelyBlocked() throws Exception {
-        String token = registerCustomer("Dina", "Disabled", "dina.disabled", "DinaPass123!");
+        String token = registerCustomer("Dina", "Disabled", "dina.disabled@example.com", "DinaPass123!");
 
-        User user = userRepository.findByUsernameIgnoreCase("dina.disabled").orElseThrow();
+        User user = userRepository.findByUsernameIgnoreCase("dina.disabled@example.com").orElseThrow();
         user.deactivate();
         user.incrementTokenVersion();
         userRepository.saveAndFlush(user);
@@ -440,7 +559,7 @@ class AuthAndSecurityIntegrationTest {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "username": "dina.disabled", "password": "DinaPass123!" }
+                                { "username": "dina.disabled@example.com", "password": "DinaPass123!" }
                                 """))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403))
@@ -481,7 +600,7 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.app").value("KabanKo"))
-                .andExpect(jsonPath("$.version").value("1.3.0"));
+                .andExpect(jsonPath("$.version").value("1.4.0"));
 
         // CORS preflight allowed for configured origin
         mockMvc.perform(options("/api/auth/login")
@@ -509,7 +628,7 @@ class AuthAndSecurityIntegrationTest {
                                 {
                                   "firstName": "Stale",
                                   "lastName": "Caller",
-                                  "username": "stale.caller",
+                                  "email": "stale.caller@example.com",
                                   "mobileNumber": "09171000902",
                                   "password": "ValidPassword1!"
                                 }
@@ -522,7 +641,7 @@ class AuthAndSecurityIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "username": "stale.caller",
+                                  "username": "stale.caller@example.com",
                                   "password": "ValidPassword1!"
                                 }
                                 """))
@@ -567,45 +686,45 @@ class AuthAndSecurityIntegrationTest {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "username": "Ghost.User", "password": "AnyPassword1!" }
+                                { "username": "Ghost.User@example.com", "password": "AnyPassword1!" }
                                 """))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.wittyMessage").value("Nice try. That's not your password."));
 
         List<AccountSecurityLog> ghostLogs = accountSecurityLogRepository.findAll().stream()
-                .filter(log -> "ghost.user".equals(log.getUsernameAttempted()))
+                .filter(log -> "ghost.user@example.com".equals(log.getUsernameAttempted()))
                 .toList();
         assertThat(ghostLogs).hasSize(1);
         assertThat(ghostLogs.get(0).getUser()).isNull();
         assertThat(ghostLogs.get(0).getEventType()).isEqualTo(SecurityEventType.LOGIN_FAILED);
 
-        registerCustomer("Nora", "DisabledWrong", "nora.disabled", "CorrectPass1!");
-        User nora = userRepository.findByUsernameIgnoreCase("nora.disabled").orElseThrow();
+        registerCustomer("Nora", "DisabledWrong", "nora.disabled@example.com", "CorrectPass1!");
+        User nora = userRepository.findByUsernameIgnoreCase("nora.disabled@example.com").orElseThrow();
         nora.deactivate();
         userRepository.saveAndFlush(nora);
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "username": "nora.disabled", "password": "WrongPassword9!" }
+                                { "username": "nora.disabled@example.com", "password": "WrongPassword9!" }
                                 """))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.wittyMessage").value("Nice try. That's not your password."));
     }
 
-    private String registerCustomer(String firstName, String lastName, String username, String password) throws Exception {
+    private String registerCustomer(String firstName, String lastName, String email, String password) throws Exception {
         String mobileNumber = String.format("09171%06d", MOBILE_SEQ.incrementAndGet());
         String payload = """
                 {
                   "firstName": "%s",
                   "lastName": "%s",
-                  "username": "%s",
+                  "email": "%s",
                   "mobileNumber": "%s",
                   "password": "%s"
                 }
-                """.formatted(firstName, lastName, username, mobileNumber, password);
+                """.formatted(firstName, lastName, email, mobileNumber, password);
 
         MvcResult result = mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)

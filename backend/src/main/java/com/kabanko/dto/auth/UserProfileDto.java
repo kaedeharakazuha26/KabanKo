@@ -20,6 +20,7 @@ public record UserProfileDto(
         String accountNumber,
         BigDecimal balance,
         AccountStatus accountStatus,
+        String avatarId,
         Instant createdAt
 ) {
     public static UserProfileDto from(User user, BankAccount account) {
@@ -34,6 +35,7 @@ public record UserProfileDto(
                 account != null ? account.getAccountNumber() : null,
                 account != null ? account.getBalance().setScale(2, RoundingMode.HALF_UP) : null,
                 account != null ? account.getStatus() : null,
+                user.getAvatarId() != null ? user.getAvatarId() : "sprout",
                 user.getCreatedAt()
         );
     }

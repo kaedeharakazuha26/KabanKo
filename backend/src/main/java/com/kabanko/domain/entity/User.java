@@ -49,6 +49,9 @@ public class User {
     @Column(name = "token_version", nullable = false)
     private int tokenVersion;
 
+    @Column(name = "avatar_id", nullable = false, length = 32)
+    private String avatarId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -67,6 +70,7 @@ public class User {
         this.role = Objects.requireNonNull(role, "role must not be null");
         this.status = AccountStatus.ACTIVE;
         this.tokenVersion = 0;
+        this.avatarId = "sprout";
         Instant now = Instant.now();
         this.createdAt = now;
         this.updatedAt = now;
@@ -125,6 +129,10 @@ public class User {
         return tokenVersion;
     }
 
+    public String getAvatarId() {
+        return avatarId;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -164,6 +172,11 @@ public class User {
 
     public void incrementTokenVersion() {
         this.tokenVersion++;
+        this.updatedAt = Instant.now();
+    }
+
+    public void changeAvatar(String avatarId) {
+        this.avatarId = requireText(avatarId, "avatarId");
         this.updatedAt = Instant.now();
     }
 

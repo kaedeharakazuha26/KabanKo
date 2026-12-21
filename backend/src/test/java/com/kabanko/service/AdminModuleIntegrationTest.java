@@ -108,9 +108,9 @@ class AdminModuleIntegrationTest {
 
     @Test
     void adminDashboard_returnsExactUserCountsAndCompletedVolumes() throws Exception {
-        CustomerSession activeOne = registerCustomer("Juan", "Cruz", "juan.dash");
-        CustomerSession activeTwo = registerCustomer("Maria", "Clara", "maria.dash");
-        CustomerSession disabledOne = registerCustomer("Pedro", "Frozen", "pedro.dash");
+        CustomerSession activeOne = registerCustomer("Juan", "Cruz", "juan.dash@example.com");
+        CustomerSession activeTwo = registerCustomer("Maria", "Clara", "maria.dash@example.com");
+        CustomerSession disabledOne = registerCustomer("Pedro", "Frozen", "pedro.dash@example.com");
 
         cashIn(activeOne.token(), "1500.50", "Opening deposit");
         transfer(activeOne.token(), activeTwo.accountNumber(), "250.25", "Lunch share");
@@ -151,8 +151,8 @@ class AdminModuleIntegrationTest {
 
     @Test
     void adminUsers_searchByUsernameAndAccountNumber_filtersByStatus_andNeverExposesPasswordHash() throws Exception {
-        CustomerSession alice = registerCustomer("Alice", "Santos", "alice.user");
-        CustomerSession bob = registerCustomer("Bob", "Reyes", "bob.user");
+        CustomerSession alice = registerCustomer("Alice", "Santos", "alice.user@example.com");
+        CustomerSession bob = registerCustomer("Bob", "Reyes", "bob.user@example.com");
 
         cashIn(alice.token(), "1200.00", "Seed");
 
@@ -183,10 +183,10 @@ class AdminModuleIntegrationTest {
         // Search by username (case-insensitive)
         mockMvc.perform(get("/api/admin/users")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
-                        .param("search", "ALICE.USER"))
+                        .param("search", "ALICE.USER@EXAMPLE.COM"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.content[0].username").value("alice.user"))
+                .andExpect(jsonPath("$.content[0].username").value("alice.user@example.com"))
                 .andExpect(jsonPath("$.content[0].fullName").value("Alice Santos"))
                 .andExpect(jsonPath("$.content[0].accountNumber").value(alice.accountNumber()))
                 .andExpect(jsonPath("$.content[0].balance").value(1200.00))
@@ -198,7 +198,7 @@ class AdminModuleIntegrationTest {
                         .param("search", "reyes"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.content[0].username").value("bob.user"));
+                .andExpect(jsonPath("$.content[0].username").value("bob.user@example.com"));
 
         // Search by account number (case-insensitive)
         mockMvc.perform(get("/api/admin/users")
@@ -206,7 +206,7 @@ class AdminModuleIntegrationTest {
                         .param("search", bob.accountNumber().toLowerCase()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.content[0].username").value("bob.user"));
+                .andExpect(jsonPath("$.content[0].username").value("bob.user@example.com"));
 
         // Filter by status
         mockMvc.perform(get("/api/admin/users")
@@ -214,14 +214,14 @@ class AdminModuleIntegrationTest {
                         .param("status", "ACTIVE"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.content[0].username").value("alice.user"));
+                .andExpect(jsonPath("$.content[0].username").value("alice.user@example.com"));
 
         mockMvc.perform(get("/api/admin/users")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
                         .param("status", "DISABLED"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.content[0].username").value("bob.user"));
+                .andExpect(jsonPath("$.content[0].username").value("bob.user@example.com"));
 
         // SQL LIKE wildcard treated literally
         mockMvc.perform(get("/api/admin/users")
@@ -254,7 +254,7 @@ class AdminModuleIntegrationTest {
 
     @Test
     void adminUserDetail_returnsAccountTransactionsAndSecurityLogs_withoutPasswordHash() throws Exception {
-        CustomerSession customer = registerCustomer("Lina", "Detail", "lina.detail");
+        CustomerSession customer = registerCustomer("Lina", "Detail", "lina.detail@example.com");
         User user = userRepository.findById(customer.userId()).orElseThrow();
         BankAccount account = bankAccountRepository.findByUserId(customer.userId()).orElseThrow();
 
@@ -290,7 +290,7 @@ class AdminModuleIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(customer.userId()))
-                .andExpect(jsonPath("$.username").value("lina.detail"))
+                .andExpect(jsonPath("$.username").value("lina.detail@example.com"))
                 .andExpect(jsonPath("$.firstName").value("Lina"))
                 .andExpect(jsonPath("$.lastName").value("Detail"))
                 .andExpect(jsonPath("$.fullName").value("Lina Detail"))
@@ -323,8 +323,8 @@ class AdminModuleIntegrationTest {
 
     @Test
     void adminDeactivateUser_syncsAccountStatus_revokesCustomerJwtImmediately_andBlocksIncomingTransfers() throws Exception {
-        CustomerSession sender = registerCustomer("Marco", "Sender", "marco.send");
-        CustomerSession target = registerCustomer("Nora", "Target", "nora.target");
+        CustomerSession sender = registerCustomer("Marco", "Sender", "marco.send@example.com");
+        CustomerSession target = registerCustomer("Nora", "Target", "nora.target@example.com");
         cashIn(sender.token(), "500.00", "Transfer seed");
 
         int versionBefore = userRepository.findById(target.userId()).orElseThrow().getTokenVersion();
@@ -337,7 +337,7 @@ class AdminModuleIntegrationTest {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(target.userId()))
-                .andExpect(jsonPath("$.username").value("nora.target"))
+                .andExpect(jsonPath("$.username").value("nora.target@example.com"))
                 .andExpect(jsonPath("$.status").value("DISABLED"))
                 .andReturn();
 
@@ -364,7 +364,7 @@ class AdminModuleIntegrationTest {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "username": "nora.target", "password": "Password123!" }
+                                { "username": "nora.target@example.com", "password": "Password123!" }
                                 """))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403));
@@ -415,7 +415,7 @@ class AdminModuleIntegrationTest {
 
     @Test
     void adminActivateUser_reEnablesLoginAndAccount() throws Exception {
-        CustomerSession customer = registerCustomer("Omar", "Back", "omar.back");
+        CustomerSession customer = registerCustomer("Omar", "Back", "omar.back@example.com");
 
         mockMvc.perform(patch("/api/admin/users/{userId}/status", customer.userId())
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
@@ -454,14 +454,14 @@ class AdminModuleIntegrationTest {
                 .andExpect(jsonPath("$.status").value(401));
 
         // Fresh login succeeds and account can transact again
-        String freshToken = loginAs("omar.back", "Password123!");
+        String freshToken = loginAs("omar.back@example.com", "Password123!");
         cashIn(freshToken, "300.00", "Welcome back");
     }
 
     @Test
     void adminTransactions_searchesByReferenceAccountAndUsername_andFiltersByType() throws Exception {
-        CustomerSession sender = registerCustomer("Carlo", "One", "carlo.tx");
-        CustomerSession recipient = registerCustomer("Dina", "Two", "dina.tx");
+        CustomerSession sender = registerCustomer("Carlo", "One", "carlo.tx@example.com");
+        CustomerSession recipient = registerCustomer("Dina", "Two", "dina.tx@example.com");
 
         String cashInRef = cashIn(sender.token(), "1000.00", "Payday");
         String transferRef = transfer(sender.token(), recipient.accountNumber(), "400.00", "Rent split");
@@ -529,14 +529,14 @@ class AdminModuleIntegrationTest {
         // Search by source username
         mockMvc.perform(get("/api/admin/transactions")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
-                        .param("search", "CARLO.TX"))
+                        .param("search", "CARLO.TX@EXAMPLE.COM"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(2));
 
         // Search by destination username
         mockMvc.perform(get("/api/admin/transactions")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
-                        .param("search", "DINA.TX"))
+                        .param("search", "DINA.TX@EXAMPLE.COM"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.content[0].referenceNumber").value(transferRef));
@@ -564,8 +564,8 @@ class AdminModuleIntegrationTest {
 
     @Test
     void adminReports_dailyBucketsUseAsiaManilaTimezone_andMonthlyReturns12Buckets() throws Exception {
-        CustomerSession alice = registerCustomer("Elena", "Report", "elena.rep");
-        CustomerSession bob = registerCustomer("Frank", "Report", "frank.rep");
+        CustomerSession alice = registerCustomer("Elena", "Report", "elena.rep@example.com");
+        CustomerSession bob = registerCustomer("Frank", "Report", "frank.rep@example.com");
         BankAccount aliceAcc = bankAccountRepository.findByUserId(alice.userId()).orElseThrow();
         BankAccount bobAcc = bankAccountRepository.findByUserId(bob.userId()).orElseThrow();
 
@@ -700,7 +700,7 @@ class AdminModuleIntegrationTest {
 
     @Test
     void customerCallingAdminEndpoints_receives403() throws Exception {
-        CustomerSession customer = registerCustomer("Gina", "Customer", "gina.cust");
+        CustomerSession customer = registerCustomer("Gina", "Customer", "gina.cust@example.com");
 
         mockMvc.perform(get("/api/admin/dashboard")
                         .header(HttpHeaders.AUTHORIZATION, bearer(customer.token())))
@@ -758,7 +758,7 @@ class AdminModuleIntegrationTest {
         throw new AssertionError("Bucket not found: " + label);
     }
 
-    private CustomerSession registerCustomer(String firstName, String lastName, String username) throws Exception {
+    private CustomerSession registerCustomer(String firstName, String lastName, String email) throws Exception {
         String mobileNumber = String.format("09173%06d", MOBILE_SEQ.incrementAndGet());
         MvcResult result = mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -766,11 +766,11 @@ class AdminModuleIntegrationTest {
                                 {
                                   "firstName": "%s",
                                   "lastName": "%s",
-                                  "username": "%s",
+                                  "email": "%s",
                                   "mobileNumber": "%s",
                                   "password": "Password123!"
                                 }
-                                """.formatted(firstName, lastName, username, mobileNumber)))
+                                """.formatted(firstName, lastName, email, mobileNumber)))
                 .andExpect(status().isCreated())
                 .andReturn();
 

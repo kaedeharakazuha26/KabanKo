@@ -57,6 +57,7 @@ function makeCustomer(overrides: Partial<UserProfileDto> = {}): UserProfileDto {
     accountNumber: '09171234567',
     balance: '1250.00',
     accountStatus: 'ACTIVE',
+    avatarId: 'ocean',
     createdAt: '2026-12-21T02:00:00Z',
     ...overrides,
   };
@@ -102,7 +103,7 @@ describe('Task 5: Frontend Foundation & Auth Flows', () => {
     const authResponse: AuthResponse = {
       token: 'jwt-customer-token',
       tokenType: 'Bearer',
-      user: makeCustomer(),
+      user: makeCustomer({ username: 'juan@kabanko.ph' }),
       message: 'Login successful.',
       wittyMessage: 'Welcome back, millionaire!',
     };
@@ -110,13 +111,13 @@ describe('Task 5: Frontend Foundation & Auth Flows', () => {
 
     renderApp(['/login']);
 
-    await user.type(screen.getByLabelText(/username/i), 'juandelacruz');
+    await user.type(screen.getByLabelText(/email or mobile number/i), 'juan@kabanko.ph');
     await user.type(screen.getByLabelText(/^password$/i), 'Secret@123');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
     await waitFor(() => {
       expect(postSpy).toHaveBeenCalledWith('/auth/login', {
-        username: 'juandelacruz',
+        username: 'juan@kabanko.ph',
         password: 'Secret@123',
       });
     });
@@ -145,7 +146,7 @@ describe('Task 5: Frontend Foundation & Auth Flows', () => {
 
     renderApp(['/login']);
 
-    await user.type(screen.getByLabelText(/username/i), 'juandelacruz');
+    await user.type(screen.getByLabelText(/email or mobile number/i), 'juan@kabanko.ph');
     await user.type(screen.getByLabelText(/^password$/i), 'wrongpass');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
@@ -164,7 +165,7 @@ describe('Task 5: Frontend Foundation & Auth Flows', () => {
         tokenType: 'Bearer',
         user: makeCustomer({
           id: 9,
-          username: 'maria.santos',
+          username: 'maria.santos@example.com',
           firstName: 'Maria',
           lastName: 'Santos',
           fullName: 'Maria Santos',
@@ -180,7 +181,7 @@ describe('Task 5: Frontend Foundation & Auth Flows', () => {
 
     await user.type(screen.getByLabelText(/first name/i), 'Maria');
     await user.type(screen.getByLabelText(/last name/i), 'Santos');
-    await user.type(screen.getByLabelText(/username/i), 'maria.santos');
+    await user.type(screen.getByLabelText(/email address/i), 'maria.santos@example.com');
     await user.type(screen.getByLabelText(/^password$/i), 'short');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
@@ -202,13 +203,22 @@ describe('Task 5: Frontend Foundation & Auth Flows', () => {
     const passwordInput = screen.getByLabelText(/^password$/i);
     await user.clear(passwordInput);
     await user.type(passwordInput, 'StrongPass123');
+    const confirmPasswordInput = screen.getByLabelText(/^confirm password$/i);
+    await user.type(confirmPasswordInput, 'WrongConfirm123');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(await screen.findByText('Passwords do not match.')).toBeInTheDocument();
+    expect(postSpy).not.toHaveBeenCalled();
+
+    await user.clear(confirmPasswordInput);
+    await user.type(confirmPasswordInput, 'StrongPass123');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     await waitFor(() => {
       expect(postSpy).toHaveBeenCalledWith('/auth/register', {
         firstName: 'Maria',
         lastName: 'Santos',
-        username: 'maria.santos',
+        email: 'maria.santos@example.com',
         mobileNumber: '09175550199',
         password: 'StrongPass123',
       });
