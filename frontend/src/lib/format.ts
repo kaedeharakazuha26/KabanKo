@@ -76,3 +76,108 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     document.body.removeChild(textarea);
   }
 }
+
+export const MIN_TRANSACTION_CENTS = 100n;
+export const MAX_TRANSACTION_CENTS = 100_000_000n;
+export const MAX_NOTE_LENGTH = 200;
+
+export interface AmountValidationResult {
+  valid: boolean;
+  cents?: bigint;
+  normalizedAmount?: string;
+  error?: string;
+}
+
+function normalizeGroupedNumber(raw: string, allowNegative: boolean): string | null {
+  if (!raw.includes(',')) {
+    return raw;
+  }
+  const pattern = allowNegative
+    ? /^-?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/
+    : /^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
+  return pattern.test(raw) ? raw.replace(/,/g, '') : null;
+}
+
+export function parseMoneyToCents(raw: number | string | null | undefined): bigint | null {
+  if (raw === null || raw === undefined) {
+    return null;
+  }
+  const trimmed = String(raw).trim();
+  if (!trimmed) {
+    return null;
+  }
+  const cleaned = normalizeGroupedNumber(trimmed, true);
+  if (!cleaned) {
+    return null;
+  }
+  const match = /^(-)?(\d+)(?:\.(\d+))?$/.exec(cleaned);
+  if (!match) {
+    return null;
+  }
+  const sign = match[1] ? -1n : 1n;
+  const whole = BigInt(match[2]);
+  const fractionRaw = match[3] ?? '';
+  if (fractionRaw.length > 2) {
+    return null;
+  }
+  const fraction = BigInt(fractionRaw.padEnd(2, '0'));
+  return sign * (whole * 100n + fraction);
+}
+
+export function centsToDecimalString(cents: bigint): string {
+  const negative = cents < 0n;
+  const abs = negative ? -cents : cents;
+  const whole = abs / 100n;
+  const fraction = (abs % 100n).toString().padStart(2, '0');
+  return `${negative ? '-' : ''}${whole}.${fraction}`;
+}
+
+export function formatCentsAsPhp(cents: bigint): string {
+  return formatPhp(centsToDecimalString(cents));
+}
+
+export function validateTransactionAmount(raw: string): AmountValidationResult {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { valid: false, error: 'Amount is required.' };
+  }
+
+  if (trimmed.startsWith('-')) {
+    if (trimmed.includes(',') && !normalizeGroupedNumber(trimmed, true)) {
+      return { valid: false, error: 'Enter a valid amount in PHP (e.g. 500 or 1,000.50).' };
+    }
+    return { valid: false, error: 'Amount must be at least ₱1.00.' };
+  }
+
+  const normalizedInput = normalizeGroupedNumber(trimmed, false);
+  if (!normalizedInput) {
+    return { valid: false, error: 'Enter a valid amount in PHP (e.g. 500 or 1,000.50).' };
+  }
+
+  if (/^\d+\.\d{3,}$/.test(normalizedInput)) {
+    return { valid: false, error: 'Amount must have at most 2 decimal places.' };
+  }
+
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(normalizedInput);
+  if (!match) {
+    return { valid: false, error: 'Enter a valid amount in PHP (e.g. 500 or 1,000.50).' };
+  }
+
+  const wholeRaw = match[1].replace(/^0+(?=\d)/, '');
+  const fractionRaw = match[2] ?? '';
+  const cents = BigInt(wholeRaw) * 100n + BigInt(fractionRaw.padEnd(2, '0'));
+
+  if (cents < MIN_TRANSACTION_CENTS) {
+    return { valid: false, error: 'Amount must be at least ₱1.00.' };
+  }
+
+  if (wholeRaw.length > 7 || cents > MAX_TRANSACTION_CENTS) {
+    return { valid: false, error: 'Amount must not exceed ₱1,000,000.00.' };
+  }
+
+  return {
+    valid: true,
+    cents,
+    normalizedAmount: centsToDecimalString(cents),
+  };
+}

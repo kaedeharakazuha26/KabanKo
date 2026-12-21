@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
+import { CustomerLayout } from './components/CustomerLayout';
 import { Logo } from './components/Logo';
 import { ProtectedRoute, SessionLoadingScreen } from './components/ProtectedRoute';
 import { ToastContainer } from './components/ToastContainer';
@@ -7,6 +8,11 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider, useToast } from './context/ToastContext';
 import { formatPhp } from './lib/format';
 import { AdminLoginPage } from './pages/AdminLoginPage';
+import { CashInPage } from './pages/customer/CashInPage';
+import { DashboardPage } from './pages/customer/DashboardPage';
+import { SecurityPage } from './pages/customer/SecurityPage';
+import { TransactionsPage } from './pages/customer/TransactionsPage';
+import { TransferPage } from './pages/customer/TransferPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 
@@ -130,53 +136,15 @@ export function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/admin/login" element={<AdminLoginPage />} />
 
-      {/* Customer portal routes (replaced by Task 6) */}
+      {/* Customer portal routes */}
       <Route element={<ProtectedRoute allowedRole="CUSTOMER" />}>
-        <Route
-          path="/dashboard"
-          element={
-            <PortalPlaceholderPage
-              title="Dashboard"
-              description="Customer dashboard overview is coming next."
-            />
-          }
-        />
-        <Route
-          path="/cash-in"
-          element={
-            <PortalPlaceholderPage
-              title="Cash In"
-              description="Instant simulated cash-in is coming next."
-            />
-          }
-        />
-        <Route
-          path="/transfer"
-          element={
-            <PortalPlaceholderPage
-              title="Transfer"
-              description="Two-step fund transfer is coming next."
-            />
-          }
-        />
-        <Route
-          path="/transactions"
-          element={
-            <PortalPlaceholderPage
-              title="Transactions"
-              description="Full transaction ledger is coming next."
-            />
-          }
-        />
-        <Route
-          path="/security"
-          element={
-            <PortalPlaceholderPage
-              title="Security"
-              description="Password change and security activity logs are coming next."
-            />
-          }
-        />
+        <Route element={<CustomerLayout />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/cash-in" element={<CashInPage />} />
+          <Route path="/transfer" element={<TransferPage />} />
+          <Route path="/transactions" element={<TransactionsPage />} />
+          <Route path="/security" element={<SecurityPage />} />
+        </Route>
       </Route>
 
       {/* Admin portal routes (replaced by Task 7) */}
