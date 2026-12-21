@@ -219,6 +219,7 @@ export function LoginPage() {
             >
               <span className="text-xs font-bold text-ink">Juan Dela Cruz</span>
               <span className="font-mono text-[11px] text-ink-muted">juan / Juan@1234</span>
+              <span className="font-mono text-[10px] text-brand tabular-nums">09171001001</span>
             </button>
             <button
               type="button"
@@ -232,6 +233,7 @@ export function LoginPage() {
             >
               <span className="text-xs font-bold text-ink">Maria Santos</span>
               <span className="font-mono text-[11px] text-ink-muted">maria / Maria@1234</span>
+              <span className="font-mono text-[10px] text-brand tabular-nums">09172002002</span>
             </button>
           </div>
         </div>

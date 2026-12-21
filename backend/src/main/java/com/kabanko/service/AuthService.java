@@ -16,6 +16,7 @@ import com.kabanko.exception.ResourceNotFoundException;
 import com.kabanko.repository.BankAccountRepository;
 import com.kabanko.repository.UserRepository;
 import com.kabanko.security.JwtService;
+import com.kabanko.util.PhilippineMobileNumber;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -42,7 +43,6 @@ public class AuthService {
     private final BankAccountRepository bankAccountRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final AccountNumberGenerator accountNumberGenerator;
     private final SecurityLogService securityLogService;
 
     public AuthService(
@@ -50,22 +50,28 @@ public class AuthService {
             BankAccountRepository bankAccountRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            AccountNumberGenerator accountNumberGenerator,
             SecurityLogService securityLogService
     ) {
         this.userRepository = userRepository;
         this.bankAccountRepository = bankAccountRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
-        this.accountNumberGenerator = accountNumberGenerator;
         this.securityLogService = securityLogService;
     }
 
     @Transactional
     public AuthResponse register(RegisterRequest request, String ipAddress) {
         String normalizedUsername = normalizeUsername(request.username());
+        String accountNumber = PhilippineMobileNumber.normalize(request.mobileNumber());
+
         if (userRepository.existsByUsernameIgnoreCase(normalizedUsername)) {
             throw new DuplicateResourceException("Username '" + normalizedUsername + "' is already taken.");
+        }
+        if (bankAccountRepository.existsByAccountNumber(accountNumber)) {
+            throw new DuplicateResourceException(
+                    "Mobile number '" + accountNumber + "' is already registered.",
+                    "One phone number, one kaban. No cloning!"
+            );
         }
 
         User user = new User(
@@ -82,9 +88,15 @@ public class AuthService {
             throw new DuplicateResourceException("Username '" + normalizedUsername + "' is already taken.");
         }
 
-        String accountNumber = accountNumberGenerator.generateUnique();
         BankAccount account = new BankAccount(user, accountNumber, new BigDecimal("0.00"));
-        account = bankAccountRepository.save(account);
+        try {
+            account = bankAccountRepository.saveAndFlush(account);
+        } catch (DataIntegrityViolationException ex) {
+            throw new DuplicateResourceException(
+                    "Mobile number '" + accountNumber + "' is already registered.",
+                    "One phone number, one kaban. No cloning!"
+            );
+        }
 
         securityLogService.record(
                 user,

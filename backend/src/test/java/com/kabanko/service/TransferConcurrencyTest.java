@@ -32,6 +32,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("test")
 class TransferConcurrencyTest {
 
+    private static final AtomicInteger MOBILE_SEQ = new AtomicInteger(0);
+
     @Autowired
     private CustomerBankingService customerBankingService;
 
@@ -46,9 +48,6 @@ class TransferConcurrencyTest {
 
     @Autowired
     private TransactionEntryRepository transactionEntryRepository;
-
-    @Autowired
-    private AccountNumberGenerator accountNumberGenerator;
 
     @Test
     void concurrentOppositeAndOverdraftTransfers_neverDeadlockOrProduceNegativeBalance() throws Exception {
@@ -171,7 +170,7 @@ class TransferConcurrencyTest {
         ));
         BankAccount account = bankAccountRepository.saveAndFlush(new BankAccount(
                 user,
-                accountNumberGenerator.generateUnique(),
+                String.format("09174%06d", MOBILE_SEQ.incrementAndGet()),
                 new BigDecimal("0.00")
         ));
         return new TestAccount(user.getId(), account.getId(), account.getAccountNumber());

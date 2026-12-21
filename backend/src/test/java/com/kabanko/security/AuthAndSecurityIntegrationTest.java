@@ -11,6 +11,7 @@ import com.kabanko.exception.AccountDisabledException;
 import com.kabanko.repository.AccountSecurityLogRepository;
 import com.kabanko.repository.BankAccountRepository;
 import com.kabanko.repository.UserRepository;
+import com.kabanko.util.PhilippineMobileNumber;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -44,6 +46,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class AuthAndSecurityIntegrationTest {
+
+    private static final AtomicInteger MOBILE_SEQ = new AtomicInteger(100);
 
     @Autowired
     private MockMvc mockMvc;
@@ -71,6 +75,7 @@ class AuthAndSecurityIntegrationTest {
                   "firstName": "Juan",
                   "lastName": "Dela Cruz",
                   "username": "Juan.DC",
+                  "mobileNumber": "09171000001",
                   "password": "%s",
                   "role": "ADMIN"
                 }
@@ -89,7 +94,7 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(jsonPath("$.user.fullName").value("Juan Dela Cruz"))
                 .andExpect(jsonPath("$.user.role").value("CUSTOMER"))
                 .andExpect(jsonPath("$.user.status").value("ACTIVE"))
-                .andExpect(jsonPath("$.user.accountNumber").value(matchesPattern("KBK-\\d{4}-\\d{4}")))
+                .andExpect(jsonPath("$.user.accountNumber").value(matchesPattern("09\\d{9}")))
                 .andExpect(jsonPath("$.user.balance").value(0.00))
                 .andExpect(jsonPath("$.user.accountStatus").value("ACTIVE"))
                 .andExpect(jsonPath("$.user.createdAt").isNotEmpty())
@@ -105,7 +110,7 @@ class AuthAndSecurityIntegrationTest {
         assertThat(saved.getPasswordHash()).startsWith("$2");
 
         BankAccount account = bankAccountRepository.findByUserId(saved.getId()).orElseThrow();
-        assertThat(account.getAccountNumber()).matches("KBK-\\d{4}-\\d{4}");
+        assertThat(account.getAccountNumber()).matches("09\\d{9}");
         assertThat(account.getBalance()).isEqualByComparingTo("0.00");
 
         List<AccountSecurityLog> logs = accountSecurityLogRepository.findAll().stream()
@@ -137,6 +142,7 @@ class AuthAndSecurityIntegrationTest {
                   "firstName": "Maria",
                   "lastName": "Clone",
                   "username": "MARIA_SANTOS",
+                  "mobileNumber": "09171000901",
                   "password": "AnotherPassword1!"
                 }
                 """;
@@ -168,7 +174,80 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.wittyMessage").isNotEmpty())
                 .andExpect(jsonPath("$.fieldErrors.username").isNotEmpty())
-                .andExpect(jsonPath("$.fieldErrors.password").isNotEmpty());
+                .andExpect(jsonPath("$.fieldErrors.password").isNotEmpty())
+                .andExpect(jsonPath("$.fieldErrors.mobileNumber").isNotEmpty());
+    }
+
+    @Test
+    void register_normalizesFormattedPhilippineMobileNumber_toCanonicalAccountNumber() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName": "Lito",
+                                  "lastName": "Format",
+                                  "username": "lito.format",
+                                  "mobileNumber": "+63 917-555-0101",
+                                  "password": "StrongPassword1!"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.accountNumber").value("09175550101"));
+
+        User saved = userRepository.findByUsernameIgnoreCase("lito.format").orElseThrow();
+        BankAccount account = bankAccountRepository.findByUserId(saved.getId()).orElseThrow();
+        assertThat(account.getAccountNumber()).isEqualTo("09175550101");
+    }
+
+    @Test
+    void register_invalidMobileNumber_returns400() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName": "Bad",
+                                  "lastName": "Mobile",
+                                  "username": "bad.mobile",
+                                  "mobileNumber": "08171234567",
+                                  "password": "StrongPassword1!"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value(PhilippineMobileNumber.INVALID_MESSAGE))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
+    }
+
+    @Test
+    void register_duplicateMobileNumber_normalizedEquivalence_returns409() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName": "First",
+                                  "lastName": "Owner",
+                                  "username": "first.owner",
+                                  "mobileNumber": "09175550202",
+                                  "password": "StrongPassword1!"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.accountNumber").value("09175550202"));
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName": "Second",
+                                  "lastName": "Owner",
+                                  "username": "second.owner",
+                                  "mobileNumber": "+63 917 555 0202",
+                                  "password": "StrongPassword1!"
+                                }
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
     }
 
     @Test
@@ -402,7 +481,7 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.app").value("KabanKo"))
-                .andExpect(jsonPath("$.version").value("1.2.1"));
+                .andExpect(jsonPath("$.version").value("1.3.0"));
 
         // CORS preflight allowed for configured origin
         mockMvc.perform(options("/api/auth/login")
@@ -431,6 +510,7 @@ class AuthAndSecurityIntegrationTest {
                                   "firstName": "Stale",
                                   "lastName": "Caller",
                                   "username": "stale.caller",
+                                  "mobileNumber": "09171000902",
                                   "password": "ValidPassword1!"
                                 }
                                 """))
@@ -516,14 +596,16 @@ class AuthAndSecurityIntegrationTest {
     }
 
     private String registerCustomer(String firstName, String lastName, String username, String password) throws Exception {
+        String mobileNumber = String.format("09171%06d", MOBILE_SEQ.incrementAndGet());
         String payload = """
                 {
                   "firstName": "%s",
                   "lastName": "%s",
                   "username": "%s",
+                  "mobileNumber": "%s",
                   "password": "%s"
                 }
-                """.formatted(firstName, lastName, username, password);
+                """.formatted(firstName, lastName, username, mobileNumber, password);
 
         MvcResult result = mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)

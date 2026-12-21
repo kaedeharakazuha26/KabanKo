@@ -25,7 +25,7 @@ function makeCustomer(overrides: Partial<UserProfileDto> = {}): UserProfileDto {
     fullName: 'Juan Dela Cruz',
     role: 'CUSTOMER',
     status: 'ACTIVE',
-    accountNumber: 'KBK-4821-9034',
+    accountNumber: '09171234567',
     balance: '1250.00',
     accountStatus: 'ACTIVE',
     createdAt: '2026-12-21T02:00:00Z',
@@ -78,7 +78,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
       if (url === '/customer/dashboard') {
         return {
           data: {
-            accountNumber: 'KBK-4821-9034',
+            accountNumber: '09171234567',
             balance: '1250.00',
             accountStatus: 'ACTIVE',
             totalCashIn: '2000.00',
@@ -103,7 +103,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
                 direction: 'OUTGOING',
                 amount: '250.00',
                 balanceAfter: '750.00',
-                counterpartyAccountNumber: 'KBK-9988-1122',
+                counterpartyAccountNumber: '09178881122',
                 counterpartyName: 'Maria Santos',
                 note: 'Lunch split',
                 status: 'COMPLETED',
@@ -121,7 +121,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     expect(await screen.findByRole('heading', { name: /dashboard/i })).toBeInTheDocument();
     const main = screen.getByRole('main');
     expect(await within(main).findByText('₱1,250.00')).toBeInTheDocument();
-    expect(within(main).getByText('KBK-4821-9034')).toBeInTheDocument();
+    expect(within(main).getByText('09171234567')).toBeInTheDocument();
     expect(within(main).getByText('₱2,000.00')).toBeInTheDocument();
     expect(within(main).getByText('₱1,000.00')).toBeInTheDocument();
     expect(within(main).getByText('₱250.00')).toBeInTheDocument();
@@ -143,7 +143,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
       if (url === '/customer/dashboard') {
         return {
           data: {
-            accountNumber: 'KBK-4821-9034',
+            accountNumber: '09171234567',
             balance: '0.00',
             accountStatus: 'ACTIVE',
             totalCashIn: '0.00',
@@ -289,10 +289,10 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
         return { data: makeCustomer() };
       }
       if (url === '/customer/accounts/lookup') {
-        expect(config?.params).toEqual({ accountNumber: 'KBK-9988-1122' });
+        expect(config?.params).toEqual({ accountNumber: '09178881122' });
         return {
           data: {
-            accountNumber: 'KBK-9988-1122',
+            accountNumber: '09178881122',
             recipientName: 'Maria Santos',
           },
         };
@@ -305,7 +305,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
         type: 'TRANSFER',
         amount: '300.00',
         balanceAfter: '950.00',
-        counterpartyAccountNumber: 'KBK-9988-1122',
+        counterpartyAccountNumber: '09178881122',
         counterpartyName: 'Maria Santos',
         note: 'Rent share',
         status: 'COMPLETED',
@@ -317,13 +317,13 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     renderCustomerApp(['/transfer']);
 
     const accountInput = await screen.findByLabelText(/recipient account number/i);
-    await user.type(accountInput, 'kbk-9988-1122');
+    await user.type(accountInput, '+63 917-888-1122');
     await user.click(screen.getByRole('button', { name: /verify recipient/i }));
 
     expect(await screen.findByText('Maria Santos')).toBeInTheDocument();
-    expect(screen.getByText('KBK-9988-1122')).toBeInTheDocument();
+    expect(screen.getByText('09178881122')).toBeInTheDocument();
     expect(getSpy).toHaveBeenCalledWith('/customer/accounts/lookup', {
-      params: { accountNumber: 'KBK-9988-1122' },
+      params: { accountNumber: '09178881122' },
     });
 
     await user.click(screen.getByRole('button', { name: /^change$/i }));
@@ -337,7 +337,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
 
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('Maria Santos');
-    expect(dialog).toHaveTextContent('KBK-9988-1122');
+    expect(dialog).toHaveTextContent('09178881122');
     expect(dialog).toHaveTextContent('₱300.00');
     expect(dialog).toHaveTextContent('₱950.00');
     expect(postSpy).not.toHaveBeenCalled();
@@ -346,7 +346,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
 
     await waitFor(() => {
       expect(postSpy).toHaveBeenCalledWith('/customer/transfers', {
-        recipientAccountNumber: 'KBK-9988-1122',
+        recipientAccountNumber: '09178881122',
         amount: '300.00',
         note: 'Rent share',
       });
@@ -355,7 +355,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     const main = screen.getByRole('main');
     expect(await within(main).findByText('TXN-20261221-888002')).toBeInTheDocument();
     expect(within(main).getByText('Maria Santos')).toBeInTheDocument();
-    expect(within(main).getByText('KBK-9988-1122')).toBeInTheDocument();
+    expect(within(main).getByText('09178881122')).toBeInTheDocument();
     expect(within(main).getByText(formatPhp(950))).toBeInTheDocument();
     expect(within(main).getByText('Money successfully escaped your account.')).toBeInTheDocument();
   });
@@ -369,7 +369,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
       if (url === '/customer/accounts/lookup') {
         return {
           data: {
-            accountNumber: 'KBK-9988-1122',
+            accountNumber: '09178881122',
             recipientName: 'Maria Santos',
           },
         };
@@ -391,7 +391,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     );
 
     renderCustomerApp(['/transfer']);
-    await user.type(await screen.findByLabelText(/recipient account number/i), 'KBK-9988-1122');
+    await user.type(await screen.findByLabelText(/recipient account number/i), '09178881122');
     await user.click(screen.getByRole('button', { name: /verify recipient/i }));
     await screen.findByText('Maria Santos');
 
@@ -437,7 +437,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
                 direction: filter === 'INCOMING' ? 'INCOMING' : 'CASH_IN',
                 amount: '400.00',
                 balanceAfter: '1250.00',
-                counterpartyAccountNumber: filter === 'INCOMING' ? 'KBK-2233-4455' : null,
+                counterpartyAccountNumber: filter === 'INCOMING' ? '09172233445' : null,
                 counterpartyName: filter === 'INCOMING' ? 'Pedro Reyes' : 'Self (Cash In)',
                 note: `${filter} note`,
                 status: 'COMPLETED',

@@ -34,6 +34,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
@@ -51,6 +52,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class CustomerBankingIntegrationTest {
+
+    private static final AtomicInteger MOBILE_SEQ = new AtomicInteger(0);
 
     @Autowired
     private MockMvc mockMvc;
@@ -172,10 +175,19 @@ class CustomerBankingIntegrationTest {
         userRepository.saveAndFlush(frozenUser);
         bankAccountRepository.saveAndFlush(frozenAccount);
 
-        // Valid active recipient (with whitespace + lowercase to verify normalization)
+        // Valid active recipient (formatted PH mobile forms: +63 hyphenated and spaced 09)
+        String formattedPlus63 = formatPlus63(activeRecipient.accountNumber());
+        String spacedLocal = formatSpacedLocal(activeRecipient.accountNumber());
         mockMvc.perform(get("/api/customer/accounts/lookup")
                         .header(HttpHeaders.AUTHORIZATION, bearer(sender.token()))
-                        .param("accountNumber", "  " + activeRecipient.accountNumber().toLowerCase() + "  "))
+                        .param("accountNumber", "  " + formattedPlus63 + "  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accountNumber").value(activeRecipient.accountNumber()))
+                .andExpect(jsonPath("$.recipientName").value("Diego Receiver"));
+
+        mockMvc.perform(get("/api/customer/accounts/lookup")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(sender.token()))
+                        .param("accountNumber", spacedLocal))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accountNumber").value(activeRecipient.accountNumber()))
                 .andExpect(jsonPath("$.recipientName").value("Diego Receiver"));
@@ -191,7 +203,7 @@ class CustomerBankingIntegrationTest {
         // Unknown account -> 404
         mockMvc.perform(get("/api/customer/accounts/lookup")
                         .header(HttpHeaders.AUTHORIZATION, bearer(sender.token()))
-                        .param("accountNumber", "KBK-9999-0000"))
+                        .param("accountNumber", "09999990000"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
@@ -234,7 +246,7 @@ class CustomerBankingIntegrationTest {
                                   "amount": 750.25,
                                   "note": "Dinner split"
                                 }
-                                """.formatted(recipient.accountNumber().toLowerCase())))
+                                """.formatted(formatPlus63(recipient.accountNumber()))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.referenceNumber").value(matchesPattern("TXN-\\d{8}-[A-Z0-9]{6}")))
                 .andExpect(jsonPath("$.type").value("TRANSFER"))
@@ -372,7 +384,7 @@ class CustomerBankingIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, bearer(sender.token()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "recipientAccountNumber": "KBK-8888-7777", "amount": 50.00 }
+                                { "recipientAccountNumber": "09998887777", "amount": 50.00 }
                                 """))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
@@ -464,6 +476,7 @@ class CustomerBankingIntegrationTest {
 
     private CustomerSession registerCustomer(String firstName, String lastName) throws Exception {
         String username = firstName.toLowerCase() + "." + UUID.randomUUID().toString().substring(0, 8);
+        String mobileNumber = String.format("09172%06d", MOBILE_SEQ.incrementAndGet());
         MvcResult result = mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -471,9 +484,10 @@ class CustomerBankingIntegrationTest {
                                   "firstName": "%s",
                                   "lastName": "%s",
                                   "username": "%s",
+                                  "mobileNumber": "%s",
                                   "password": "Password123!"
                                 }
-                                """.formatted(firstName, lastName, username)))
+                                """.formatted(firstName, lastName, username, mobileNumber)))
                 .andExpect(status().isCreated())
                 .andReturn();
 
@@ -483,6 +497,14 @@ class CustomerBankingIntegrationTest {
                 root.get("user").get("username").asText(),
                 root.get("user").get("accountNumber").asText()
         );
+    }
+
+    private static String formatPlus63(String canonical) {
+        return "+63 " + canonical.substring(1, 4) + "-" + canonical.substring(4, 7) + "-" + canonical.substring(7);
+    }
+
+    private static String formatSpacedLocal(String canonical) {
+        return canonical.substring(0, 4) + " " + canonical.substring(4, 7) + " " + canonical.substring(7);
     }
 
     private static String bearer(String token) {

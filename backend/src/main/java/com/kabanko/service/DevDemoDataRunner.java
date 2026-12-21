@@ -33,11 +33,11 @@ public class DevDemoDataRunner implements ApplicationRunner {
 
     public static final String DEMO_JUAN_USERNAME = "juan";
     public static final String DEMO_JUAN_PASSWORD = "Juan@1234";
-    public static final String DEMO_JUAN_ACCOUNT = "KBK-1001-2026";
+    public static final String DEMO_JUAN_ACCOUNT = "09171001001";
 
     public static final String DEMO_MARIA_USERNAME = "maria";
     public static final String DEMO_MARIA_PASSWORD = "Maria@1234";
-    public static final String DEMO_MARIA_ACCOUNT = "KBK-2002-2026";
+    public static final String DEMO_MARIA_ACCOUNT = "09172002002";
 
     private final UserRepository userRepository;
     private final BankAccountRepository bankAccountRepository;

@@ -15,6 +15,15 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.3.0] - 2026-12-21
+
+### Changed
+- **Philippine mobile numbers as account numbers:** Customers now provide a required Philippine mobile number during registration (`09171234567`, `+639171234567`, `639171234567`, or formatted with spaces/dashes), normalized everywhere to canonical 11-digit `09XXXXXXXXX` and stored in `bank_accounts.account_number` (unique).
+- **Transfer lookup normalization:** `/transfer` accepts formatted PH mobile numbers (spaces, hyphens, `+63`) and resolves them cleanly without dash mismatches.
+- **Dev demo accounts:** Updated `juan` (`09171001001`) and `maria` (`09172002002`) and displayed their mobile numbers on the dev login chips.
+
+---
+
 ## [1.2.1] - 2026-12-21
 
 ### Fixed

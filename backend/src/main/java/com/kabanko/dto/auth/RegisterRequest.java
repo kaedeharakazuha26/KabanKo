@@ -23,6 +23,10 @@ public record RegisterRequest(
 
         @NotBlank(message = "Password is required.")
         @Size(min = 8, max = 100, message = "Password must be at least 8 characters.")
-        String password
+        String password,
+
+        @NotBlank(message = "Mobile number is required.")
+        @Size(max = 24, message = "Mobile number must not exceed 24 characters.")
+        String mobileNumber
 ) {
 }

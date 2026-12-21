@@ -54,7 +54,7 @@ function makeCustomer(overrides: Partial<UserProfileDto> = {}): UserProfileDto {
     fullName: 'Juan Dela Cruz',
     role: 'CUSTOMER',
     status: 'ACTIVE',
-    accountNumber: 'KBK-4821-9034',
+    accountNumber: '09171234567',
     balance: '1250.00',
     accountStatus: 'ACTIVE',
     createdAt: '2026-12-21T02:00:00Z',
@@ -124,7 +124,7 @@ describe('Task 5: Frontend Foundation & Auth Flows', () => {
     expect(localStorage.getItem('kabanko_token')).toBe('jwt-customer-token');
     expect(await screen.findByText('Welcome back, millionaire!')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: /dashboard/i })).toBeInTheDocument();
-    expect(screen.getByText('KBK-4821-9034')).toBeInTheDocument();
+    expect(screen.getByText('09171234567')).toBeInTheDocument();
   });
 
   it('loginPage_wrongPassword_showsClearErrorAndWittyMessage', async () => {
@@ -156,7 +156,7 @@ describe('Task 5: Frontend Foundation & Auth Flows', () => {
     expect(screen.getByRole('heading', { name: /sign in/i })).toBeInTheDocument();
   });
 
-  it('registerPage_validatesPasswordMinLength8_andDisplaysGeneratedKbkAccountNumber', async () => {
+  it('registerPage_validatesMobileAndPassword_andDisplaysNormalizedMobileAccountNumber', async () => {
     const user = userEvent.setup();
     const postSpy = vi.spyOn(api, 'post').mockResolvedValueOnce({
       data: {
@@ -168,7 +168,7 @@ describe('Task 5: Frontend Foundation & Auth Flows', () => {
           firstName: 'Maria',
           lastName: 'Santos',
           fullName: 'Maria Santos',
-          accountNumber: 'KBK-7722-5511',
+          accountNumber: '09175550199',
           balance: '0.00',
         }),
         message: 'Account registered successfully.',
@@ -184,9 +184,21 @@ describe('Task 5: Frontend Foundation & Auth Flows', () => {
     await user.type(screen.getByLabelText(/^password$/i), 'short');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
+    expect(await screen.findByText(/mobile number is required/i)).toBeInTheDocument();
     expect(await screen.findByText(/password must be at least 8 characters/i)).toBeInTheDocument();
     expect(postSpy).not.toHaveBeenCalled();
 
+    const mobileInput = screen.getByLabelText(/mobile number/i);
+    await user.type(mobileInput, '12345');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(
+      await screen.findByText(/enter a valid philippine mobile number/i),
+    ).toBeInTheDocument();
+    expect(postSpy).not.toHaveBeenCalled();
+
+    await user.clear(mobileInput);
+    await user.type(mobileInput, '+63 917-555-0199');
     const passwordInput = screen.getByLabelText(/^password$/i);
     await user.clear(passwordInput);
     await user.type(passwordInput, 'StrongPass123');
@@ -197,12 +209,13 @@ describe('Task 5: Frontend Foundation & Auth Flows', () => {
         firstName: 'Maria',
         lastName: 'Santos',
         username: 'maria.santos',
+        mobileNumber: '09175550199',
         password: 'StrongPass123',
       });
     });
 
     const main = screen.getByRole('main');
-    expect(await within(main).findByText('KBK-7722-5511')).toBeInTheDocument();
+    expect(await within(main).findByText('09175550199')).toBeInTheDocument();
     expect(
       within(main).getByText("Congratulations! You're officially broke with us."),
     ).toBeInTheDocument();

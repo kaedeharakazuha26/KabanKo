@@ -10,6 +10,7 @@ import {
   EyeOff,
   Loader2,
   Lock,
+  Phone,
   User,
 } from 'lucide-react';
 import { AuthShell } from '../components/AuthShell';
@@ -18,7 +19,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { extractApiError } from '../lib/api';
 import { COPY } from '../lib/copy';
-import { copyToClipboard, formatPhp } from '../lib/format';
+import { copyToClipboard, formatPhp, normalizePhMobile } from '../lib/format';
 import type { AuthResponse, ExtractedApiError } from '../types/api';
 
 const USERNAME_PATTERN = /^[A-Za-z0-9._-]+$/;
@@ -27,6 +28,7 @@ interface RegisterFieldErrors {
   firstName?: string;
   lastName?: string;
   username?: string;
+  mobileNumber?: string;
   password?: string;
 }
 
@@ -34,6 +36,7 @@ function validateRegisterForm(values: {
   firstName: string;
   lastName: string;
   username: string;
+  mobileNumber: string;
   password: string;
 }): RegisterFieldErrors {
   const errors: RegisterFieldErrors = {};
@@ -61,6 +64,11 @@ function validateRegisterForm(values: {
     errors.username = 'Username may only contain letters, numbers, dots, underscores, and hyphens.';
   }
 
+  const mobileCheck = normalizePhMobile(values.mobileNumber);
+  if (!mobileCheck.valid) {
+    errors.mobileNumber = mobileCheck.error;
+  }
+
   if (!values.password) {
     errors.password = 'Password is required.';
   } else if (values.password.length < 8) {
@@ -79,6 +87,7 @@ export function RegisterPage() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [username, setUsername] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -105,11 +114,19 @@ export function RegisterPage() {
     event.preventDefault();
     setFormError(null);
 
-    const validationErrors = validateRegisterForm({ firstName, lastName, username, password });
+    const validationErrors = validateRegisterForm({
+      firstName,
+      lastName,
+      username,
+      mobileNumber,
+      password,
+    });
     setFieldErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
       return;
     }
+
+    const normalizedMobile = normalizePhMobile(mobileNumber).normalized ?? mobileNumber.trim();
 
     setSubmitting(true);
     try {
@@ -117,6 +134,7 @@ export function RegisterPage() {
         firstName,
         lastName,
         username,
+        mobileNumber: normalizedMobile,
         password,
       });
       setCreatedAuth(response);
@@ -133,6 +151,7 @@ export function RegisterPage() {
           firstName: extracted.fieldErrors.firstName,
           lastName: extracted.fieldErrors.lastName,
           username: extracted.fieldErrors.username,
+          mobileNumber: extracted.fieldErrors.mobileNumber,
           password: extracted.fieldErrors.password,
         });
       }
@@ -162,7 +181,7 @@ export function RegisterPage() {
           Join <span className="text-kabanko-gradient">{COPY.mascotName}&apos;s</span> club!
         </>
       }
-      heroSubtitle="Get a unique KBK-XXXX-XXXX account number starting at ₱0.00 in under a minute."
+      heroSubtitle="Use your Philippine mobile number as your KabanKo account number, starting at ₱0.00."
       mascotQuip="Fresh vault, zero balance, unlimited bragging rights."
       activeTab="register"
     >
@@ -185,7 +204,7 @@ export function RegisterPage() {
 
           <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-amber-50/70 p-5">
             <p className="text-xs font-bold tracking-wider text-brand-deep uppercase">
-              Account number
+              Mobile / Account number
             </p>
             <div className="mt-1.5 flex items-center justify-between gap-3">
               <span className="font-mono text-xl font-bold tracking-wide text-ink tabular-nums">
@@ -375,6 +394,51 @@ export function RegisterPage() {
               ) : (
                 <p id="register-username-hint" className="mt-1 text-xs text-ink-subtle">
                   3 to 50 characters: letters, numbers, dots, underscores, or hyphens.
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="register-mobile"
+                className="block text-sm font-semibold text-ink-secondary"
+              >
+                Mobile number
+              </label>
+              <div className="relative mt-1.5">
+                <Phone
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-teal"
+                  aria-hidden="true"
+                />
+                <input
+                  id="register-mobile"
+                  name="mobileNumber"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  value={mobileNumber}
+                  onChange={(event) => {
+                    setMobileNumber(event.target.value);
+                    clearFieldError('mobileNumber');
+                  }}
+                  aria-invalid={Boolean(fieldErrors.mobileNumber)}
+                  aria-describedby={
+                    fieldErrors.mobileNumber ? 'register-mobile-error' : 'register-mobile-hint'
+                  }
+                  placeholder="0917 123 4567"
+                  className="block min-h-[46px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-3.5 font-mono text-sm text-ink tabular-nums placeholder:font-sans placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
+                />
+              </div>
+              {fieldErrors.mobileNumber ? (
+                <p
+                  id="register-mobile-error"
+                  className="mt-1 text-xs font-medium text-danger-text"
+                >
+                  {fieldErrors.mobileNumber}
+                </p>
+              ) : (
+                <p id="register-mobile-hint" className="mt-1 text-xs text-ink-subtle">
+                  PH mobile number — this becomes your account number (e.g. 09171234567).
                 </p>
               )}
             </div>

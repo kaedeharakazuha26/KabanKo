@@ -33,6 +33,7 @@ export interface RegisterPayload {
   lastName: string;
   username: string;
   password: string;
+  mobileNumber: string;
 }
 
 export interface LogoutResponse {
