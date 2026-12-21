@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, Shield, User } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, User } from 'lucide-react';
 import { AuthShell } from '../components/AuthShell';
 import { SessionLoadingScreen } from '../components/ProtectedRoute';
 import { useAuth } from '../context/AuthContext';
@@ -237,7 +237,7 @@ export function LoginPage() {
         </div>
       ) : null}
 
-      <footer className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-emerald-100 pt-5 text-sm">
+      <footer className="mt-5 border-t border-emerald-100 pt-4 text-center text-sm">
         <p className="text-ink-muted">
           New to {COPY.appName}?{' '}
           <Link
@@ -247,13 +247,6 @@ export function LoginPage() {
             Create an account
           </Link>
         </p>
-        <Link
-          to="/admin/login"
-          className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50/80 px-3 py-1 text-xs font-bold text-amber-800 transition-colors hover:bg-amber-100"
-        >
-          <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Admin portal</span>
-        </Link>
       </footer>
     </AuthShell>
   );

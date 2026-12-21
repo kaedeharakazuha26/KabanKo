@@ -15,6 +15,16 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.1.2] - 2026-12-21
+
+### Changed
+- **Cleaner customer login page:** Removed the `Admin portal` button, `simulation mode` header pill, and `pure simulation` badge from `/login` (admin access remains at `/admin/login`), and tightened vertical spacing so `/login` fits comfortably at `1280×800`.
+- **Animated Barya mascot everywhere:** Added continuous float/wave/tilt, rotating dashed orbit ring, twinkling sparkles, and click-to-boop animations on auth pages, plus continuous gentle bobbing/breathing and hover wiggle on `BaryaAvatar` inside the Customer and Admin apps (honoring `prefers-reduced-motion`).
+- **Tactile button hover animations:** Added spring lift/scale hover transitions, shimmer sweep on gradient CTAs, and gentle hover nudge on sidebar nav links across the app.
+- **Toast positioning:** Moved desktop notifications to bottom-right so login toasts never cover the top-right `Refresh` button.
+
+---
+
 ## [1.1.1] - 2026-12-21
 
 ### Added
