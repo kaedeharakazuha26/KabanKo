@@ -8,7 +8,12 @@ import { ToastContainer } from '../components/ToastContainer';
 import { AuthProvider } from '../context/AuthContext';
 import { ToastProvider } from '../context/ToastContext';
 import { api, TOKEN_STORAGE_KEY } from '../lib/api';
-import { formatManilaDateTime, formatPhp } from '../lib/format';
+import {
+  formatManilaDateTime,
+  formatPhp,
+  parseMoneyToCents,
+  validateTransactionAmount,
+} from '../lib/format';
 import type { UserProfileDto } from '../types/api';
 
 function makeCustomer(overrides: Partial<UserProfileDto> = {}): UserProfileDto {
@@ -160,36 +165,37 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
 
   it('cashInPage_selectsPresetChip_confirmsModal_andShowsReceiptWithReferenceNumber', async () => {
     const user = userEvent.setup();
+    let balance = '1250.00';
     const getSpy = vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
       if (url === '/auth/me') {
-        return {
-          data: makeCustomer({
-            balance: getSpy.mock.calls.filter((c) => c[0] === '/auth/me').length > 1
-              ? '1750.00'
-              : '1250.00',
-          }),
-        };
+        return { data: makeCustomer({ balance }) };
       }
       throw new Error(`Unexpected GET ${url}`);
     });
-    const postSpy = vi.spyOn(api, 'post').mockResolvedValueOnce({
-      data: {
-        referenceNumber: 'TXN-20261221-555001',
-        type: 'CASH_IN',
-        amount: '500.00',
-        balanceAfter: '1750.00',
-        counterpartyAccountNumber: null,
-        counterpartyName: 'Self (Cash In)',
-        note: 'Bonus payout',
-        status: 'COMPLETED',
-        createdAt: '2026-12-21T03:00:00Z',
-        wittyMessage: 'Money has entered the building!',
-      },
+    const postSpy = vi.spyOn(api, 'post').mockImplementationOnce(async () => {
+      balance = '1750.00';
+      return {
+        data: {
+          referenceNumber: 'TXN-20261221-555001',
+          type: 'CASH_IN',
+          amount: '500.00',
+          balanceAfter: '1750.00',
+          counterpartyAccountNumber: null,
+          counterpartyName: 'Self (Cash In)',
+          note: 'Bonus payout',
+          status: 'COMPLETED',
+          createdAt: '2026-12-21T03:00:00Z',
+          wittyMessage: 'Money has entered the building!',
+        },
+      };
     });
 
     renderCustomerApp(['/cash-in']);
 
     await screen.findByRole('heading', { name: /^cash in$/i });
+    await waitFor(() => {
+      expect(getSpy.mock.calls.filter((c) => c[0] === '/auth/me').length).toBeGreaterThanOrEqual(2);
+    });
     await user.click(screen.getByRole('button', { name: '₱500' }));
     await user.type(screen.getByLabelText(/note/i), 'Bonus payout');
     await user.click(screen.getByRole('button', { name: /^cash in$/i }));
@@ -218,7 +224,9 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
       'href',
       '/dashboard',
     );
-    expect(getSpy.mock.calls.filter((c) => c[0] === '/auth/me').length).toBeGreaterThanOrEqual(2);
+    await waitFor(() => {
+      expect(getSpy.mock.calls.filter((c) => c[0] === '/auth/me').length).toBeGreaterThanOrEqual(3);
+    });
   });
 
   it('cashInPage_validatesAmountRangeAndDecimals_andDisplaysBackendError', async () => {
@@ -571,5 +579,110 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     expect(screen.getByLabelText(/^current password$/i)).toHaveValue('');
     expect(screen.getByLabelText(/^new password$/i)).toHaveValue('');
     expect(screen.getByLabelText(/^confirm new password$/i)).toHaveValue('');
+  });
+
+  it('formatMoneyHelpers_rejectMalformedCommas_andAcceptValidGrouping', () => {
+    for (const invalid of ['5,50', '1,,000', '50.0,0', '1000,000', ',1000']) {
+      expect(validateTransactionAmount(invalid).valid).toBe(false);
+      expect(parseMoneyToCents(invalid)).toBeNull();
+    }
+    expect(validateTransactionAmount('1,000.123')).toEqual({
+      valid: false,
+      error: 'Amount must have at most 2 decimal places.',
+    });
+    expect(validateTransactionAmount('1,000.50')).toEqual({
+      valid: true,
+      cents: 100050n,
+      normalizedAmount: '1000.50',
+    });
+    expect(validateTransactionAmount('1000.50')).toEqual({
+      valid: true,
+      cents: 100050n,
+      normalizedAmount: '1000.50',
+    });
+    expect(parseMoneyToCents('1,000.50')).toBe(100050n);
+    expect(parseMoneyToCents('1000.50')).toBe(100050n);
+  });
+
+  it('transactionsPage_hidesPreviousFilterRows_whenNextFilterRequestFails', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, 'get').mockImplementation(async (url: string, config) => {
+      if (url === '/auth/me') {
+        return { data: makeCustomer() };
+      }
+      if (url === '/customer/transactions') {
+        const params = (config?.params ?? {}) as { filter?: string };
+        if (params.filter === 'INCOMING') {
+          throw makeAxiosError(
+            500,
+            {
+              timestamp: '2026-12-21T05:00:00Z',
+              status: 500,
+              error: 'Internal Server Error',
+              message: 'Could not load transactions.',
+              wittyMessage: 'The ledger clerk dropped a folder.',
+            },
+            '/customer/transactions',
+          );
+        }
+        return {
+          data: {
+            content: [
+              {
+                referenceNumber: 'TXN-ALL-999',
+                type: 'CASH_IN',
+                direction: 'CASH_IN',
+                amount: '150.00',
+                balanceAfter: '1250.00',
+                counterpartyAccountNumber: null,
+                counterpartyName: 'Self (Cash In)',
+                note: 'Initial row',
+                status: 'COMPLETED',
+                createdAt: '2026-12-21T01:00:00Z',
+              },
+            ],
+            page: 0,
+            size: 20,
+            totalElements: 25,
+            totalPages: 2,
+            first: true,
+            last: false,
+          },
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    renderCustomerApp(['/transactions']);
+
+    expect((await screen.findAllByText('TXN-ALL-999')).length).toBeGreaterThanOrEqual(1);
+    await user.click(screen.getByRole('tab', { name: /^incoming$/i }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Could not load transactions.');
+    expect(alert).toHaveTextContent('The ledger clerk dropped a folder.');
+    expect(screen.queryByText('TXN-ALL-999')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^next$/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Nothing happened. You're financially inactive."),
+    ).not.toBeInTheDocument();
+  });
+
+  it('transferPage_refreshesUserBalanceOnMount', async () => {
+    let authMeCount = 0;
+    const getSpy = vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url === '/auth/me') {
+        authMeCount += 1;
+        return {
+          data: makeCustomer({ balance: authMeCount === 1 ? '1250.00' : '2400.00' }),
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    renderCustomerApp(['/transfer']);
+
+    expect(await screen.findByText('₱2,400.00')).toBeInTheDocument();
+    expect(getSpy.mock.calls.filter((c) => c[0] === '/auth/me').length).toBeGreaterThanOrEqual(2);
   });
 });

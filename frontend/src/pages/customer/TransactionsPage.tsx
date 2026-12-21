@@ -57,7 +57,10 @@ export function TransactionsPage() {
 
   const [filter, setFilter] = useState<TransactionFilter>('ALL');
   const [page, setPage] = useState(0);
-  const [data, setData] = useState<PagedResponse<TransactionHistoryItemDto> | null>(null);
+  const [loadedData, setLoadedData] = useState<{
+    filter: TransactionFilter;
+    response: PagedResponse<TransactionHistoryItemDto>;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ExtractedApiError | null>(null);
   const [copiedRef, setCopiedRef] = useState<string | null>(null);
@@ -81,10 +84,11 @@ export function TransactionsPage() {
         },
       );
       if (requestIdRef.current === requestId) {
-        setData(response.data);
+        setLoadedData({ filter: nextFilter, response: response.data });
       }
     } catch (err) {
       if (requestIdRef.current === requestId) {
+        setLoadedData(null);
         setError(extractApiError(err));
       }
     } finally {
@@ -102,6 +106,8 @@ export function TransactionsPage() {
     if (nextFilter === filter) return;
     setFilter(nextFilter);
     setPage(0);
+    setLoadedData(null);
+    setError(null);
   };
 
   const handleCopyRef = async (referenceNumber: string) => {
@@ -117,6 +123,7 @@ export function TransactionsPage() {
     }
   };
 
+  const data = loadedData && loadedData.filter === filter ? loadedData.response : null;
   const items = data?.content ?? [];
   const totalPages = data?.totalPages ?? 0;
 
@@ -182,7 +189,8 @@ export function TransactionsPage() {
         </div>
       ) : null}
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-surface-card shadow-xs">
+      {error && !data ? null : (
+        <section className="overflow-hidden rounded-2xl border border-border bg-surface-card shadow-xs">
         {loading ? (
           <div className="space-y-3 p-6" aria-busy="true" aria-label="Loading transactions">
             <div className="h-12 animate-pulse rounded-lg bg-slate-100" />
@@ -399,7 +407,8 @@ export function TransactionsPage() {
             </div>
           </div>
         ) : null}
-      </section>
+        </section>
+      )}
     </div>
   );
 }

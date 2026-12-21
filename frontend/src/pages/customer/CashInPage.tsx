@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -48,6 +48,12 @@ export function CashInPage() {
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<TransactionReceipt | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
+
+  useEffect(() => {
+    void refreshUser().catch(() => {
+      // Keep current session state if background balance refresh fails.
+    });
+  }, [refreshUser]);
 
   const currentBalanceCents = parseMoneyToCents(user?.balance) ?? 0n;
 

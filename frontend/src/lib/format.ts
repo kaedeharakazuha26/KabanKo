@@ -88,11 +88,25 @@ export interface AmountValidationResult {
   error?: string;
 }
 
+function normalizeGroupedNumber(raw: string, allowNegative: boolean): string | null {
+  if (!raw.includes(',')) {
+    return raw;
+  }
+  const pattern = allowNegative
+    ? /^-?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/
+    : /^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
+  return pattern.test(raw) ? raw.replace(/,/g, '') : null;
+}
+
 export function parseMoneyToCents(raw: number | string | null | undefined): bigint | null {
   if (raw === null || raw === undefined) {
     return null;
   }
-  const cleaned = String(raw).trim().replace(/,/g, '');
+  const trimmed = String(raw).trim();
+  if (!trimmed) {
+    return null;
+  }
+  const cleaned = normalizeGroupedNumber(trimmed, true);
   if (!cleaned) {
     return null;
   }
@@ -129,17 +143,24 @@ export function validateTransactionAmount(raw: string): AmountValidationResult {
   }
 
   if (trimmed.startsWith('-')) {
+    if (trimmed.includes(',') && !normalizeGroupedNumber(trimmed, true)) {
+      return { valid: false, error: 'Enter a valid amount in PHP (e.g. 500 or 1,000.50).' };
+    }
     return { valid: false, error: 'Amount must be at least ₱1.00.' };
   }
 
-  const normalizedInput = trimmed.replace(/,/g, '');
+  const normalizedInput = normalizeGroupedNumber(trimmed, false);
+  if (!normalizedInput) {
+    return { valid: false, error: 'Enter a valid amount in PHP (e.g. 500 or 1,000.50).' };
+  }
+
   if (/^\d+\.\d{3,}$/.test(normalizedInput)) {
     return { valid: false, error: 'Amount must have at most 2 decimal places.' };
   }
 
   const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(normalizedInput);
   if (!match) {
-    return { valid: false, error: 'Enter a valid amount in PHP (e.g. 500 or 500.50).' };
+    return { valid: false, error: 'Enter a valid amount in PHP (e.g. 500 or 1,000.50).' };
   }
 
   const wholeRaw = match[1].replace(/^0+(?=\d)/, '');
