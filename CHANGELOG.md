@@ -15,6 +15,16 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.2.1] - 2026-12-21
+
+### Fixed
+- **Removed white box behind Barya mascot:** Replaced `mix-blend-multiply` JPGs (which blended against isolated opacity stacking contexts and showed a white square) with true flood-filled **transparent PNGs** (`barya-wave.png`, `barya-tilt.png`, `barya-avatar.png`, `barya-avatar-wink.png`) with soft drop shadows.
+
+### Removed
+- **Removed running mode & patrol strips:** Removed `BaryaRunner`, the `Wave / Run` toggle, running assets (`barya-run-a.jpg`, `barya-run-b.jpg`), and dashboard patrol strips — keeping the crisp **wink & wave** animation everywhere.
+
+---
+
 ## [1.2.0] - 2026-12-21
 
 ### Added
