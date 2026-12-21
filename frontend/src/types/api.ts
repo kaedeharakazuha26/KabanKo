@@ -145,3 +145,75 @@ export interface ChangePasswordPayload {
   currentPassword: string;
   newPassword: string;
 }
+
+export interface AdminDashboardResponse {
+  totalUsers: number;
+  activeUsers: number;
+  disabledUsers: number;
+  totalSystemBalance: number | string;
+  totalCashInVolume: number | string;
+  totalTransferVolume: number | string;
+  totalTransactions: number;
+}
+
+export type AdminReportPeriod = 'daily' | 'monthly';
+
+export interface ReportBucketDto {
+  label: string;
+  transactionCount: number;
+  cashInVolume: number | string;
+  transferVolume: number | string;
+}
+
+export interface AdminReportResponse {
+  period: AdminReportPeriod;
+  timezone: string;
+  buckets: ReportBucketDto[];
+}
+
+export type AdminUserStatusFilter = 'ALL' | AccountStatus;
+
+export interface AdminUserSummaryDto {
+  id: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  accountNumber: string | null;
+  balance: number | string | null;
+  status: AccountStatus;
+  createdAt: string;
+}
+
+export interface AdminUserDetailDto {
+  id: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  accountNumber: string | null;
+  balance: number | string | null;
+  status: AccountStatus;
+  createdAt: string;
+  recentTransactions: TransactionHistoryItemDto[];
+  recentSecurityLogs: SecurityLogDto[];
+}
+
+export interface UpdateUserStatusPayload {
+  status: AccountStatus;
+}
+
+export type AdminTransactionTypeFilter = 'ALL' | TransactionType;
+
+export interface AdminTransactionDto {
+  referenceNumber: string;
+  type: TransactionType;
+  sourceAccountNumber: string | null;
+  sourceOwnerName: string | null;
+  destinationAccountNumber: string;
+  destinationOwnerName: string;
+  amount: number | string;
+  status: TransactionStatus;
+  note: string | null;
+  createdAt: string;
+}
