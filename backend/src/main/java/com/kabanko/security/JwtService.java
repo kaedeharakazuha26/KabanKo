@@ -11,6 +11,7 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
@@ -68,17 +69,19 @@ public class JwtService {
         }
 
         Claims claims = jws.getPayload();
-        String username = claims.getSubject();
-        Number userIdValue = claims.get(CLAIM_USER_ID, Number.class);
-        String roleValue = claims.get(CLAIM_ROLE, String.class);
-        Number versionValue = claims.get(CLAIM_TOKEN_VERSION, Number.class);
+        if (claims.getIssuedAt() == null || claims.getExpiration() == null) {
+            throw new MalformedJwtException("JWT must include iat and exp claims.");
+        }
 
-        if (username == null || username.isBlank()
-                || userIdValue == null
-                || roleValue == null || roleValue.isBlank()
-                || versionValue == null) {
+        String username = claims.getSubject();
+        String roleValue = claims.get(CLAIM_ROLE, String.class);
+
+        if (username == null || username.isBlank() || roleValue == null || roleValue.isBlank()) {
             throw new MalformedJwtException("Required JWT claims are missing.");
         }
+
+        long userId = extractPositiveLong(claims, CLAIM_USER_ID);
+        int tokenVersion = extractNonNegativeInt(claims, CLAIM_TOKEN_VERSION);
 
         UserRole role;
         try {
@@ -87,7 +90,41 @@ public class JwtService {
             throw new MalformedJwtException("Invalid role claim in JWT.");
         }
 
-        return new JwtClaims(userIdValue.longValue(), username, role, versionValue.intValue());
+        return new JwtClaims(userId, username, role, tokenVersion);
+    }
+
+    private static long extractPositiveLong(Claims claims, String claimName) {
+        long value = extractIntegralLong(claims, claimName);
+        if (value <= 0) {
+            throw new MalformedJwtException("JWT claim '" + claimName + "' must be positive.");
+        }
+        return value;
+    }
+
+    private static int extractNonNegativeInt(Claims claims, String claimName) {
+        long value = extractIntegralLong(claims, claimName);
+        if (value < 0 || value > Integer.MAX_VALUE) {
+            throw new MalformedJwtException("JWT claim '" + claimName + "' must be a non-negative integer.");
+        }
+        return (int) value;
+    }
+
+    private static long extractIntegralLong(Claims claims, String claimName) {
+        Object raw = claims.get(claimName);
+        if (raw == null) {
+            throw new MalformedJwtException("Required JWT claim '" + claimName + "' is missing.");
+        }
+        if (raw instanceof Byte || raw instanceof Short || raw instanceof Integer || raw instanceof Long) {
+            return ((Number) raw).longValue();
+        }
+        if (raw instanceof BigInteger bigInteger) {
+            try {
+                return bigInteger.longValueExact();
+            } catch (ArithmeticException ex) {
+                throw new MalformedJwtException("JWT claim '" + claimName + "' is out of range.");
+            }
+        }
+        throw new MalformedJwtException("JWT claim '" + claimName + "' must be an integer.");
     }
 
     public record JwtClaims(Long userId, String username, UserRole role, int tokenVersion) {

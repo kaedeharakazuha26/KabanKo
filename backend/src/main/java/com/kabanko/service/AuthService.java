@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
 
@@ -154,11 +155,13 @@ public class AuthService {
 
     @Transactional
     public Map<String, String> logout(Long userId, String ipAddress) {
+        int updated = userRepository.incrementTokenVersion(userId, Instant.now());
+        if (updated == 0) {
+            throw new ResourceNotFoundException("User not found.");
+        }
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
-        user.incrementTokenVersion();
-        userRepository.save(user);
 
         securityLogService.record(
                 user,
@@ -199,9 +202,17 @@ public class AuthService {
             );
         }
 
-        user.changePasswordHash(passwordEncoder.encode(request.newPassword()));
-        user.incrementTokenVersion();
-        user = userRepository.saveAndFlush(user);
+        int updated = userRepository.updatePasswordAndIncrementTokenVersion(
+                userId,
+                passwordEncoder.encode(request.newPassword()),
+                Instant.now()
+        );
+        if (updated == 0) {
+            throw new ResourceNotFoundException("User not found.");
+        }
+
+        user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         securityLogService.record(
                 user,
