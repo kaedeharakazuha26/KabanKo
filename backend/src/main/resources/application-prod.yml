@@ -13,6 +13,9 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: false
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: false
 
 server:
   error:
@@ -21,3 +24,13 @@ server:
 
 kabanko:
   timezone: ${APP_TIMEZONE:Asia/Manila}
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-hours: ${JWT_EXPIRATION_HOURS:24}
+  cors:
+    allowed-origins: ${ALLOWED_ORIGINS}
+  admin:
+    username: ${ADMIN_USERNAME}
+    password: ${ADMIN_PASSWORD}
+    first-name: ${ADMIN_FIRST_NAME}
+    last-name: ${ADMIN_LAST_NAME}
