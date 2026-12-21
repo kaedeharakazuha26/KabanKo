@@ -17,6 +17,12 @@ public interface BankAccountRepository extends JpaRepository<BankAccount, Long> 
 
     boolean existsByAccountNumber(String accountNumber);
 
+    @Query("SELECT a.id FROM BankAccount a WHERE a.user.id = :userId")
+    Optional<Long> findIdByUserId(@Param("userId") Long userId);
+
+    @Query("SELECT a.id FROM BankAccount a WHERE a.accountNumber = :accountNumber")
+    Optional<Long> findIdByAccountNumber(@Param("accountNumber") String accountNumber);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT a FROM BankAccount a WHERE a.id = :id")
     Optional<BankAccount> findByIdForUpdate(@Param("id") Long id);
