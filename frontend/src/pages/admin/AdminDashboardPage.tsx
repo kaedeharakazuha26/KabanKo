@@ -8,7 +8,7 @@ import {
   Shield,
   Users,
 } from 'lucide-react';
-import { BaryaAvatar } from '../../components/BaryaMascot';
+import { BaryaAvatar, BaryaRunner } from '../../components/BaryaMascot';
 import { api, extractApiError } from '../../lib/api';
 import { formatPhp } from '../../lib/format';
 import type {
@@ -497,6 +497,13 @@ export function AdminDashboardPage() {
             </div>
           </div>
         </section>
+      ) : null}
+
+      {/* Subtle live running mascot vault patrol */}
+      {dashboard ? (
+        <div className="card-soft rounded-2xl px-4 py-2">
+          <BaryaRunner size="xs" label="Vault guard patrol active" />
+        </div>
       ) : null}
 
       {/* Volume Report Section */}

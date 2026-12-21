@@ -15,6 +15,15 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.2.0] - 2026-12-21
+
+### Added
+- **Multi-pose frame-by-frame Barya character animation:** Generated matching pose illustrations (`barya-tilt.jpg`, `barya-run-a.jpg`, `barya-run-b.jpg`) and cropped `barya-avatar-wink.jpg`.
+- **Head-tilt & wink animation everywhere:** `BaryaHero` (auth pages) and `BaryaAvatar` (Logo, **Barya says** card, hero medallions, empty states) now alternate smoothly between upright smiling and head-tilted winking frames.
+- **Interactive `Wave` / `Run` mode & `BaryaRunner` patrol:** Auth pages include a `Wave` / `Run` pose switcher; the Customer Dashboard, Admin Dashboard, and session loading screen feature a live 2-frame running Barya patrolling left-to-right and flipping back cleanly.
+
+---
+
 ## [1.1.2] - 2026-12-21
 
 ### Changed

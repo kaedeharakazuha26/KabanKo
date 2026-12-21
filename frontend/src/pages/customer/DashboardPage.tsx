@@ -14,7 +14,7 @@ import {
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
-import { BaryaAvatar } from '../../components/BaryaMascot';
+import { BaryaAvatar, BaryaRunner } from '../../components/BaryaMascot';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api, extractApiError } from '../../lib/api';
@@ -293,6 +293,11 @@ export function DashboardPage() {
               </div>
             </Link>
           </nav>
+
+          {/* Subtle live running mascot patrol strip */}
+          <div className="card-soft rounded-2xl px-4 py-2">
+            <BaryaRunner size="xs" label="Barya is patrolling your kaban" />
+          </div>
 
           {/* KPI Summary Cards */}
           <section
