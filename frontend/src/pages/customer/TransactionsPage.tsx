@@ -190,7 +190,7 @@ export function TransactionsPage() {
       ) : null}
 
       {error && !data ? null : (
-        <section className="overflow-hidden rounded-2xl border border-border bg-surface-card shadow-xs">
+        <section className="card-soft-solid overflow-hidden rounded-3xl">
         {loading ? (
           <div className="space-y-3 p-6" aria-busy="true" aria-label="Loading transactions">
             <div className="h-12 animate-pulse rounded-lg bg-slate-100" />

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import { BaryaAvatar } from './BaryaMascot';
 import { useAuth } from '../context/AuthContext';
 import type { UserRole } from '../types/api';
 
@@ -12,19 +13,14 @@ interface ProtectedRouteProps {
 export function SessionLoadingScreen({ dark = false }: { dark?: boolean }) {
   return (
     <main
-      data-surface={dark ? 'dark' : undefined}
-      className={`flex min-h-screen items-center justify-center px-6 ${
-        dark ? 'bg-surface-dark text-white' : 'bg-surface text-ink'
+      className={`flex min-h-screen items-center justify-center px-6 text-ink ${
+        dark ? 'bg-kabanko-admin-mesh' : 'bg-kabanko-mesh'
       }`}
     >
-      <div className="flex flex-col items-center gap-3 text-center">
-        <Loader2
-          className={`h-7 w-7 animate-spin ${dark ? 'text-accent-bright' : 'text-brand'}`}
-          aria-hidden="true"
-        />
-        <p className={`text-sm font-medium ${dark ? 'text-slate-300' : 'text-ink-muted'}`}>
-          Checking your session...
-        </p>
+      <div className="card-soft-solid flex flex-col items-center gap-3 rounded-3xl px-8 py-6 text-center">
+        <BaryaAvatar size="md" ring={dark ? 'gold' : 'mint'} />
+        <Loader2 className="h-5 w-5 animate-spin text-brand" aria-hidden="true" />
+        <p className="text-sm font-semibold text-ink-muted">Checking your session...</p>
       </div>
     </main>
   );

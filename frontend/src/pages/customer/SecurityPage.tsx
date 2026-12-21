@@ -184,7 +184,7 @@ export function SecurityPage() {
         {/* Account Summary Card */}
         <section
           aria-label="Account summary"
-          className="rounded-2xl border border-border bg-surface-card p-6 shadow-xs"
+          className="card-soft-solid rounded-3xl p-6"
         >
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -238,7 +238,7 @@ export function SecurityPage() {
         {/* Change Password Form */}
         <section
           aria-label="Change password"
-          className="rounded-2xl border border-border bg-surface-card p-6 shadow-xs"
+          className="card-soft-solid rounded-3xl p-6"
         >
           <div className="flex items-center gap-2.5">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-ink-secondary">
@@ -425,7 +425,7 @@ export function SecurityPage() {
       {/* Security Activity Logs */}
       <section
         aria-label="Security activity logs"
-        className="overflow-hidden rounded-2xl border border-border bg-surface-card shadow-xs"
+        className="card-soft-solid overflow-hidden rounded-3xl"
       >
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2.5">

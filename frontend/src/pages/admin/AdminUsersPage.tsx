@@ -155,12 +155,12 @@ function UserDetailModal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="animate-modal-enter relative z-10 flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-surface-card shadow-2xl"
+        className="animate-modal-enter relative z-10 flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-emerald-200/80 bg-surface-card shadow-2xl"
       >
         {/* Header */}
         <div
           data-surface="dark"
-          className="flex items-start justify-between gap-4 border-b border-slate-800 bg-surface-dark px-6 py-4 text-white"
+          className="hero-admin-gradient flex items-start justify-between gap-4 border-b border-emerald-700/40 px-6 py-4 text-white"
         >
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -519,7 +519,7 @@ export function AdminUsersPage() {
       </header>
 
       {/* Search & Filter Toolbar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-card p-4 shadow-xs lg:flex-row lg:items-end lg:justify-between">
+      <div className="card-soft-solid flex flex-col gap-3 rounded-3xl p-4 shadow-xs lg:flex-row lg:items-end lg:justify-between">
         <form onSubmit={handleSearchSubmit} className="w-full lg:max-w-md">
           <label
             htmlFor={searchInputId}
@@ -567,10 +567,10 @@ export function AdminUsersPage() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => handleStatusTabChange(tab.value)}
-                className={`min-h-[38px] flex-1 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors sm:flex-none ${
+                className={`min-h-[38px] flex-1 rounded-full px-4 text-sm font-bold whitespace-nowrap transition-all sm:flex-none ${
                   isSelected
-                    ? 'bg-surface-dark text-white'
-                    : 'text-ink-secondary hover:bg-slate-200/70 hover:text-ink'
+                    ? 'btn-kabanko-gradient text-white shadow-xs'
+                    : 'text-ink-secondary hover:bg-emerald-100/60 hover:text-brand'
                 }`}
               >
                 {tab.label}
@@ -605,7 +605,7 @@ export function AdminUsersPage() {
       ) : null}
 
       {error && !data ? null : (
-        <section className="overflow-hidden rounded-2xl border border-border bg-surface-card shadow-xs">
+        <section className="card-soft-solid overflow-hidden rounded-3xl">
           {loading ? (
             <div className="space-y-3 p-6" aria-busy="true" aria-label="Loading users">
               <div className="h-12 animate-pulse rounded-lg bg-slate-100" />

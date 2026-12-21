@@ -252,7 +252,7 @@ export function CashInPage() {
           </div>
         </section>
       ) : (
-        <section className="rounded-2xl border border-border bg-surface-card p-6 shadow-sm sm:p-8">
+        <section className="card-soft-solid rounded-3xl p-6 shadow-sm sm:p-8">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-brand-border bg-brand-soft px-4 py-3.5">
             <span className="text-xs font-semibold tracking-wide text-brand uppercase">
               Current Balance
