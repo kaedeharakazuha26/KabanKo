@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, AxiosHeaders } from 'axios';
 import { MemoryRouter } from 'react-router-dom';
@@ -6,11 +6,44 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../App';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { ToastContainer } from '../components/ToastContainer';
-import { AuthProvider } from '../context/AuthContext';
+import { AuthProvider, useAuth } from '../context/AuthContext';
 import { ToastProvider } from '../context/ToastContext';
 import { api, TOKEN_STORAGE_KEY } from '../lib/api';
 import { formatManilaDate, formatManilaDateTime, formatPhp } from '../lib/format';
 import type { AuthResponse, UserProfileDto } from '../types/api';
+
+function createDeferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+function AuthProbe({ newerUser }: { newerUser?: UserProfileDto }) {
+  const { user, token, loading, logout, updateToken, refreshUser } = useAuth();
+  return (
+    <div>
+      <span data-testid="auth-user">{user?.username ?? 'NONE'}</span>
+      <span data-testid="auth-token">{token ?? 'NONE'}</span>
+      <span data-testid="auth-loading">{String(loading)}</span>
+      <button type="button" onClick={() => void logout()}>
+        Logout
+      </button>
+      <button
+        type="button"
+        onClick={() => updateToken('newer-jwt', newerUser)}
+      >
+        Rotate Token
+      </button>
+      <button type="button" onClick={() => void refreshUser()}>
+        Refresh
+      </button>
+    </div>
+  );
+}
 
 function makeCustomer(overrides: Partial<UserProfileDto> = {}): UserProfileDto {
   return {
@@ -306,5 +339,133 @@ describe('Task 5: Frontend Foundation & Auth Flows', () => {
     await user.keyboard('{Escape}');
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it('confirmModal_trapsTabAndShiftTabFocusInsideDialog', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <div>
+        <button type="button">Outside action</button>
+        <ConfirmModal
+          open
+          title="Confirm transfer"
+          description="Verify recipient before continuing."
+          confirmLabel="Confirm"
+          onConfirm={vi.fn()}
+          onCancel={vi.fn()}
+        />
+      </div>,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const closeButton = within(dialog).getByRole('button', { name: /close dialog/i });
+    const cancelButton = within(dialog).getByRole('button', { name: /^cancel$/i });
+    const confirmButton = within(dialog).getByRole('button', { name: /^confirm$/i });
+    const outsideButton = screen.getByRole('button', { name: /outside action/i });
+
+    expect(cancelButton).toHaveFocus();
+
+    await user.tab();
+    expect(confirmButton).toHaveFocus();
+
+    await user.tab();
+    expect(closeButton).toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(confirmButton).toHaveFocus();
+
+    await user.tab();
+    expect(closeButton).toHaveFocus();
+
+    await user.tab();
+    expect(cancelButton).toHaveFocus();
+    expect(outsideButton).not.toHaveFocus();
+  });
+
+  it('authContext_staleAuthMe_doesNotResurrectClearedSessionAfterLogout', async () => {
+    const user = userEvent.setup();
+    const deferredMe = createDeferred<{ data: UserProfileDto }>();
+    localStorage.setItem(TOKEN_STORAGE_KEY, 'stale-jwt');
+    vi.spyOn(api, 'get').mockReturnValueOnce(deferredMe.promise as never);
+    vi.spyOn(api, 'post').mockResolvedValueOnce({
+      data: { message: 'Logged out.', wittyMessage: 'Bye!' },
+    });
+
+    render(
+      <AuthProvider>
+        <AuthProbe />
+      </AuthProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /logout/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('auth-token')).toHaveTextContent('NONE');
+      expect(screen.getByTestId('auth-user')).toHaveTextContent('NONE');
+      expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
+    });
+
+    await act(async () => {
+      deferredMe.resolve({ data: makeCustomer({ username: 'stale.user' }) });
+      await deferredMe.promise;
+    });
+
+    expect(screen.getByTestId('auth-token')).toHaveTextContent('NONE');
+    expect(screen.getByTestId('auth-user')).toHaveTextContent('NONE');
+    expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
+    expect(screen.getByTestId('auth-loading')).toHaveTextContent('false');
+  });
+
+  it('authContext_staleAuthMe_doesNotOverwriteNewerToken', async () => {
+    const user = userEvent.setup();
+    const deferredMountMe = createDeferred<{ data: UserProfileDto }>();
+    const deferredRefreshMe = createDeferred<{ data: UserProfileDto }>();
+    const newerUser = makeCustomer({ id: 42, username: 'fresh.user', fullName: 'Fresh User' });
+
+    localStorage.setItem(TOKEN_STORAGE_KEY, 'old-jwt');
+    vi.spyOn(api, 'get')
+      .mockReturnValueOnce(deferredMountMe.promise as never)
+      .mockReturnValueOnce(deferredRefreshMe.promise as never);
+    vi.spyOn(api, 'post').mockResolvedValueOnce({
+      data: { message: 'Logged out.', wittyMessage: 'Bye!' },
+    });
+
+    render(
+      <AuthProvider>
+        <AuthProbe newerUser={newerUser} />
+      </AuthProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /rotate token/i }));
+
+    expect(screen.getByTestId('auth-token')).toHaveTextContent('newer-jwt');
+    expect(screen.getByTestId('auth-user')).toHaveTextContent('fresh.user');
+    expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBe('newer-jwt');
+
+    await act(async () => {
+      deferredMountMe.resolve({ data: makeCustomer({ username: 'old.user' }) });
+      await deferredMountMe.promise;
+    });
+
+    expect(screen.getByTestId('auth-token')).toHaveTextContent('newer-jwt');
+    expect(screen.getByTestId('auth-user')).toHaveTextContent('fresh.user');
+    expect(screen.getByTestId('auth-loading')).toHaveTextContent('false');
+
+    await user.click(screen.getByRole('button', { name: /refresh/i }));
+    await user.click(screen.getByRole('button', { name: /logout/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('auth-token')).toHaveTextContent('NONE');
+    });
+
+    await act(async () => {
+      deferredRefreshMe.resolve({ data: makeCustomer({ username: 'stale.refresh' }) });
+      await deferredRefreshMe.promise;
+    });
+
+    expect(screen.getByTestId('auth-token')).toHaveTextContent('NONE');
+    expect(screen.getByTestId('auth-user')).toHaveTextContent('NONE');
+    expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
   });
 });

@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -37,17 +38,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState<boolean>(() =>
     Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)),
   );
+  const sessionEpochRef = useRef(0);
 
   const clearSession = useCallback(() => {
+    sessionEpochRef.current += 1;
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     setToken(null);
     setUser(null);
+    setLoading(false);
   }, []);
 
   useEffect(() => {
     setUnauthorizedListener(() => {
+      sessionEpochRef.current += 1;
       setToken(null);
       setUser(null);
+      setLoading(false);
     });
     return () => {
       setUnauthorizedListener(null);
@@ -61,24 +67,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    const epoch = sessionEpochRef.current;
     let cancelled = false;
     setLoading(true);
+
+    const isStillCurrent = () =>
+      !cancelled &&
+      epoch === sessionEpochRef.current &&
+      localStorage.getItem(TOKEN_STORAGE_KEY) === storedToken;
 
     api
       .get<UserProfileDto>('/auth/me')
       .then((response) => {
-        if (!cancelled) {
+        if (isStillCurrent()) {
           setToken(storedToken);
           setUser(response.data);
         }
       })
       .catch(() => {
-        if (!cancelled) {
+        if (isStillCurrent()) {
           clearSession();
         }
       })
       .finally(() => {
-        if (!cancelled) {
+        if (!cancelled && epoch === sessionEpochRef.current) {
           setLoading(false);
         }
       });
@@ -93,9 +105,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       username: username.trim(),
       password,
     });
+    sessionEpochRef.current += 1;
     localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
     setToken(data.token);
     setUser(data.user);
+    setLoading(false);
     return data;
   }, []);
 
@@ -106,13 +120,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       username: payload.username.trim(),
       password: payload.password,
     });
+    sessionEpochRef.current += 1;
     localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
     setToken(data.token);
     setUser(data.user);
+    setLoading(false);
     return data;
   }, []);
 
   const logout = useCallback(async (): Promise<LogoutResponse> => {
+    sessionEpochRef.current += 1;
     const activeToken = localStorage.getItem(TOKEN_STORAGE_KEY);
     let responseData: LogoutResponse = {
       message: 'Logged out successfully.',
@@ -142,18 +159,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     }
 
+    const epoch = sessionEpochRef.current;
     const { data } = await api.get<UserProfileDto>('/auth/me');
+    if (
+      epoch !== sessionEpochRef.current ||
+      localStorage.getItem(TOKEN_STORAGE_KEY) !== activeToken
+    ) {
+      return null;
+    }
     setToken(activeToken);
     setUser(data);
     return data;
   }, [clearSession]);
 
   const updateToken = useCallback((newToken: string, nextUser?: UserProfileDto) => {
+    sessionEpochRef.current += 1;
     localStorage.setItem(TOKEN_STORAGE_KEY, newToken);
     setToken(newToken);
     if (nextUser) {
       setUser(nextUser);
     }
+    setLoading(false);
   }, []);
 
   const value = useMemo<AuthContextValue>(

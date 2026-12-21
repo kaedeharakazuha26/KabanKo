@@ -88,7 +88,7 @@ export function RegisterPage() {
     return <SessionLoadingScreen />;
   }
 
-  if (user && !createdAuth) {
+  if (user && !createdAuth && !submitting) {
     return <Navigate to={user.role === 'ADMIN' ? '/admin' : '/dashboard'} replace />;
   }
 
