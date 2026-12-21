@@ -16,6 +16,10 @@ public record AdminTransactionDto(
         BigDecimal amount,
         TransactionStatus status,
         String note,
-        Instant createdAt
+        Instant createdAt,
+        boolean reversed,
+        String reversalReferenceNumber,
+        Long reversedTransactionId,
+        String reversedReferenceNumber
 ) {
 }

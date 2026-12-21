@@ -6,12 +6,15 @@ import {
   ChevronRight,
   Copy,
   ReceiptText,
+  RotateCcw,
   Search,
   X,
 } from 'lucide-react';
+import { ReverseTransactionModal } from '../../components/ReverseTransactionModal';
 import { useToast } from '../../context/ToastContext';
 import { api, extractApiError } from '../../lib/api';
 import { copyToClipboard, formatManilaDateTime, formatPhp } from '../../lib/format';
+import { notifyAdminCountsChanged } from '../../lib/reportMeta';
 import type {
   AdminTransactionDto,
   AdminTransactionTypeFilter,
@@ -27,6 +30,7 @@ const TYPE_TABS: { value: AdminTransactionTypeFilter; label: string }[] = [
   { value: 'ALL', label: 'All' },
   { value: 'CASH_IN', label: 'Cash In' },
   { value: 'TRANSFER', label: 'Transfer' },
+  { value: 'REVERSAL', label: 'Reversal' },
 ];
 
 const TYPE_BADGE_MAP: Record<TransactionType, { label: string; className: string }> = {
@@ -37,6 +41,10 @@ const TYPE_BADGE_MAP: Record<TransactionType, { label: string; className: string
   TRANSFER: {
     label: 'Transfer',
     className: 'border-slate-300 bg-slate-100 text-ink-secondary',
+  },
+  REVERSAL: {
+    label: 'Reversal',
+    className: 'border-amber-200 bg-gold-soft text-amber-800',
   },
 };
 
@@ -55,6 +63,7 @@ export function AdminTransactionsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ExtractedApiError | null>(null);
   const [copiedRef, setCopiedRef] = useState<string | null>(null);
+  const [reversalTarget, setReversalTarget] = useState<AdminTransactionDto | null>(null);
   const requestIdRef = useRef(0);
 
   useEffect(() => {
@@ -141,6 +150,19 @@ export function AdminTransactionsPage() {
     } else {
       showToast('Could not copy reference number.', 'Select it manually instead.', 'error');
     }
+  };
+
+  const handleReversed = (reversalTx: AdminTransactionDto) => {
+    setReversalTarget(null);
+    showToast(
+      `Transaction reversed (${reversalTx.referenceNumber}).`,
+      reversalTx.reversedReferenceNumber
+        ? `Compensating reversal posted for ${reversalTx.reversedReferenceNumber}.`
+        : undefined,
+      'success',
+    );
+    notifyAdminCountsChanged();
+    void loadTransactions(appliedSearch, typeFilter, page);
   };
 
   const data = loadedData && loadedData.type === typeFilter ? loadedData.response : null;
@@ -291,15 +313,20 @@ export function AdminTransactionsPage() {
                       <th scope="col" className="px-4 py-3.5">
                         Date &amp; Time
                       </th>
-                      <th scope="col" className="px-5 py-3.5 text-right">
+                      <th scope="col" className="px-4 py-3.5 text-right">
                         Status
+                      </th>
+                      <th scope="col" className="px-5 py-3.5 text-right">
+                        Action
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {items.map((tx) => {
                       const badge = TYPE_BADGE_MAP[tx.type] ?? TYPE_BADGE_MAP.CASH_IN;
-                      const isCashIn = tx.type === 'CASH_IN' || !tx.sourceOwnerName;
+                      const isCashIn = tx.type === 'CASH_IN';
+                      const canReverse =
+                        tx.status === 'COMPLETED' && tx.type !== 'REVERSAL' && !tx.reversed;
                       return (
                         <tr key={tx.referenceNumber} className="hover:bg-slate-50/80">
                           <td className="px-5 py-4 align-top whitespace-nowrap">
@@ -320,20 +347,39 @@ export function AdminTransactionsPage() {
                                 )}
                               </button>
                             </div>
+                            {tx.type === 'REVERSAL' && tx.reversedReferenceNumber ? (
+                              <p className="mt-1 font-mono text-[10px] font-semibold text-amber-800 tabular-nums">
+                                Reversal of {tx.reversedReferenceNumber}
+                              </p>
+                            ) : null}
                           </td>
                           <td className="px-4 py-4 align-top whitespace-nowrap">
-                            <span
-                              className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.className}`}
-                            >
-                              {badge.label}
-                            </span>
+                            <div className="flex flex-col items-start gap-1">
+                              <span
+                                className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.className}`}
+                              >
+                                {badge.label}
+                              </span>
+                              {tx.reversed ? (
+                                <span className="inline-flex rounded-full border border-amber-200 bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                                  Reversed
+                                </span>
+                              ) : null}
+                            </div>
+                            {tx.reversed && tx.reversalReferenceNumber ? (
+                              <p className="mt-1 font-mono text-[10px] text-amber-800 tabular-nums">
+                                {tx.reversalReferenceNumber}
+                              </p>
+                            ) : null}
                           </td>
                           <td className="px-4 py-4 align-top">
                             {isCashIn ? (
                               <p className="text-xs font-semibold text-brand">System Cash-In</p>
                             ) : (
                               <>
-                                <p className="font-semibold text-ink">{tx.sourceOwnerName}</p>
+                                <p className="font-semibold text-ink">
+                                  {tx.sourceOwnerName || 'KabanKo Reversal'}
+                                </p>
                                 {tx.sourceAccountNumber ? (
                                   <p className="font-mono text-xs text-ink-muted tabular-nums">
                                     {tx.sourceAccountNumber}
@@ -350,7 +396,11 @@ export function AdminTransactionsPage() {
                           </td>
                           <td
                             className={`px-4 py-4 text-right align-top font-bold whitespace-nowrap tabular-nums ${
-                              tx.type === 'CASH_IN' ? 'text-brand' : 'text-ink'
+                              tx.type === 'CASH_IN'
+                                ? 'text-brand'
+                                : tx.type === 'REVERSAL'
+                                  ? 'text-amber-800'
+                                  : 'text-ink'
                             }`}
                           >
                             {formatPhp(tx.amount)}
@@ -363,7 +413,7 @@ export function AdminTransactionsPage() {
                           <td className="px-4 py-4 align-top text-xs whitespace-nowrap text-ink-muted">
                             {formatManilaDateTime(tx.createdAt)}
                           </td>
-                          <td className="px-5 py-4 text-right align-top whitespace-nowrap">
+                          <td className="px-4 py-4 text-right align-top whitespace-nowrap">
                             <span
                               className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                                 tx.status === 'COMPLETED'
@@ -373,6 +423,20 @@ export function AdminTransactionsPage() {
                             >
                               {tx.status}
                             </span>
+                          </td>
+                          <td className="px-5 py-4 text-right align-top whitespace-nowrap">
+                            {canReverse ? (
+                              <button
+                                type="button"
+                                onClick={() => setReversalTarget(tx)}
+                                className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 text-xs font-bold text-amber-900 transition-colors hover:bg-amber-100"
+                              >
+                                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                                <span>Reverse</span>
+                              </button>
+                            ) : (
+                              <span className="text-xs text-ink-subtle">—</span>
+                            )}
                           </td>
                         </tr>
                       );
@@ -385,7 +449,9 @@ export function AdminTransactionsPage() {
               <ul className="divide-y divide-border md:hidden">
                 {items.map((tx) => {
                   const badge = TYPE_BADGE_MAP[tx.type] ?? TYPE_BADGE_MAP.CASH_IN;
-                  const isCashIn = tx.type === 'CASH_IN' || !tx.sourceOwnerName;
+                  const isCashIn = tx.type === 'CASH_IN';
+                  const canReverse =
+                    tx.status === 'COMPLETED' && tx.type !== 'REVERSAL' && !tx.reversed;
                   return (
                     <li key={tx.referenceNumber} className="space-y-2.5 p-4">
                       <div className="flex items-start justify-between gap-3">
@@ -395,6 +461,11 @@ export function AdminTransactionsPage() {
                           >
                             {badge.label}
                           </span>
+                          {tx.reversed ? (
+                            <span className="inline-flex rounded-full border border-amber-200 bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                              Reversed
+                            </span>
+                          ) : null}
                           <span
                             className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                               tx.status === 'COMPLETED'
@@ -407,12 +478,27 @@ export function AdminTransactionsPage() {
                         </div>
                         <p
                           className={`text-base font-extrabold tabular-nums ${
-                            tx.type === 'CASH_IN' ? 'text-brand' : 'text-ink'
+                            tx.type === 'CASH_IN'
+                              ? 'text-brand'
+                              : tx.type === 'REVERSAL'
+                                ? 'text-amber-800'
+                                : 'text-ink'
                           }`}
                         >
                           {formatPhp(tx.amount)}
                         </p>
                       </div>
+
+                      {tx.type === 'REVERSAL' && tx.reversedReferenceNumber ? (
+                        <p className="font-mono text-[11px] font-semibold text-amber-800 tabular-nums">
+                          Reversal of {tx.reversedReferenceNumber}
+                        </p>
+                      ) : null}
+                      {tx.reversed && tx.reversalReferenceNumber ? (
+                        <p className="font-mono text-[11px] font-semibold text-amber-800 tabular-nums">
+                          Reversed via {tx.reversalReferenceNumber}
+                        </p>
+                      ) : null}
 
                       <div className="grid grid-cols-2 gap-3 text-xs">
                         <div>
@@ -421,7 +507,9 @@ export function AdminTransactionsPage() {
                             <p className="font-semibold text-brand">System Cash-In</p>
                           ) : (
                             <>
-                              <p className="font-semibold text-ink">{tx.sourceOwnerName}</p>
+                              <p className="font-semibold text-ink">
+                                {tx.sourceOwnerName || 'KabanKo Reversal'}
+                              </p>
                               {tx.sourceAccountNumber ? (
                                 <p className="font-mono text-[11px] text-ink-muted tabular-nums">
                                   {tx.sourceAccountNumber}
@@ -463,6 +551,19 @@ export function AdminTransactionsPage() {
                         </div>
                         <span className="text-[11px]">{formatManilaDateTime(tx.createdAt)}</span>
                       </div>
+
+                      {canReverse ? (
+                        <div className="flex justify-end pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setReversalTarget(tx)}
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3.5 text-xs font-bold text-amber-900 hover:bg-amber-100"
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Reverse</span>
+                          </button>
+                        </div>
+                      ) : null}
                     </li>
                   );
                 })}
@@ -501,6 +602,12 @@ export function AdminTransactionsPage() {
           ) : null}
         </section>
       )}
+
+      <ReverseTransactionModal
+        transaction={reversalTarget}
+        onClose={() => setReversalTarget(null)}
+        onReversed={handleReversed}
+      />
     </div>
   );
 }

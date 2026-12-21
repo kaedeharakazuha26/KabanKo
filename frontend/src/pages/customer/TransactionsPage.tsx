@@ -30,7 +30,7 @@ const FILTER_TABS: { value: TransactionFilter; label: string }[] = [
 
 const DIRECTION_STYLES: Record<
   TransactionDirection,
-  { label: string; badgeClass: string; prefix: '+' | '-'; amountClass: string }
+  { label: string; badgeClass: string; prefix: '+' | '-' | ''; amountClass: string }
 > = {
   CASH_IN: {
     label: 'Cash In',
@@ -49,6 +49,12 @@ const DIRECTION_STYLES: Record<
     badgeClass: 'bg-slate-100 text-ink-secondary border-border',
     prefix: '-',
     amountClass: 'text-ink',
+  },
+  REVERSAL: {
+    label: 'Reversal',
+    badgeClass: 'bg-gold-soft text-amber-800 border-amber-200',
+    prefix: '',
+    amountClass: 'text-amber-800',
   },
 };
 

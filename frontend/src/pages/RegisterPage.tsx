@@ -527,7 +527,7 @@ export function RegisterPage() {
                     aria-describedby={
                       fieldErrors.confirmPassword ? 'register-confirm-password-error' : undefined
                     }
-                    placeholder="Repeat password"
+                    placeholder="Re-enter"
                     className="block min-h-[44px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-11 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
                   />
                   <button

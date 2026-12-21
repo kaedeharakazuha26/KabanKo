@@ -45,19 +45,22 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final SecurityLogService securityLogService;
+    private final AdminNotificationService adminNotificationService;
 
     public AuthService(
             UserRepository userRepository,
             BankAccountRepository bankAccountRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            SecurityLogService securityLogService
+            SecurityLogService securityLogService,
+            AdminNotificationService adminNotificationService
     ) {
         this.userRepository = userRepository;
         this.bankAccountRepository = bankAccountRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.securityLogService = securityLogService;
+        this.adminNotificationService = adminNotificationService;
     }
 
     @Transactional
@@ -107,6 +110,8 @@ public class AuthService {
                 ipAddress,
                 "Customer account registered with " + accountNumber
         );
+
+        adminNotificationService.notifyNewUser(user);
 
         String token = jwtService.generateToken(user);
         return new AuthResponse(

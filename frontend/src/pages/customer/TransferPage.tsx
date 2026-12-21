@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -10,8 +10,10 @@ import {
   Loader2,
   Search,
   UserCheck,
+  Users,
 } from 'lucide-react';
 import { ConfirmModal } from '../../components/ConfirmModal';
+import { UserAvatar } from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api, extractApiError } from '../../lib/api';
@@ -27,6 +29,7 @@ import {
 } from '../../lib/format';
 import type {
   ExtractedApiError,
+  RecentContactDto,
   RecipientLookupResponse,
   TransactionReceipt,
 } from '../../types/api';
@@ -42,12 +45,14 @@ const STEPS: { id: TransferStep; label: string }[] = [
 export function TransferPage() {
   const { user, refreshUser } = useAuth();
   const { showToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [step, setStep] = useState<TransferStep>('lookup');
   const [accountNumberInput, setAccountNumberInput] = useState('');
   const [accountError, setAccountError] = useState<string | null>(null);
   const [lookingUp, setLookingUp] = useState(false);
   const [recipient, setRecipient] = useState<RecipientLookupResponse | null>(null);
+  const [recentContacts, setRecentContacts] = useState<RecentContactDto[]>([]);
 
   const [amountInput, setAmountInput] = useState('');
   const [note, setNote] = useState('');
@@ -64,26 +69,17 @@ export function TransferPage() {
   const [receipt, setReceipt] = useState<TransactionReceipt | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
 
-  useEffect(() => {
-    void refreshUser().catch(() => {
-      // Keep current session state if background balance refresh fails.
-    });
-  }, [refreshUser]);
-
-  const currentBalanceCents = parseMoneyToCents(user?.balance) ?? 0n;
-  const activeStepIndex = STEPS.findIndex((item) => item.id === step);
-
-  const handleLookup = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const lookupAccountNumber = useCallback(async (rawNumber: string) => {
     setApiError(null);
     setAccountError(null);
 
-    const mobileCheck = normalizePhMobile(accountNumberInput);
+    const mobileCheck = normalizePhMobile(rawNumber);
     if (!mobileCheck.valid || !mobileCheck.normalized) {
       setAccountError(mobileCheck.error ?? 'Recipient mobile number is required.');
       return;
     }
 
+    setAccountNumberInput(rawNumber);
     setLookingUp(true);
     try {
       const { data } = await api.get<RecipientLookupResponse>('/customer/accounts/lookup', {
@@ -97,6 +93,46 @@ export function TransferPage() {
     } finally {
       setLookingUp(false);
     }
+  }, []);
+
+  useEffect(() => {
+    void refreshUser().catch(() => {
+      // Keep current session state if background balance refresh fails.
+    });
+    let cancelled = false;
+    void api
+      .get<RecentContactDto[]>('/customer/contacts/recent')
+      .then((res) => {
+        if (!cancelled && Array.isArray(res.data)) {
+          setRecentContacts(res.data);
+        }
+      })
+      .catch(() => {
+        // Non-blocking: manual recipient entry still works.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshUser]);
+
+  useEffect(() => {
+    const preselected = searchParams.get('to');
+    if (preselected) {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('to');
+        return next;
+      }, { replace: true });
+      void lookupAccountNumber(preselected);
+    }
+  }, [searchParams, setSearchParams, lookupAccountNumber]);
+
+  const currentBalanceCents = parseMoneyToCents(user?.balance) ?? 0n;
+  const activeStepIndex = STEPS.findIndex((item) => item.id === step);
+
+  const handleLookup = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await lookupAccountNumber(accountNumberInput);
   };
 
   const handleChangeRecipient = () => {
@@ -273,6 +309,35 @@ export function TransferPage() {
                 {apiError.wittyMessage ? (
                   <p className="mt-0.5 text-xs leading-relaxed">{apiError.wittyMessage}</p>
                 ) : null}
+              </div>
+            </div>
+          ) : null}
+
+          {recentContacts.length > 0 ? (
+            <div className="mb-6">
+              <div className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-brand uppercase">
+                <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Recent Contacts</span>
+              </div>
+              <div className="flex gap-2.5 overflow-x-auto pb-1">
+                {recentContacts.map((contact) => (
+                  <button
+                    key={contact.accountNumber}
+                    type="button"
+                    disabled={lookingUp}
+                    onClick={() => void lookupAccountNumber(contact.accountNumber)}
+                    title={`${contact.fullName} (${contact.accountNumber})`}
+                    className="flex min-w-[92px] shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 px-3 py-2.5 text-center transition-all hover:border-brand hover:bg-emerald-50 disabled:opacity-60"
+                  >
+                    <UserAvatar avatarId={contact.avatarId} size="md" alt={`${contact.fullName} avatar`} />
+                    <span className="max-w-[84px] truncate text-xs font-bold text-ink">
+                      {contact.firstName}
+                    </span>
+                    <span className="font-mono text-[10px] font-medium text-ink-muted tabular-nums">
+                      {contact.accountNumber}
+                    </span>
+                  </button>
+                ))}
               </div>
             </div>
           ) : null}

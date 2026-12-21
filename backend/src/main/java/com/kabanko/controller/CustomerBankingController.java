@@ -5,6 +5,7 @@ import com.kabanko.domain.dto.TransactionReceipt;
 import com.kabanko.domain.dto.TransferRequest;
 import com.kabanko.dto.banking.DashboardResponse;
 import com.kabanko.dto.banking.PagedResponse;
+import com.kabanko.dto.banking.RecentContactDto;
 import com.kabanko.dto.banking.RecipientLookupResponse;
 import com.kabanko.dto.banking.TransactionHistoryItemDto;
 import com.kabanko.security.KaBankoUserDetails;
@@ -18,6 +19,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/customer")
@@ -42,6 +45,13 @@ public class CustomerBankingController {
             @Valid @RequestBody CashInRequest request
     ) {
         return ResponseEntity.ok(customerBankingService.cashIn(principal.getUserId(), request));
+    }
+
+    @GetMapping("/contacts/recent")
+    public ResponseEntity<List<RecentContactDto>> getRecentContacts(
+            @AuthenticationPrincipal KaBankoUserDetails principal
+    ) {
+        return ResponseEntity.ok(customerBankingService.getRecentContacts(principal.getUserId()));
     }
 
     @GetMapping("/accounts/lookup")

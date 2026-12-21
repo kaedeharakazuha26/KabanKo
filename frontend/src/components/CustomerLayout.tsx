@@ -8,7 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   PlusCircle,
-  ShieldCheck,
+  Settings,
 } from 'lucide-react';
 import { BaryaSaysCard } from './BaryaMascot';
 import { UserAvatar } from './UserAvatar';
@@ -24,7 +24,7 @@ const NAV_ITEMS = [
   { to: '/cash-in', label: 'Cash In', icon: PlusCircle },
   { to: '/transfer', label: 'Transfer', icon: ArrowLeftRight },
   { to: '/transactions', label: 'Transactions', icon: History },
-  { to: '/security', label: 'Security', icon: ShieldCheck },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ] as const;
 
 export function CustomerLayout() {
