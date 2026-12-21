@@ -12,7 +12,9 @@ import com.kabanko.domain.enums.TransactionStatus;
 import com.kabanko.domain.enums.TransactionType;
 import com.kabanko.domain.enums.UserRole;
 import com.kabanko.repository.AccountSecurityLogRepository;
+import com.kabanko.repository.AdminNotificationRepository;
 import com.kabanko.repository.BankAccountRepository;
+import com.kabanko.repository.ProblemReportRepository;
 import com.kabanko.repository.TransactionEntryRepository;
 import com.kabanko.repository.TransactionRepository;
 import com.kabanko.repository.UserRepository;
@@ -77,6 +79,12 @@ class AdminModuleIntegrationTest {
     @Autowired
     private AccountSecurityLogRepository accountSecurityLogRepository;
 
+    @Autowired
+    private ProblemReportRepository problemReportRepository;
+
+    @Autowired
+    private AdminNotificationRepository adminNotificationRepository;
+
     private String adminToken;
     private Long adminUserId;
 
@@ -91,6 +99,8 @@ class AdminModuleIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        adminNotificationRepository.deleteAllInBatch();
+        problemReportRepository.deleteAllInBatch();
         transactionEntryRepository.deleteAllInBatch();
         transactionRepository.deleteAllInBatch();
         accountSecurityLogRepository.deleteAllInBatch();

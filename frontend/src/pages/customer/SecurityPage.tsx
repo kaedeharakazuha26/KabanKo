@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import { ReportProblemSection } from '../../components/ReportProblemSection';
 import { AVATAR_OPTIONS, UserAvatar } from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -53,6 +54,10 @@ const EVENT_BADGES: Record<SecurityEventType, { label: string; className: string
   ACCOUNT_DEACTIVATED: {
     label: 'Account Deactivated',
     className: 'border-danger-border bg-danger-bg text-danger-text',
+  },
+  TRANSACTION_REVERSED: {
+    label: 'Transaction Reversed',
+    className: 'border-amber-200 bg-gold-soft text-amber-800',
   },
 };
 
@@ -193,9 +198,9 @@ export function SecurityPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Security</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Settings</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Manage your password, inspect account status, and review recent security events.
+            Customize your profile, manage password &amp; security logs, or report a problem.
           </p>
         </div>
 
@@ -513,6 +518,9 @@ export function SecurityPage() {
           </form>
         </section>
       </div>
+
+      {/* Help & Report a Problem */}
+      <ReportProblemSection />
 
       {/* Security Activity Logs */}
       <section

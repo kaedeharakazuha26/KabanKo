@@ -11,8 +11,28 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public interface TransactionEntryRepository extends JpaRepository<TransactionEntry, Long> {
+
+    @Query("""
+            SELECT e FROM TransactionEntry e
+            JOIN FETCH e.transaction t
+            JOIN FETCH t.sourceAccount sa
+            JOIN FETCH sa.user
+            JOIN FETCH t.destinationAccount da
+            JOIN FETCH da.user
+            WHERE e.account.id = :accountId
+              AND t.status = :status
+              AND t.type = :type
+            ORDER BY e.createdAt DESC, e.id DESC
+            """)
+    List<TransactionEntry> findCompletedTransferEntriesByAccountId(
+            @Param("accountId") Long accountId,
+            @Param("status") TransactionStatus status,
+            @Param("type") TransactionType type,
+            Pageable pageable
+    );
 
     @Query("""
             SELECT COALESCE(SUM(e.amount), 0)

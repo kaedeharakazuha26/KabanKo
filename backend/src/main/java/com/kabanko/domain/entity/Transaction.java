@@ -58,6 +58,9 @@ public class Transaction {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "reversed_transaction_id", updatable = false)
+    private Long reversedTransactionId;
+
     protected Transaction() {
         // Required by JPA
     }
@@ -71,6 +74,30 @@ public class Transaction {
             TransactionStatus status,
             String note,
             Instant createdAt
+    ) {
+        this(
+                referenceNumber,
+                type,
+                sourceAccount,
+                destinationAccount,
+                amount,
+                status,
+                note,
+                createdAt,
+                null
+        );
+    }
+
+    public Transaction(
+            String referenceNumber,
+            TransactionType type,
+            BankAccount sourceAccount,
+            BankAccount destinationAccount,
+            BigDecimal amount,
+            TransactionStatus status,
+            String note,
+            Instant createdAt,
+            Long reversedTransactionId
     ) {
         if (referenceNumber == null || referenceNumber.isBlank()) {
             throw new IllegalArgumentException("referenceNumber must not be blank");
@@ -86,6 +113,7 @@ public class Transaction {
         this.status = Objects.requireNonNull(status, "status must not be null");
         this.note = note;
         this.createdAt = createdAt != null ? createdAt : Instant.now();
+        this.reversedTransactionId = reversedTransactionId;
     }
 
     public Long getId() {
@@ -122,5 +150,9 @@ public class Transaction {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Long getReversedTransactionId() {
+        return reversedTransactionId;
     }
 }

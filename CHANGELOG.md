@@ -15,6 +15,22 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.5.0] - 2026-12-21
+
+### Added
+- **Official KabanKo ribbon `K` logo & favicon:** Replaced the monogram mark with the transparent emerald-mint ribbon `K` + `₱` coin emblem (`kabanko-logo-mark.png` & `/favicon.png`).
+- **Report a Problem in Settings:** Added interactive clickable issue cards with instant ready-made answers (`Wrong transfer`, `Duplicate deduction`, `Missing cash-in`, `Unauthorized activity`, `Login/security`, and custom **`Other`** problem typing), transaction reference number attachment (picked from recent transactions or typed manually), and personal report tracking.
+- **Admin Reports tab (`/admin/reports`):** Dedicated inbox for reviewing customer problem reports with status filtering (`Open`, `In Review`, `Resolved`, `Rejected`), attached transaction summary, resolution notes, and one-click transaction reversal.
+- **Admin Notification Bell:** Live notification bell in the Admin Portal highlighting new problem reports (`NEW_REPORT`) and new registered users (`NEW_USER`), with unread badge counter, quick jump navigation, and mark-all-read support.
+- **Atomic Transaction Reversal (`V3__reports_notifications_and_reversals.sql`):** Admins can reverse completed `TRANSFER` and `CASH_IN` transactions (from either `/admin/reports` or `/admin/transactions`) using deterministic row locking and append-only immutable `REVERSAL` ledger entries, refunding/restoring customer balances safely without mutating history.
+- **Recent Contacts (`GET /api/customer/contacts/recent`):** Deduplicated friends & family contact strip with each person's real profile avatar on both `/dashboard` (**Send Again**) and `/transfer` (1-click instant recipient selection + `?to=` deep link).
+
+### Changed
+- **Renamed `Security` tab → `Settings`** across customer navigation, dashboard quick actions, and page heading (keeping `/security` working alongside `/settings`).
+- Shortened `Confirm password` placeholder on `/register` to `Re-enter` so it never truncates on narrower viewports.
+
+---
+
 ## [1.4.0] - 2026-12-21
 
 ### Added

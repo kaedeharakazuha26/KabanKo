@@ -450,6 +450,78 @@ class CustomerBankingIntegrationTest {
     }
 
     @Test
+    void recentContacts_returnsDeduplicatedActiveCounterpartiesNewestFirst_andExcludesCashInAndDisabledAccounts() throws Exception {
+        CustomerSession sender = registerCustomer("Sofia", "Sender");
+        CustomerSession firstFriend = registerCustomer("Alex", "First");
+        CustomerSession secondFriend = registerCustomer("Bea", "Second");
+        CustomerSession disabledFriend = registerCustomer("Carlo", "Inactive");
+
+        cashIn(sender.token(), "5000.00", "Seed funds");
+
+        // Transfer to Alex first, then Bea, then Carlo (will be disabled), then Alex again (so Alex is newest with count 2).
+        mockMvc.perform(post("/api/customer/transfers")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(sender.token()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "recipientAccountNumber": "%s", "amount": 100.00, "note": "Coffee" }
+                                """.formatted(firstFriend.accountNumber())))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/customer/transfers")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(sender.token()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "recipientAccountNumber": "%s", "amount": 200.00, "note": "Lunch" }
+                                """.formatted(secondFriend.accountNumber())))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/customer/transfers")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(sender.token()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "recipientAccountNumber": "%s", "amount": 50.00, "note": "Before disable" }
+                                """.formatted(disabledFriend.accountNumber())))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/customer/transfers")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(sender.token()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "recipientAccountNumber": "%s", "amount": 150.00, "note": "Snack" }
+                                """.formatted(firstFriend.accountNumber())))
+                .andExpect(status().isOk());
+
+        // Disable Carlo's account so it is excluded from recent contacts.
+        BankAccount disabledAccount = bankAccountRepository.findByAccountNumber(disabledFriend.accountNumber()).orElseThrow();
+        disabledAccount.deactivate();
+        bankAccountRepository.saveAndFlush(disabledAccount);
+
+        mockMvc.perform(get("/api/customer/contacts/recent")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(sender.token())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].accountNumber").value(firstFriend.accountNumber()))
+                .andExpect(jsonPath("$[0].firstName").value("Alex"))
+                .andExpect(jsonPath("$[0].fullName").value("Alex First"))
+                .andExpect(jsonPath("$[0].avatarId").isNotEmpty())
+                .andExpect(jsonPath("$[0].lastTransactionAt").isNotEmpty())
+                .andExpect(jsonPath("$[0].transactionCount").value(2))
+                .andExpect(jsonPath("$[1].accountNumber").value(secondFriend.accountNumber()))
+                .andExpect(jsonPath("$[1].firstName").value("Bea"))
+                .andExpect(jsonPath("$[1].fullName").value("Bea Second"))
+                .andExpect(jsonPath("$[1].transactionCount").value(1));
+
+        // Incoming transfer also makes Sofia appear in Bea's recent contacts.
+        mockMvc.perform(get("/api/customer/contacts/recent")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(secondFriend.token())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].accountNumber").value(sender.accountNumber()))
+                .andExpect(jsonPath("$[0].fullName").value("Sofia Sender"))
+                .andExpect(jsonPath("$[0].transactionCount").value(1));
+    }
+
+    @Test
     void referenceNumber_usesAsiaManilaDateAcrossUtcMidnightBoundary() {
         assertThat(appClock.getZone()).isEqualTo(ZoneId.of("Asia/Manila"));
 

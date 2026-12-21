@@ -9,9 +9,10 @@ import {
   History,
   PlusCircle,
   RefreshCw,
-  ShieldCheck,
+  Settings,
 } from 'lucide-react';
 import { BaryaAvatar } from '../../components/BaryaMascot';
+import { UserAvatar } from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api, extractApiError } from '../../lib/api';
@@ -20,12 +21,13 @@ import { copyToClipboard, formatManilaDateTime, formatPhp } from '../../lib/form
 import type {
   DashboardResponse,
   ExtractedApiError,
+  RecentContactDto,
   TransactionDirection,
 } from '../../types/api';
 
 const DIRECTION_STYLES: Record<
   TransactionDirection,
-  { label: string; badgeClass: string; amountPrefix: '+' | '-'; amountClass: string }
+  { label: string; badgeClass: string; amountPrefix: '+' | '-' | ''; amountClass: string }
 > = {
   CASH_IN: {
     label: 'Cash In',
@@ -45,6 +47,12 @@ const DIRECTION_STYLES: Record<
     amountPrefix: '-',
     amountClass: 'text-ink',
   },
+  REVERSAL: {
+    label: 'Reversal',
+    badgeClass: 'bg-gold-soft text-amber-800 border-amber-200',
+    amountPrefix: '',
+    amountClass: 'text-amber-800',
+  },
 };
 
 export function DashboardPage() {
@@ -52,6 +60,7 @@ export function DashboardPage() {
   const { showToast } = useToast();
 
   const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
+  const [recentContacts, setRecentContacts] = useState<RecentContactDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ExtractedApiError | null>(null);
   const [copiedAccount, setCopiedAccount] = useState(false);
@@ -62,6 +71,16 @@ export function DashboardPage() {
     try {
       const { data } = await api.get<DashboardResponse>('/customer/dashboard');
       setDashboard(data);
+      void api
+        .get<RecentContactDto[]>('/customer/contacts/recent')
+        .then((res) => {
+          if (Array.isArray(res.data)) {
+            setRecentContacts(res.data);
+          }
+        })
+        .catch(() => {
+          // Optional enhancement strip; dashboard remains usable.
+        });
     } catch (err) {
       setError(extractApiError(err));
     } finally {
@@ -278,18 +297,54 @@ export function DashboardPage() {
             </Link>
 
             <Link
-              to="/security"
+              to="/settings"
               className="card-soft flex items-center gap-3 rounded-2xl p-3.5 transition-all hover:-translate-y-0.5 hover:border-amber-300"
             >
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-amber-800">
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                <Settings className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-ink">Security</p>
-                <p className="truncate text-[11px] text-ink-muted">Logs & lock</p>
+                <p className="truncate text-sm font-bold text-ink">Settings</p>
+                <p className="truncate text-[11px] text-ink-muted">Profile &amp; help</p>
               </div>
             </Link>
           </nav>
+
+          {/* Quick Send Again — Recent Contacts */}
+          {recentContacts.length > 0 ? (
+            <section aria-label="Recent contacts" className="card-soft-solid rounded-3xl px-5 py-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-extrabold text-ink">Send Again</h2>
+                  <p className="text-xs text-ink-muted">Tap a friend or family member for instant transfer.</p>
+                </div>
+                <Link
+                  to="/transfer"
+                  className="text-xs font-bold text-brand underline-offset-4 hover:underline"
+                >
+                  New transfer
+                </Link>
+              </div>
+              <div className="flex gap-3 overflow-x-auto pb-1">
+                {recentContacts.map((contact) => (
+                  <Link
+                    key={contact.accountNumber}
+                    to={`/transfer?to=${encodeURIComponent(contact.accountNumber)}`}
+                    title={`Send to ${contact.fullName} (${contact.accountNumber})`}
+                    className="btn-hover-soft flex min-w-[84px] shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-emerald-100 bg-emerald-50/35 px-3 py-2.5 text-center transition-all hover:border-brand hover:bg-emerald-50"
+                  >
+                    <UserAvatar avatarId={contact.avatarId} size="md" alt={`${contact.fullName} avatar`} />
+                    <span className="max-w-[76px] truncate text-xs font-bold text-ink">
+                      {contact.firstName}
+                    </span>
+                    <span className="font-mono text-[10px] text-ink-muted tabular-nums">
+                      {contact.accountNumber.slice(-4)}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           {/* Recent Transactions */}
           <section

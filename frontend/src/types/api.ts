@@ -58,9 +58,9 @@ export interface ExtractedApiError {
   fieldErrors?: Record<string, string>;
 }
 
-export type TransactionType = 'CASH_IN' | 'TRANSFER';
+export type TransactionType = 'CASH_IN' | 'TRANSFER' | 'REVERSAL';
 export type TransactionStatus = 'COMPLETED' | 'FAILED';
-export type TransactionDirection = 'CASH_IN' | 'INCOMING' | 'OUTGOING';
+export type TransactionDirection = 'CASH_IN' | 'INCOMING' | 'OUTGOING' | 'REVERSAL';
 export type TransactionFilter = 'ALL' | 'CASH_IN' | 'INCOMING' | 'OUTGOING';
 
 export type SecurityEventType =
@@ -70,7 +70,57 @@ export type SecurityEventType =
   | 'LOGOUT'
   | 'PASSWORD_CHANGED'
   | 'ACCOUNT_ACTIVATED'
-  | 'ACCOUNT_DEACTIVATED';
+  | 'ACCOUNT_DEACTIVATED'
+  | 'TRANSACTION_REVERSED';
+
+export type ReportCategory =
+  | 'WRONG_TRANSFER'
+  | 'DUPLICATE_DEDUCTION'
+  | 'MISSING_CASH_IN'
+  | 'UNAUTHORIZED_ACTIVITY'
+  | 'LOGIN_OR_SECURITY'
+  | 'OTHER';
+
+export type ReportStatus = 'OPEN' | 'IN_REVIEW' | 'RESOLVED' | 'REJECTED';
+export type AdminReportStatusFilter = 'ALL' | ReportStatus;
+
+export interface CreateProblemReportPayload {
+  category: ReportCategory;
+  title: string;
+  description: string;
+  transactionReference?: string;
+}
+
+export interface ProblemReportDto {
+  id: number;
+  category: ReportCategory;
+  title: string;
+  description: string;
+  transactionReference: string | null;
+  status: ReportStatus;
+  adminNote: string | null;
+  resolvedByUsername?: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AdminNotificationType = 'NEW_REPORT' | 'NEW_USER';
+
+export interface AdminNotificationDto {
+  id: number;
+  type: AdminNotificationType;
+  title: string;
+  message: string;
+  referenceId: string | null;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface AdminNotificationsResponse {
+  unreadCount: number;
+  items: AdminNotificationDto[];
+}
 
 export interface TransactionHistoryItemDto {
   referenceNumber: string;
@@ -98,6 +148,15 @@ export interface DashboardResponse {
 export interface RecipientLookupResponse {
   accountNumber: string;
   recipientName: string;
+}
+
+export interface RecentContactDto {
+  accountNumber: string;
+  firstName: string;
+  fullName: string;
+  avatarId: string;
+  lastTransactionAt: string;
+  transactionCount: number;
 }
 
 export interface TransactionReceipt {
@@ -218,4 +277,37 @@ export interface AdminTransactionDto {
   status: TransactionStatus;
   note: string | null;
   createdAt: string;
+  reversed: boolean;
+  reversalReferenceNumber: string | null;
+  reversedTransactionId: number | null;
+  reversedReferenceNumber: string | null;
+}
+
+export interface ReverseTransactionPayload {
+  reason?: string;
+  reportId?: number;
+}
+
+export interface AdminProblemReportDto {
+  id: number;
+  reporterUserId: number;
+  reporterName: string;
+  reporterEmail: string;
+  reporterAccountNumber: string | null;
+  category: ReportCategory;
+  title: string;
+  description: string;
+  transactionReference: string | null;
+  attachedTransaction: AdminTransactionDto | null;
+  status: ReportStatus;
+  adminNote: string | null;
+  resolvedByUsername: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpdateProblemReportStatusPayload {
+  status: ReportStatus;
+  adminNote?: string;
 }

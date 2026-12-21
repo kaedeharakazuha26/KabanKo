@@ -6,6 +6,7 @@ import { ToastContainer } from './components/ToastContainer';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminReportsPage } from './pages/admin/AdminReportsPage';
 import { AdminTransactionsPage } from './pages/admin/AdminTransactionsPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
@@ -46,6 +47,7 @@ export function AppRoutes() {
           <Route path="/cash-in" element={<CashInPage />} />
           <Route path="/transfer" element={<TransferPage />} />
           <Route path="/transactions" element={<TransactionsPage />} />
+          <Route path="/settings" element={<SecurityPage />} />
           <Route path="/security" element={<SecurityPage />} />
         </Route>
       </Route>
@@ -56,6 +58,7 @@ export function AppRoutes() {
           <Route path="/admin" element={<AdminDashboardPage />} />
           <Route path="/admin/users" element={<AdminUsersPage />} />
           <Route path="/admin/transactions" element={<AdminTransactionsPage />} />
+          <Route path="/admin/reports" element={<AdminReportsPage />} />
         </Route>
       </Route>
 

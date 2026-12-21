@@ -76,6 +76,9 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
       if (url === '/auth/me') {
         return { data: makeCustomer() };
       }
+      if (url === '/customer/contacts/recent') {
+        return { data: [] };
+      }
       if (url === '/customer/dashboard') {
         return {
           data: {
@@ -130,7 +133,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     expect(within(quickActions).getByRole('link', { name: /top up/i })).toHaveAttribute('href', '/cash-in');
     expect(within(quickActions).getByRole('link', { name: /send funds/i })).toHaveAttribute('href', '/transfer');
     expect(within(quickActions).getByRole('link', { name: /ledger/i })).toHaveAttribute('href', '/transactions');
-    expect(within(quickActions).getByRole('link', { name: /security/i })).toHaveAttribute('href', '/security');
+    expect(within(quickActions).getByRole('link', { name: /settings/i })).toHaveAttribute('href', '/settings');
     expect(within(main).getByText('TXN-20261221-100001')).toBeInTheDocument();
     expect(within(main).getByText('Maria Santos')).toBeInTheDocument();
     expect(within(main).getByText('+₱500.00')).toBeInTheDocument();
@@ -145,6 +148,9 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
       if (url === '/auth/me') {
         return { data: makeCustomer({ balance: '0.00' }) };
+      }
+      if (url === '/customer/contacts/recent') {
+        return { data: [] };
       }
       if (url === '/customer/dashboard') {
         return {
@@ -294,6 +300,9 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
       if (url === '/auth/me') {
         return { data: makeCustomer() };
       }
+      if (url === '/customer/contacts/recent') {
+        return { data: [] };
+      }
       if (url === '/customer/accounts/lookup') {
         expect(config?.params).toEqual({ accountNumber: '09178881122' });
         return {
@@ -371,6 +380,9 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
       if (url === '/auth/me') {
         return { data: makeCustomer({ balance: '100.00' }) };
+      }
+      if (url === '/customer/contacts/recent') {
+        return { data: [] };
       }
       if (url === '/customer/accounts/lookup') {
         return {
@@ -525,6 +537,22 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
           ],
         };
       }
+      if (url === '/customer/reports') {
+        return { data: [] };
+      }
+      if (url === '/customer/transactions') {
+        return {
+          data: {
+            content: [],
+            page: 0,
+            size: 20,
+            totalElements: 0,
+            totalPages: 0,
+            first: true,
+            last: true,
+          },
+        };
+      }
       throw new Error(`Unexpected GET ${url}`);
     });
     const putSpy = vi.spyOn(api, 'put').mockResolvedValueOnce({
@@ -595,6 +623,22 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
       }
       if (url === '/customer/security/logs') {
         return { data: [] };
+      }
+      if (url === '/customer/reports') {
+        return { data: [] };
+      }
+      if (url === '/customer/transactions') {
+        return {
+          data: {
+            content: [],
+            page: 0,
+            size: 20,
+            totalElements: 0,
+            totalPages: 0,
+            first: true,
+            last: true,
+          },
+        };
       }
       throw new Error(`Unexpected GET ${url}`);
     });
@@ -709,6 +753,186 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('reportProblemSection_showsInstantAnswer_supportsOther_andSubmitsWithTransactionReference', async () => {
+    const user = userEvent.setup();
+    const submittedReports: Array<Record<string, unknown>> = [];
+
+    vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url === '/auth/me') {
+        return { data: makeCustomer() };
+      }
+      if (url === '/customer/security/logs') {
+        return { data: [] };
+      }
+      if (url === '/customer/reports') {
+        return { data: [...submittedReports] };
+      }
+      if (url === '/customer/transactions') {
+        return {
+          data: {
+            content: [
+              {
+                referenceNumber: 'TXN-20261221-100002',
+                type: 'TRANSFER',
+                direction: 'OUTGOING',
+                amount: '250.00',
+                balanceAfter: '750.00',
+                counterpartyAccountNumber: '09178881122',
+                counterpartyName: 'Maria Santos',
+                note: 'Lunch split',
+                status: 'COMPLETED',
+                createdAt: '2026-12-20T17:15:00Z',
+              },
+            ],
+            page: 0,
+            size: 20,
+            totalElements: 1,
+            totalPages: 1,
+            first: true,
+            last: true,
+          },
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    const postSpy = vi.spyOn(api, 'post').mockImplementation(async (url: string, body) => {
+      if (url === '/customer/reports') {
+        const payload = body as {
+          category: string;
+          title: string;
+          description: string;
+          transactionReference?: string;
+        };
+        const created = {
+          id: submittedReports.length + 1,
+          category: payload.category,
+          title: payload.title,
+          description: payload.description,
+          transactionReference: payload.transactionReference ?? null,
+          status: 'OPEN',
+          adminNote: null,
+          resolvedAt: null,
+          createdAt: '2026-12-21T06:00:00Z',
+          updatedAt: '2026-12-21T06:00:00Z',
+        };
+        submittedReports.unshift(created);
+        return { data: created };
+      }
+      throw new Error(`Unexpected POST ${url}`);
+    });
+
+    renderCustomerApp(['/settings']);
+
+    expect(await screen.findByRole('heading', { name: /^settings$/i })).toBeInTheDocument();
+    const reportSection = screen.getByRole('region', { name: /report a problem/i });
+
+    // Click preset card and verify instant ready-made answer appears
+    await user.click(
+      within(reportSection).getByRole('button', { name: /sent money to the wrong account/i }),
+    );
+    const instantAnswer = within(reportSection).getByRole('region', {
+      name: /instant help answer/i,
+    });
+    expect(instantAnswer).toHaveTextContent(/quick check before escalating/i);
+    expect(within(instantAnswer).getByRole('button', { name: /escalate to admin/i })).toBeInTheDocument();
+
+    // Attach transaction from dropdown and submit
+    const txSelect = within(reportSection).getByLabelText(/choose from recent transactions/i);
+    await waitFor(() => {
+      expect(within(txSelect).getByRole('option', { name: /TXN-20261221-100002/i })).toBeInTheDocument();
+    });
+    await user.selectOptions(txSelect, 'TXN-20261221-100002');
+    await user.type(
+      within(reportSection).getByLabelText(/what happened/i),
+      'Sent ₱250 to the wrong mobile number.',
+    );
+    await user.click(within(reportSection).getByRole('button', { name: /submit report/i }));
+
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledWith('/customer/reports', {
+        category: 'WRONG_TRANSFER',
+        title: 'Sent money to the wrong account',
+        description: 'Sent ₱250 to the wrong mobile number.',
+        transactionReference: 'TXN-20261221-100002',
+      });
+    });
+
+    expect(await within(reportSection).findByText('Sent ₱250 to the wrong mobile number.')).toBeInTheDocument();
+    expect(within(reportSection).getByText('TXN-20261221-100002')).toBeInTheDocument();
+
+    // Selecting OTHER clears title so user can type custom problem
+    await user.click(within(reportSection).getByRole('button', { name: /other problem/i }));
+    const titleInput = within(reportSection).getByLabelText(/report title/i);
+    expect(titleInput).toHaveValue('');
+    await user.type(titleInput, 'Avatar picker felt slow');
+    await user.type(
+      within(reportSection).getByLabelText(/what happened/i),
+      'Took 3 seconds to save my avatar choice.',
+    );
+    await user.click(within(reportSection).getByRole('button', { name: /submit report/i }));
+
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledWith('/customer/reports', {
+        category: 'OTHER',
+        title: 'Avatar picker felt slow',
+        description: 'Took 3 seconds to save my avatar choice.',
+      });
+    });
+    expect(await within(reportSection).findByText('Avatar picker felt slow')).toBeInTheDocument();
+  });
+
+  it('transferPage_recentContactChipAndQueryParam_lookUpAndAdvanceToAmountStep', async () => {
+    const user = userEvent.setup();
+    const getSpy = vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url === '/auth/me') {
+        return { data: makeCustomer() };
+      }
+      if (url === '/customer/contacts/recent') {
+        return {
+          data: [
+            {
+              accountNumber: '09178881122',
+              firstName: 'Maria',
+              fullName: 'Maria Santos',
+              avatarId: 'peach',
+              lastTransactionAt: '2026-12-20T17:15:00Z',
+              transactionCount: 2,
+            },
+          ],
+        };
+      }
+      if (url === '/customer/accounts/lookup') {
+        return {
+          data: {
+            accountNumber: '09178881122',
+            recipientName: 'Maria Santos',
+          },
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    const first = renderCustomerApp(['/transfer']);
+    const mariaChip = await screen.findByRole('button', { name: /maria/i });
+    await user.click(mariaChip);
+
+    expect(await screen.findByLabelText(/amount/i)).toBeInTheDocument();
+    expect(screen.getByText('Maria Santos')).toBeInTheDocument();
+    expect(getSpy).toHaveBeenCalledWith('/customer/accounts/lookup', {
+      params: { accountNumber: '09178881122' },
+    });
+    first.unmount();
+
+    getSpy.mockClear();
+    renderCustomerApp(['/transfer?to=09178881122']);
+    expect(await screen.findByLabelText(/amount/i)).toBeInTheDocument();
+    expect(screen.getByText('Maria Santos')).toBeInTheDocument();
+    expect(getSpy).toHaveBeenCalledWith('/customer/accounts/lookup', {
+      params: { accountNumber: '09178881122' },
+    });
+  });
+
   it('transferPage_refreshesUserBalanceOnMount', async () => {
     let authMeCount = 0;
     const getSpy = vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
@@ -717,6 +941,9 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
         return {
           data: makeCustomer({ balance: authMeCount === 1 ? '1250.00' : '2400.00' }),
         };
+      }
+      if (url === '/customer/contacts/recent') {
+        return { data: [] };
       }
       throw new Error(`Unexpected GET ${url}`);
     });

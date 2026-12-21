@@ -11,6 +11,7 @@ import com.kabanko.domain.enums.TransactionStatus;
 import com.kabanko.domain.enums.TransactionType;
 import com.kabanko.dto.banking.DashboardResponse;
 import com.kabanko.dto.banking.PagedResponse;
+import com.kabanko.dto.banking.RecentContactDto;
 import com.kabanko.dto.banking.RecipientLookupResponse;
 import com.kabanko.dto.banking.TransactionHistoryItemDto;
 import com.kabanko.exception.AccountDisabledException;
@@ -31,8 +32,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 @Service
 public class CustomerBankingService {
@@ -44,6 +47,8 @@ public class CustomerBankingService {
     public static final String RECIPIENT_DISABLED_MESSAGE = "Recipient account is currently disabled.";
 
     private static final int RECENT_TRANSACTIONS_LIMIT = 5;
+    private static final int RECENT_CONTACTS_LIMIT = 8;
+    private static final int RECENT_CONTACTS_SCAN_LIMIT = 100;
     private static final int MAX_PAGE_SIZE = 100;
     private static final BigDecimal ZERO_PHP = new BigDecimal("0.00");
 
@@ -90,7 +95,7 @@ public class CustomerBankingService {
                 )
                 .getContent()
                 .stream()
-                .map(this::toHistoryItem)
+                .map(CustomerBankingService::toHistoryItem)
                 .toList();
 
         return new DashboardResponse(
@@ -155,6 +160,60 @@ public class CustomerBankingService {
                 now,
                 CASH_IN_WITTY_MESSAGE
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<RecentContactDto> getRecentContacts(Long userId) {
+        BankAccount ownAccount = bankAccountRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Bank account not found."));
+
+        List<TransactionEntry> entries = transactionEntryRepository.findCompletedTransferEntriesByAccountId(
+                ownAccount.getId(),
+                TransactionStatus.COMPLETED,
+                TransactionType.TRANSFER,
+                PageRequest.of(0, RECENT_CONTACTS_SCAN_LIMIT)
+        );
+
+        Map<Long, RecentContactDto> byAccountId = new LinkedHashMap<>();
+        for (TransactionEntry entry : entries) {
+            Transaction tx = entry.getTransaction();
+            BankAccount counterparty = entry.getEntryType() == EntryType.DEBIT
+                    ? tx.getDestinationAccount()
+                    : tx.getSourceAccount();
+            if (counterparty == null || counterparty.getId().equals(ownAccount.getId())) {
+                continue;
+            }
+            if (!counterparty.isActive() || !counterparty.getUser().isActive()) {
+                continue;
+            }
+
+            Long cid = counterparty.getId();
+            RecentContactDto existing = byAccountId.get(cid);
+            if (existing == null) {
+                if (byAccountId.size() >= RECENT_CONTACTS_LIMIT) {
+                    continue;
+                }
+                String avatarId = counterparty.getUser().getAvatarId();
+                byAccountId.put(cid, new RecentContactDto(
+                        counterparty.getAccountNumber(),
+                        counterparty.getUser().getFirstName(),
+                        counterparty.getUser().getFullName(),
+                        avatarId != null ? avatarId : "sprout",
+                        entry.getCreatedAt(),
+                        1L
+                ));
+            } else {
+                byAccountId.put(cid, new RecentContactDto(
+                        existing.accountNumber(),
+                        existing.firstName(),
+                        existing.fullName(),
+                        existing.avatarId(),
+                        existing.lastTransactionAt(),
+                        existing.transactionCount() + 1L
+                ));
+            }
+        }
+        return List.copyOf(byAccountId.values());
     }
 
     @Transactional(readOnly = true)
@@ -329,12 +388,12 @@ public class CustomerBankingService {
         };
 
         List<TransactionHistoryItemDto> items = entryPage.getContent().stream()
-                .map(this::toHistoryItem)
+                .map(CustomerBankingService::toHistoryItem)
                 .toList();
         return PagedResponse.from(entryPage, items);
     }
 
-    private TransactionHistoryItemDto toHistoryItem(TransactionEntry entry) {
+    public static TransactionHistoryItemDto toHistoryItem(TransactionEntry entry) {
         Transaction tx = entry.getTransaction();
         String direction;
         String counterpartyAccountNumber;
@@ -344,6 +403,20 @@ public class CustomerBankingService {
             direction = "CASH_IN";
             counterpartyAccountNumber = null;
             counterpartyName = CASH_IN_COUNTERPARTY_NAME;
+        } else if (tx.getType() == TransactionType.REVERSAL) {
+            direction = "REVERSAL";
+            BankAccount source = tx.getSourceAccount();
+            BankAccount destination = tx.getDestinationAccount();
+            if (source != null && source.getId().equals(destination.getId())) {
+                counterpartyAccountNumber = null;
+                counterpartyName = "KabanKo Reversal (Cash In)";
+            } else if (entry.getEntryType() == EntryType.DEBIT) {
+                counterpartyAccountNumber = destination.getAccountNumber();
+                counterpartyName = destination.getUser().getFullName();
+            } else {
+                counterpartyAccountNumber = source != null ? source.getAccountNumber() : null;
+                counterpartyName = source != null ? source.getUser().getFullName() : "KabanKo Reversal";
+            }
         } else if (entry.getEntryType() == EntryType.DEBIT) {
             direction = "OUTGOING";
             BankAccount destination = tx.getDestinationAccount();

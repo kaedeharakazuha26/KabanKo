@@ -9,11 +9,15 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface BankAccountRepository extends JpaRepository<BankAccount, Long> {
 
     Optional<BankAccount> findByUserId(Long userId);
+
+    List<BankAccount> findByUserIdIn(Collection<Long> userIds);
 
     Optional<BankAccount> findByAccountNumber(String accountNumber);
 

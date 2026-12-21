@@ -64,6 +64,16 @@ afterEach(() => {
   localStorage.clear();
 });
 
+function handleAdminChromeGet(url: string) {
+  if (url === '/admin/notifications') {
+    return { data: { unreadCount: 0, items: [] } };
+  }
+  if (url === '/admin/reports-inbox/open-count') {
+    return { data: { openCount: 0 } };
+  }
+  return null;
+}
+
 describe('Task 7: Frontend Administrator Portal', () => {
   it('adminDashboard_rendersSystemKpis_andTogglesDailyMonthlyReports', async () => {
     const user = userEvent.setup();
@@ -71,6 +81,8 @@ describe('Task 7: Frontend Administrator Portal', () => {
       if (url === '/auth/me') {
         return { data: makeAdmin() };
       }
+      const chrome = handleAdminChromeGet(url);
+      if (chrome) return chrome;
       if (url === '/admin/dashboard') {
         return {
           data: {
@@ -163,6 +175,10 @@ describe('Task 7: Frontend Administrator Portal', () => {
       'href',
       '/admin/transactions',
     );
+    expect(within(nav).getByRole('link', { name: /reports/i })).toHaveAttribute(
+      'href',
+      '/admin/reports',
+    );
 
     // Toggle to Monthly (12m)
     await user.click(screen.getByRole('tab', { name: /monthly \(12m\)/i }));
@@ -209,6 +225,8 @@ describe('Task 7: Frontend Administrator Portal', () => {
       if (url === '/auth/me') {
         return { data: makeAdmin() };
       }
+      const chrome = handleAdminChromeGet(url);
+      if (chrome) return chrome;
       if (url === '/admin/users') {
         const params = (config?.params ?? {}) as {
           search?: string;
@@ -375,6 +393,10 @@ describe('Task 7: Frontend Administrator Portal', () => {
       status: 'COMPLETED' as const,
       note: 'Salary deposit',
       createdAt: '2026-12-21T01:00:00Z',
+      reversed: false,
+      reversalReferenceNumber: null,
+      reversedTransactionId: null,
+      reversedReferenceNumber: null,
     };
     const transferTx = {
       referenceNumber: 'TXN-20261221-900002',
@@ -387,12 +409,18 @@ describe('Task 7: Frontend Administrator Portal', () => {
       status: 'COMPLETED' as const,
       note: 'Rent share',
       createdAt: '2026-12-21T03:30:00Z',
+      reversed: false,
+      reversalReferenceNumber: null,
+      reversedTransactionId: null,
+      reversedReferenceNumber: null,
     };
 
     const getSpy = vi.spyOn(api, 'get').mockImplementation(async (url, config) => {
       if (url === '/auth/me') {
         return { data: makeAdmin() };
       }
+      const chrome = handleAdminChromeGet(url);
+      if (chrome) return chrome;
       if (url === '/admin/transactions') {
         const params = (config?.params ?? {}) as {
           search?: string;
@@ -483,6 +511,8 @@ describe('Task 7: Frontend Administrator Portal', () => {
       if (url === '/auth/me') {
         return { data: makeAdmin() };
       }
+      const chrome = handleAdminChromeGet(url);
+      if (chrome) return chrome;
       if (url === '/admin/dashboard') {
         return {
           data: {
@@ -626,6 +656,8 @@ describe('Task 7: Frontend Administrator Portal', () => {
       if (url === '/auth/me') {
         return { data: makeAdmin() };
       }
+      const chrome = handleAdminChromeGet(url);
+      if (chrome) return chrome;
       if (url === '/admin/users') {
         const status = (config?.params as { status?: string } | undefined)?.status;
         if (status === 'DISABLED') {
@@ -679,6 +711,8 @@ describe('Task 7: Frontend Administrator Portal', () => {
       if (url === '/auth/me') {
         return { data: makeAdmin() };
       }
+      const chrome = handleAdminChromeGet(url);
+      if (chrome) return chrome;
       if (url === '/admin/transactions') {
         const type = (config?.params as { type?: string } | undefined)?.type;
         if (type === 'CASH_IN') {
@@ -735,6 +769,8 @@ describe('Task 7: Frontend Administrator Portal', () => {
       if (url === '/auth/me') {
         return { data: makeAdmin() };
       }
+      const chrome = handleAdminChromeGet(url);
+      if (chrome) return chrome;
       if (url === '/admin/dashboard') {
         return {
           data: {
@@ -777,5 +813,277 @@ describe('Task 7: Frontend Administrator Portal', () => {
     });
     expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
     expect(await screen.findByRole('heading', { name: /admin portal/i })).toBeInTheDocument();
+  });
+
+  it('adminLayout_notificationBell_showsUnreadCount_dropdownItems_andMarksAllRead', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, 'get').mockImplementation(async (url) => {
+      if (url === '/auth/me') {
+        return { data: makeAdmin() };
+      }
+      if (url === '/admin/notifications') {
+        return {
+          data: {
+            unreadCount: 2,
+            items: [
+              {
+                id: 501,
+                type: 'NEW_REPORT',
+                title: 'New problem report',
+                message: 'Juan Dela Cruz reported a wrong transfer.',
+                referenceId: '12',
+                read: false,
+                createdAt: '2026-12-21T05:00:00Z',
+              },
+              {
+                id: 502,
+                type: 'NEW_USER',
+                title: 'New user registered',
+                message: 'Maria Santos joined KabanKo.',
+                referenceId: '09175550199',
+                read: false,
+                createdAt: '2026-12-21T04:45:00Z',
+              },
+            ],
+          },
+        };
+      }
+      if (url === '/admin/reports-inbox/open-count') {
+        return { data: { openCount: 1 } };
+      }
+      if (url === '/admin/dashboard') {
+        return {
+          data: {
+            totalUsers: 2,
+            activeUsers: 2,
+            disabledUsers: 0,
+            totalSystemBalance: '1000.00',
+            totalCashInVolume: '1000.00',
+            totalTransferVolume: '0.00',
+            totalTransactions: 1,
+          },
+        };
+      }
+      if (url === '/admin/reports') {
+        return { data: { period: 'daily', timezone: 'Asia/Manila', buckets: [] } };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    const postSpy = vi.spyOn(api, 'post').mockResolvedValueOnce({
+      data: { unreadCount: 0 },
+    });
+
+    renderAdminApp(['/admin']);
+
+    const badge = await screen.findByTestId('notification-badge');
+    expect(badge).toHaveTextContent('2');
+
+    await user.click(screen.getByRole('button', { name: /notifications \(2 unread\)/i }));
+
+    const popover = await screen.findByRole('region', { name: /admin notifications/i });
+    expect(within(popover).getByText('New problem report')).toBeInTheDocument();
+    expect(within(popover).getByText('New user registered')).toBeInTheDocument();
+
+    await user.click(within(popover).getByRole('button', { name: /mark all read/i }));
+
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledWith('/admin/notifications/read-all');
+    });
+    await waitFor(() => {
+      expect(screen.queryByTestId('notification-badge')).not.toBeInTheDocument();
+    });
+  });
+
+  it('adminReportsPage_rendersAttachedTransaction_andReversesWithReportId', async () => {
+    const user = userEvent.setup();
+    let reversed = false;
+
+    vi.spyOn(api, 'get').mockImplementation(async (url) => {
+      if (url === '/auth/me') {
+        return { data: makeAdmin() };
+      }
+      const chrome = handleAdminChromeGet(url);
+      if (chrome) return chrome;
+      if (url === '/admin/reports-inbox') {
+        return {
+          data: {
+            content: [
+              {
+                id: 12,
+                reporterUserId: 7,
+                reporterName: 'Juan Dela Cruz',
+                reporterEmail: 'juan@kabanko.ph',
+                reporterAccountNumber: '09171234567',
+                category: 'WRONG_TRANSFER',
+                title: 'Sent money to wrong account',
+                description: 'Meant to send to Pedro instead.',
+                transactionReference: 'TXN-20261221-500001',
+                attachedTransaction: {
+                  referenceNumber: 'TXN-20261221-500001',
+                  type: 'TRANSFER',
+                  sourceAccountNumber: '09171234567',
+                  sourceOwnerName: 'Juan Dela Cruz',
+                  destinationAccountNumber: '09178881122',
+                  destinationOwnerName: 'Maria Santos',
+                  amount: '450.00',
+                  status: 'COMPLETED',
+                  note: 'Wrong number',
+                  createdAt: '2026-12-21T03:00:00Z',
+                  reversed,
+                  reversalReferenceNumber: reversed ? 'TXN-20261221-REV999' : null,
+                  reversedTransactionId: null,
+                  reversedReferenceNumber: null,
+                },
+                status: reversed ? 'RESOLVED' : 'OPEN',
+                adminNote: reversed ? 'Reversed via TXN-20261221-REV999' : null,
+                resolvedByUsername: reversed ? 'admin' : null,
+                resolvedAt: reversed ? '2026-12-21T05:30:00Z' : null,
+                createdAt: '2026-12-21T04:00:00Z',
+                updatedAt: '2026-12-21T04:00:00Z',
+              },
+            ],
+            page: 0,
+            size: 20,
+            totalElements: 1,
+            totalPages: 1,
+            first: true,
+            last: true,
+          },
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    const postSpy = vi.spyOn(api, 'post').mockImplementationOnce(async () => {
+      reversed = true;
+      return {
+        data: {
+          referenceNumber: 'TXN-20261221-REV999',
+          type: 'REVERSAL',
+          sourceAccountNumber: '09178881122',
+          sourceOwnerName: 'Maria Santos',
+          destinationAccountNumber: '09171234567',
+          destinationOwnerName: 'Juan Dela Cruz',
+          amount: '450.00',
+          status: 'COMPLETED',
+          note: 'Reversal of TXN-20261221-500001',
+          createdAt: '2026-12-21T05:30:00Z',
+          reversed: false,
+          reversalReferenceNumber: null,
+          reversedTransactionId: 99,
+          reversedReferenceNumber: 'TXN-20261221-500001',
+        },
+      };
+    });
+
+    renderAdminApp(['/admin/reports']);
+
+    expect(await screen.findByRole('heading', { name: /problem reports/i })).toBeInTheDocument();
+    expect(await screen.findByText('TXN-20261221-500001')).toBeInTheDocument();
+    expect(screen.getByText('₱450.00')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /reverse transaction/i }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText(/reason/i), 'Confirmed wrong transfer');
+    await user.click(within(dialog).getByRole('button', { name: /confirm reversal/i }));
+
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledWith('/admin/transactions/TXN-20261221-500001/reverse', {
+        reason: 'Confirmed wrong transfer',
+        reportId: 12,
+      });
+    });
+
+    expect(await screen.findByText('Reversed')).toBeInTheDocument();
+    expect(screen.getByText('(TXN-20261221-REV999)')).toBeInTheDocument();
+    const reportList = screen.getByRole('main').querySelector('ul');
+    expect(reportList).not.toBeNull();
+    expect(within(reportList!).getByText('Resolved')).toBeInTheDocument();
+  });
+
+  it('adminTransactionsPage_reversesTransferWithConfirmationModal', async () => {
+    const user = userEvent.setup();
+    let reversed = false;
+
+    vi.spyOn(api, 'get').mockImplementation(async (url) => {
+      if (url === '/auth/me') {
+        return { data: makeAdmin() };
+      }
+      const chrome = handleAdminChromeGet(url);
+      if (chrome) return chrome;
+      if (url === '/admin/transactions') {
+        return {
+          data: {
+            content: [
+              {
+                referenceNumber: 'TXN-20261221-900002',
+                type: 'TRANSFER',
+                sourceAccountNumber: '09171234567',
+                sourceOwnerName: 'Juan Dela Cruz',
+                destinationAccountNumber: '09178881122',
+                destinationOwnerName: 'Maria Santos',
+                amount: '1250.00',
+                status: 'COMPLETED',
+                note: 'Rent share',
+                createdAt: '2026-12-21T03:30:00Z',
+                reversed,
+                reversalReferenceNumber: reversed ? 'TXN-20261221-REV777' : null,
+                reversedTransactionId: null,
+                reversedReferenceNumber: null,
+              },
+            ],
+            page: 0,
+            size: 20,
+            totalElements: 1,
+            totalPages: 1,
+            first: true,
+            last: true,
+          },
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    const postSpy = vi.spyOn(api, 'post').mockImplementationOnce(async () => {
+      reversed = true;
+      return {
+        data: {
+          referenceNumber: 'TXN-20261221-REV777',
+          type: 'REVERSAL',
+          sourceAccountNumber: '09178881122',
+          sourceOwnerName: 'Maria Santos',
+          destinationAccountNumber: '09171234567',
+          destinationOwnerName: 'Juan Dela Cruz',
+          amount: '1250.00',
+          status: 'COMPLETED',
+          note: 'Reversal of TXN-20261221-900002',
+          createdAt: '2026-12-21T05:45:00Z',
+          reversed: false,
+          reversalReferenceNumber: null,
+          reversedTransactionId: 50,
+          reversedReferenceNumber: 'TXN-20261221-900002',
+        },
+      };
+    });
+
+    renderAdminApp(['/admin/transactions']);
+
+    const table = await screen.findByRole('table');
+    expect(within(table).getByText('TXN-20261221-900002')).toBeInTheDocument();
+
+    await user.click(within(table).getByRole('button', { name: /^reverse$/i }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: /confirm reversal/i }));
+
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledWith('/admin/transactions/TXN-20261221-900002/reverse', {});
+    });
+
+    await waitFor(() => {
+      const updatedTable = screen.getByRole('table');
+      expect(within(updatedTable).getByText('Reversed')).toBeInTheDocument();
+      expect(within(updatedTable).getByText('TXN-20261221-REV777')).toBeInTheDocument();
+    });
   });
 });
