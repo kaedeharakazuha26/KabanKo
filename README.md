@@ -161,7 +161,7 @@ The default `dev` profile runs against an in-memory H2 database (PostgreSQL mode
 - **Password:** `Admin@1234`
 - **API URL:** `http://localhost:8080/api`
 - **Frontend URL:** `http://localhost:5173`
-- **H2 Console (dev only):** `http://localhost:8080/h2-console`
+- **Database:** In-memory H2 in PostgreSQL mode (H2 web console is intentionally blocked by Spring Security)
 
 ### Windows (PowerShell)
 
