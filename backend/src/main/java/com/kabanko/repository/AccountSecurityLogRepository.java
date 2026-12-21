@@ -7,5 +7,7 @@ import java.util.List;
 
 public interface AccountSecurityLogRepository extends JpaRepository<AccountSecurityLog, Long> {
 
+    List<AccountSecurityLog> findTop20ByUserIdOrderByCreatedAtDescIdDesc(Long userId);
+
     List<AccountSecurityLog> findTop50ByUserIdOrderByCreatedAtDescIdDesc(Long userId);
 }
