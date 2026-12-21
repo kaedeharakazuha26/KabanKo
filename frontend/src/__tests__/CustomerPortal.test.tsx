@@ -1,0 +1,575 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { AxiosError, AxiosHeaders } from 'axios';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AppRoutes } from '../App';
+import { ToastContainer } from '../components/ToastContainer';
+import { AuthProvider } from '../context/AuthContext';
+import { ToastProvider } from '../context/ToastContext';
+import { api, TOKEN_STORAGE_KEY } from '../lib/api';
+import { formatManilaDateTime, formatPhp } from '../lib/format';
+import type { UserProfileDto } from '../types/api';
+
+function makeCustomer(overrides: Partial<UserProfileDto> = {}): UserProfileDto {
+  return {
+    id: 1,
+    username: 'juandelacruz',
+    firstName: 'Juan',
+    lastName: 'Dela Cruz',
+    fullName: 'Juan Dela Cruz',
+    role: 'CUSTOMER',
+    status: 'ACTIVE',
+    accountNumber: 'KBK-4821-9034',
+    balance: '1250.00',
+    accountStatus: 'ACTIVE',
+    createdAt: '2026-12-21T02:00:00Z',
+    ...overrides,
+  };
+}
+
+function makeAxiosError(status: number, data: Record<string, unknown>, url: string): AxiosError {
+  const headers = new AxiosHeaders();
+  return new AxiosError(
+    `Request failed with status code ${status}`,
+    AxiosError.ERR_BAD_REQUEST,
+    { headers, url },
+    {},
+    {
+      data,
+      status,
+      statusText: status === 400 ? 'Bad Request' : 'Error',
+      headers,
+      config: { headers, url },
+    },
+  );
+}
+
+function renderCustomerApp(initialEntries: string[]) {
+  localStorage.setItem(TOKEN_STORAGE_KEY, 'customer-jwt-initial');
+  return render(
+    <MemoryRouter initialEntries={initialEntries}>
+      <AuthProvider>
+        <ToastProvider>
+          <AppRoutes />
+          <ToastContainer />
+        </ToastProvider>
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
+
+describe('Task 6: Frontend Customer Banking Portal', () => {
+  it('dashboardPage_displaysFormattedBalanceAccountNumberTotalsAndRecentTransactions', async () => {
+    vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url === '/auth/me') {
+        return { data: makeCustomer() };
+      }
+      if (url === '/customer/dashboard') {
+        return {
+          data: {
+            accountNumber: 'KBK-4821-9034',
+            balance: '1250.00',
+            accountStatus: 'ACTIVE',
+            totalCashIn: '2000.00',
+            totalTransferredOut: '1000.00',
+            totalReceivedIn: '250.00',
+            recentTransactions: [
+              {
+                referenceNumber: 'TXN-20261221-100001',
+                type: 'CASH_IN',
+                direction: 'CASH_IN',
+                amount: '500.00',
+                balanceAfter: '1250.00',
+                counterpartyAccountNumber: null,
+                counterpartyName: 'Self (Cash In)',
+                note: 'Sweldo deposit',
+                status: 'COMPLETED',
+                createdAt: '2026-12-20T18:30:00Z',
+              },
+              {
+                referenceNumber: 'TXN-20261221-100002',
+                type: 'TRANSFER',
+                direction: 'OUTGOING',
+                amount: '250.00',
+                balanceAfter: '750.00',
+                counterpartyAccountNumber: 'KBK-9988-1122',
+                counterpartyName: 'Maria Santos',
+                note: 'Lunch split',
+                status: 'COMPLETED',
+                createdAt: '2026-12-20T17:15:00Z',
+              },
+            ],
+          },
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    const first = renderCustomerApp(['/dashboard']);
+
+    expect(await screen.findByRole('heading', { name: /dashboard/i })).toBeInTheDocument();
+    const main = screen.getByRole('main');
+    expect(await within(main).findByText('₱1,250.00')).toBeInTheDocument();
+    expect(within(main).getByText('KBK-4821-9034')).toBeInTheDocument();
+    expect(within(main).getByText('₱2,000.00')).toBeInTheDocument();
+    expect(within(main).getByText('₱1,000.00')).toBeInTheDocument();
+    expect(within(main).getByText('₱250.00')).toBeInTheDocument();
+    expect(within(main).getByText('TXN-20261221-100001')).toBeInTheDocument();
+    expect(within(main).getByText('Maria Santos')).toBeInTheDocument();
+    expect(within(main).getByText('+₱500.00')).toBeInTheDocument();
+    expect(within(main).getByText('-₱250.00')).toBeInTheDocument();
+    expect(within(main).getByText(formatManilaDateTime('2026-12-20T18:30:00Z'))).toBeInTheDocument();
+    expect(within(main).getByRole('link', { name: /cash in/i })).toHaveAttribute('href', '/cash-in');
+    expect(within(main).getByRole('link', { name: /transfer/i })).toHaveAttribute('href', '/transfer');
+
+    first.unmount();
+
+    vi.restoreAllMocks();
+    vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url === '/auth/me') {
+        return { data: makeCustomer({ balance: '0.00' }) };
+      }
+      if (url === '/customer/dashboard') {
+        return {
+          data: {
+            accountNumber: 'KBK-4821-9034',
+            balance: '0.00',
+            accountStatus: 'ACTIVE',
+            totalCashIn: '0.00',
+            totalTransferredOut: '0.00',
+            totalReceivedIn: '0.00',
+            recentTransactions: [],
+          },
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    renderCustomerApp(['/dashboard']);
+    expect(
+      await screen.findByText("Nothing happened. You're financially inactive."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /sign out/i }).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('cashInPage_selectsPresetChip_confirmsModal_andShowsReceiptWithReferenceNumber', async () => {
+    const user = userEvent.setup();
+    const getSpy = vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url === '/auth/me') {
+        return {
+          data: makeCustomer({
+            balance: getSpy.mock.calls.filter((c) => c[0] === '/auth/me').length > 1
+              ? '1750.00'
+              : '1250.00',
+          }),
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+    const postSpy = vi.spyOn(api, 'post').mockResolvedValueOnce({
+      data: {
+        referenceNumber: 'TXN-20261221-555001',
+        type: 'CASH_IN',
+        amount: '500.00',
+        balanceAfter: '1750.00',
+        counterpartyAccountNumber: null,
+        counterpartyName: 'Self (Cash In)',
+        note: 'Bonus payout',
+        status: 'COMPLETED',
+        createdAt: '2026-12-21T03:00:00Z',
+        wittyMessage: 'Money has entered the building!',
+      },
+    });
+
+    renderCustomerApp(['/cash-in']);
+
+    await screen.findByRole('heading', { name: /^cash in$/i });
+    await user.click(screen.getByRole('button', { name: '₱500' }));
+    await user.type(screen.getByLabelText(/note/i), 'Bonus payout');
+    await user.click(screen.getByRole('button', { name: /^cash in$/i }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('₱500.00');
+    expect(dialog).toHaveTextContent('₱1,250.00');
+    expect(dialog).toHaveTextContent('₱1,750.00');
+    expect(postSpy).not.toHaveBeenCalled();
+
+    await user.click(within(dialog).getByRole('button', { name: /confirm cash in/i }));
+
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledWith('/customer/cash-in', {
+        amount: '500.00',
+        note: 'Bonus payout',
+      });
+    });
+
+    const main = screen.getByRole('main');
+    expect(await within(main).findByText('TXN-20261221-555001')).toBeInTheDocument();
+    expect(within(main).getByText('₱1,750.00')).toBeInTheDocument();
+    expect(within(main).getByText('Money has entered the building!')).toBeInTheDocument();
+    expect(within(main).getByRole('button', { name: /cash in again/i })).toBeInTheDocument();
+    expect(within(main).getByRole('link', { name: /back to dashboard/i })).toHaveAttribute(
+      'href',
+      '/dashboard',
+    );
+    expect(getSpy.mock.calls.filter((c) => c[0] === '/auth/me').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('cashInPage_validatesAmountRangeAndDecimals_andDisplaysBackendError', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url === '/auth/me') {
+        return { data: makeCustomer() };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+    const postSpy = vi.spyOn(api, 'post').mockRejectedValueOnce(
+      makeAxiosError(
+        400,
+        {
+          timestamp: '2026-12-21T03:00:00Z',
+          status: 400,
+          error: 'Bad Request',
+          message: 'Your account is disabled.',
+          wittyMessage: 'Vault access is temporarily on timeout.',
+        },
+        '/customer/cash-in',
+      ),
+    );
+
+    renderCustomerApp(['/cash-in']);
+    const amountInput = await screen.findByLabelText(/amount/i);
+
+    await user.type(amountInput, '0.50');
+    await user.click(screen.getByRole('button', { name: /^cash in$/i }));
+    expect(await screen.findByText(/at least ₱1\.00/i)).toBeInTheDocument();
+    expect(postSpy).not.toHaveBeenCalled();
+
+    await user.clear(amountInput);
+    await user.type(amountInput, '10.123');
+    await user.click(screen.getByRole('button', { name: /^cash in$/i }));
+    expect(await screen.findByText(/at most 2 decimal places/i)).toBeInTheDocument();
+    expect(postSpy).not.toHaveBeenCalled();
+
+    await user.clear(amountInput);
+    await user.type(amountInput, '1000000.01');
+    await user.click(screen.getByRole('button', { name: /^cash in$/i }));
+    expect(await screen.findByText(/not exceed ₱1,000,000\.00/i)).toBeInTheDocument();
+    expect(postSpy).not.toHaveBeenCalled();
+
+    await user.clear(amountInput);
+    await user.type(amountInput, '200');
+    await user.click(screen.getByRole('button', { name: /^cash in$/i }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: /confirm cash in/i }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Your account is disabled.');
+    expect(alert).toHaveTextContent('Vault access is temporarily on timeout.');
+  });
+
+  it('transferPage_twoStepLookupShowsRecipientName_confirmsTransfer_andRendersReceipt', async () => {
+    const user = userEvent.setup();
+    const getSpy = vi.spyOn(api, 'get').mockImplementation(async (url: string, config) => {
+      if (url === '/auth/me') {
+        return { data: makeCustomer() };
+      }
+      if (url === '/customer/accounts/lookup') {
+        expect(config?.params).toEqual({ accountNumber: 'KBK-9988-1122' });
+        return {
+          data: {
+            accountNumber: 'KBK-9988-1122',
+            recipientName: 'Maria Santos',
+          },
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+    const postSpy = vi.spyOn(api, 'post').mockResolvedValueOnce({
+      data: {
+        referenceNumber: 'TXN-20261221-888002',
+        type: 'TRANSFER',
+        amount: '300.00',
+        balanceAfter: '950.00',
+        counterpartyAccountNumber: 'KBK-9988-1122',
+        counterpartyName: 'Maria Santos',
+        note: 'Rent share',
+        status: 'COMPLETED',
+        createdAt: '2026-12-21T04:00:00Z',
+        wittyMessage: 'Money successfully escaped your account.',
+      },
+    });
+
+    renderCustomerApp(['/transfer']);
+
+    const accountInput = await screen.findByLabelText(/recipient account number/i);
+    await user.type(accountInput, 'kbk-9988-1122');
+    await user.click(screen.getByRole('button', { name: /verify recipient/i }));
+
+    expect(await screen.findByText('Maria Santos')).toBeInTheDocument();
+    expect(screen.getByText('KBK-9988-1122')).toBeInTheDocument();
+    expect(getSpy).toHaveBeenCalledWith('/customer/accounts/lookup', {
+      params: { accountNumber: 'KBK-9988-1122' },
+    });
+
+    await user.click(screen.getByRole('button', { name: /^change$/i }));
+    expect(screen.getByLabelText(/recipient account number/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /verify recipient/i }));
+    expect(await screen.findByText('Maria Santos')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/amount/i), '300');
+    await user.type(screen.getByLabelText(/note/i), 'Rent share');
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Maria Santos');
+    expect(dialog).toHaveTextContent('KBK-9988-1122');
+    expect(dialog).toHaveTextContent('₱300.00');
+    expect(dialog).toHaveTextContent('₱950.00');
+    expect(postSpy).not.toHaveBeenCalled();
+
+    await user.click(within(dialog).getByRole('button', { name: /confirm transfer/i }));
+
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledWith('/customer/transfers', {
+        recipientAccountNumber: 'KBK-9988-1122',
+        amount: '300.00',
+        note: 'Rent share',
+      });
+    });
+
+    const main = screen.getByRole('main');
+    expect(await within(main).findByText('TXN-20261221-888002')).toBeInTheDocument();
+    expect(within(main).getByText('Maria Santos')).toBeInTheDocument();
+    expect(within(main).getByText('KBK-9988-1122')).toBeInTheDocument();
+    expect(within(main).getByText(formatPhp(950))).toBeInTheDocument();
+    expect(within(main).getByText('Money successfully escaped your account.')).toBeInTheDocument();
+  });
+
+  it('transferPage_insufficientBalanceError_displaysBackendMessageAndWittyMessage', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url === '/auth/me') {
+        return { data: makeCustomer({ balance: '100.00' }) };
+      }
+      if (url === '/customer/accounts/lookup') {
+        return {
+          data: {
+            accountNumber: 'KBK-9988-1122',
+            recipientName: 'Maria Santos',
+          },
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+    vi.spyOn(api, 'post').mockRejectedValueOnce(
+      makeAxiosError(
+        400,
+        {
+          timestamp: '2026-12-21T04:00:00Z',
+          status: 400,
+          error: 'Bad Request',
+          message: 'Insufficient balance.',
+          wittyMessage: 'Your dreams are bigger than your balance.',
+        },
+        '/customer/transfers',
+      ),
+    );
+
+    renderCustomerApp(['/transfer']);
+    await user.type(await screen.findByLabelText(/recipient account number/i), 'KBK-9988-1122');
+    await user.click(screen.getByRole('button', { name: /verify recipient/i }));
+    await screen.findByText('Maria Santos');
+
+    await user.type(screen.getByLabelText(/amount/i), '500');
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: /confirm transfer/i }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Insufficient balance.');
+    expect(alert).toHaveTextContent('Your dreams are bigger than your balance.');
+  });
+
+  it('transactionsPage_switchesFilterTabs_andRequestsFilteredEndpoint', async () => {
+    const user = userEvent.setup();
+    const getSpy = vi.spyOn(api, 'get').mockImplementation(async (url: string, config) => {
+      if (url === '/auth/me') {
+        return { data: makeCustomer() };
+      }
+      if (url === '/customer/transactions') {
+        const params = (config?.params ?? {}) as { filter?: string; page?: number };
+        const filter = params.filter ?? 'ALL';
+        const requestedPage = params.page ?? 0;
+        if (filter === 'OUTGOING') {
+          return {
+            data: {
+              content: [],
+              page: 0,
+              size: 20,
+              totalElements: 0,
+              totalPages: 0,
+              first: true,
+              last: true,
+            },
+          };
+        }
+        return {
+          data: {
+            content: [
+              {
+                referenceNumber: `TXN-${filter}-001`,
+                type: filter === 'INCOMING' ? 'TRANSFER' : 'CASH_IN',
+                direction: filter === 'INCOMING' ? 'INCOMING' : 'CASH_IN',
+                amount: '400.00',
+                balanceAfter: '1250.00',
+                counterpartyAccountNumber: filter === 'INCOMING' ? 'KBK-2233-4455' : null,
+                counterpartyName: filter === 'INCOMING' ? 'Pedro Reyes' : 'Self (Cash In)',
+                note: `${filter} note`,
+                status: 'COMPLETED',
+                createdAt: '2026-12-21T01:00:00Z',
+              },
+            ],
+            page: requestedPage,
+            size: 20,
+            totalElements: 25,
+            totalPages: 2,
+            first: requestedPage === 0,
+            last: requestedPage >= 1,
+          },
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    renderCustomerApp(['/transactions']);
+
+    expect((await screen.findAllByText('TXN-ALL-001')).length).toBeGreaterThanOrEqual(1);
+    expect(getSpy).toHaveBeenCalledWith('/customer/transactions', {
+      params: { filter: 'ALL', page: 0, size: 20 },
+    });
+
+    await user.click(screen.getByRole('button', { name: /^next$/i }));
+    await waitFor(() => {
+      expect(getSpy).toHaveBeenCalledWith('/customer/transactions', {
+        params: { filter: 'ALL', page: 1, size: 20 },
+      });
+    });
+
+    await user.click(screen.getByRole('tab', { name: /^incoming$/i }));
+    expect((await screen.findAllByText('TXN-INCOMING-001')).length).toBeGreaterThanOrEqual(1);
+    expect(getSpy).toHaveBeenCalledWith('/customer/transactions', {
+      params: { filter: 'INCOMING', page: 0, size: 20 },
+    });
+
+    await user.click(screen.getByRole('tab', { name: /^cash in$/i }));
+    expect((await screen.findAllByText('TXN-CASH_IN-001')).length).toBeGreaterThanOrEqual(1);
+    expect(getSpy).toHaveBeenCalledWith('/customer/transactions', {
+      params: { filter: 'CASH_IN', page: 0, size: 20 },
+    });
+
+    await user.click(screen.getByRole('tab', { name: /^outgoing$/i }));
+    expect(
+      await screen.findByText("Nothing happened. You're financially inactive."),
+    ).toBeInTheDocument();
+    expect(getSpy).toHaveBeenCalledWith('/customer/transactions', {
+      params: { filter: 'OUTGOING', page: 0, size: 20 },
+    });
+  });
+
+  it('securityPage_changesPassword_updatesStoredToken_andDisplaysSecurityLogs', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url === '/auth/me') {
+        return { data: makeCustomer() };
+      }
+      if (url === '/customer/security/logs') {
+        return {
+          data: [
+            {
+              id: 101,
+              eventType: 'LOGIN_SUCCESS',
+              usernameAttempted: 'juandelacruz',
+              ipAddress: '127.0.0.1',
+              details: 'Signed in from web portal',
+              createdAt: '2026-12-21T02:30:00Z',
+            },
+            {
+              id: 102,
+              eventType: 'PASSWORD_CHANGED',
+              usernameAttempted: 'juandelacruz',
+              ipAddress: '127.0.0.1',
+              details: 'Password updated by user',
+              createdAt: '2026-12-21T03:30:00Z',
+            },
+          ],
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+    const putSpy = vi.spyOn(api, 'put').mockResolvedValueOnce({
+      data: {
+        token: 'rotated-customer-jwt',
+        tokenType: 'Bearer',
+        user: makeCustomer({ fullName: 'Juan Dela Cruz' }),
+        message: 'Password updated successfully.',
+        wittyMessage: 'New lock installed on your kaban.',
+      },
+    });
+
+    renderCustomerApp(['/security']);
+
+    expect((await screen.findAllByText('Signed in from web portal')).length).toBeGreaterThanOrEqual(
+      1,
+    );
+    expect(screen.getAllByText('Password Changed').length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByText(formatManilaDateTime('2026-12-21T02:30:00Z')).length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('127.0.0.1').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('ACTIVE').length).toBeGreaterThanOrEqual(1);
+
+    await user.type(screen.getByLabelText(/^current password$/i), 'OldPass@123');
+    await user.type(screen.getByLabelText(/^new password$/i), 'short');
+    await user.type(screen.getByLabelText(/^confirm new password$/i), 'short');
+    await user.click(screen.getByRole('button', { name: /update password/i }));
+    expect(await screen.findByText(/at least 8 characters/i)).toBeInTheDocument();
+    expect(putSpy).not.toHaveBeenCalled();
+
+    const newPasswordInput = screen.getByLabelText(/^new password$/i);
+    const confirmInput = screen.getByLabelText(/^confirm new password$/i);
+    await user.clear(newPasswordInput);
+    await user.clear(confirmInput);
+    await user.type(newPasswordInput, 'NewPass@456');
+    await user.type(confirmInput, 'Mismatch@456');
+    await user.click(screen.getByRole('button', { name: /update password/i }));
+
+    expect(await screen.findByText(/passwords do not match/i)).toBeInTheDocument();
+    expect(putSpy).not.toHaveBeenCalled();
+
+    await user.clear(confirmInput);
+    await user.type(confirmInput, 'NewPass@456');
+    await user.click(screen.getByRole('button', { name: /update password/i }));
+
+    await waitFor(() => {
+      expect(putSpy).toHaveBeenCalledWith('/customer/security/password', {
+        currentPassword: 'OldPass@123',
+        newPassword: 'NewPass@456',
+      });
+    });
+
+    await waitFor(() => {
+      expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBe('rotated-customer-jwt');
+    });
+    expect(await screen.findByText('New lock installed on your kaban.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^current password$/i)).toHaveValue('');
+    expect(screen.getByLabelText(/^new password$/i)).toHaveValue('');
+    expect(screen.getByLabelText(/^confirm new password$/i)).toHaveValue('');
+  });
+});
