@@ -15,6 +15,19 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.4.0] - 2026-12-21
+
+### Added
+- **Email & PH mobile login:** Customers sign up with a required **email address** (plus PH mobile number) and can log in using **either** their email address or PH mobile number.
+- **Confirm password on Sign Up:** Added required `Confirm password` input with visibility toggle and match validation on `/register`.
+- **12 customizable user profile avatars (`V2__add_user_avatar.sql`):** Added `users.avatar_id` (randomly assigned on signup, distinct from Barya the mascot!), `PUT /api/customer/security/avatar`, and a 12-avatar picker in `/security` (`sprout`, `sunbeam`, `ocean`, `peach`, `berry`, `indigo`, `coral`, `honey`, `mint`, `sky`, `plum`, `citrus`).
+
+### Changed
+- **Removed redundant mascot icon in `Logo`:** Top-left `KabanKo` wordmark now uses a clean geometric emerald-teal **K** vault monogram so Barya isn't doubled beside the `"Barya says"` card.
+- **Cleaner Customer Dashboard:** Removed the `Total Cash In`, `Total Transferred Out`, and `Total Received In` summary card row from `/dashboard`.
+
+---
+
 ## [1.3.0] - 2026-12-21
 
 ### Changed

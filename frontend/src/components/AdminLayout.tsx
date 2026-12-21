@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, LogOut, ReceiptText, Shield, Users } from 'lucide-react';
-import { BaryaAvatar, BaryaSaysCard } from './BaryaMascot';
+import { BaryaSaysCard } from './BaryaMascot';
+import { UserAvatar } from './UserAvatar';
 import { Logo } from './Logo';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -79,7 +80,7 @@ export function AdminLayout() {
           {user ? (
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex min-w-0 items-center gap-2.5">
-                <BaryaAvatar size="sm" ring="gold" />
+                <UserAvatar avatarId={user.avatarId} size="sm" alt={`${user.fullName} profile picture`} />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-ink">{user.fullName}</p>
                   <p className="truncate text-xs text-ink-muted">@{user.username}</p>

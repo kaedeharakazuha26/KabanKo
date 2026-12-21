@@ -3,6 +3,8 @@ package com.kabanko.controller;
 import com.kabanko.dto.auth.AuthResponse;
 import com.kabanko.dto.auth.ChangePasswordRequest;
 import com.kabanko.dto.auth.SecurityLogDto;
+import com.kabanko.dto.auth.UpdateAvatarRequest;
+import com.kabanko.dto.auth.UserProfileDto;
 import com.kabanko.security.KaBankoUserDetails;
 import com.kabanko.service.AuthService;
 import com.kabanko.service.SecurityLogService;
@@ -42,6 +44,14 @@ public class CustomerSecurityController {
                 SecurityLogService.extractClientIp(servletRequest)
         );
         return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/avatar")
+    public ResponseEntity<UserProfileDto> updateAvatar(
+            @AuthenticationPrincipal KaBankoUserDetails principal,
+            @Valid @RequestBody UpdateAvatarRequest request
+    ) {
+        return ResponseEntity.ok(authService.updateAvatar(principal.getUserId(), request.avatarId()));
     }
 
     @GetMapping("/logs")

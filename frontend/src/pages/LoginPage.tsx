@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, User } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { AuthShell } from '../components/AuthShell';
 import { SessionLoadingScreen } from '../components/ProtectedRoute';
 import { useAuth } from '../context/AuthContext';
@@ -35,7 +35,7 @@ export function LoginPage() {
 
     const nextFieldErrors: { username?: string; password?: string } = {};
     if (!username.trim()) {
-      nextFieldErrors.username = 'Username is required.';
+      nextFieldErrors.username = 'Email or mobile number is required.';
     }
     if (!password) {
       nextFieldErrors.password = 'Password is required.';
@@ -82,7 +82,7 @@ export function LoginPage() {
         </span>
         <h1 className="text-2xl font-black tracking-tight text-ink">Sign in</h1>
         <p className="text-sm text-ink-muted">
-          Enter your username and password to open your kaban.
+          Enter your email address or PH mobile number to open your kaban.
         </p>
       </header>
 
@@ -107,10 +107,10 @@ export function LoginPage() {
             htmlFor="login-username"
             className="block text-sm font-semibold text-ink-secondary"
           >
-            Username
+            Email or mobile number
           </label>
           <div className="relative mt-1.5">
-            <User
+            <Mail
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-teal"
               aria-hidden="true"
             />
@@ -129,7 +129,7 @@ export function LoginPage() {
               }}
               aria-invalid={Boolean(fieldErrors.username)}
               aria-describedby={fieldErrors.username ? 'login-username-error' : undefined}
-              placeholder="your.username"
+              placeholder="juan@kabanko.ph or 09171234567"
               className="block min-h-[48px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
             />
           </div>
@@ -210,7 +210,7 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => {
-                setUsername('juan');
+                setUsername('juan@kabanko.ph');
                 setPassword('Juan@1234');
                 setFieldErrors({});
                 setFormError(null);
@@ -218,13 +218,13 @@ export function LoginPage() {
               className="flex flex-col items-start rounded-xl border border-emerald-200 bg-white px-3 py-2 text-left transition-colors hover:border-brand hover:bg-emerald-50"
             >
               <span className="text-xs font-bold text-ink">Juan Dela Cruz</span>
-              <span className="font-mono text-[11px] text-ink-muted">juan / Juan@1234</span>
-              <span className="font-mono text-[10px] text-brand tabular-nums">09171001001</span>
+              <span className="truncate font-mono text-[10px] text-ink-muted">juan@kabanko.ph</span>
+              <span className="font-mono text-[10px] text-brand tabular-nums">09171001001 · Juan@1234</span>
             </button>
             <button
               type="button"
               onClick={() => {
-                setUsername('maria');
+                setUsername('maria@kabanko.ph');
                 setPassword('Maria@1234');
                 setFieldErrors({});
                 setFormError(null);
@@ -232,8 +232,8 @@ export function LoginPage() {
               className="flex flex-col items-start rounded-xl border border-emerald-200 bg-white px-3 py-2 text-left transition-colors hover:border-brand hover:bg-emerald-50"
             >
               <span className="text-xs font-bold text-ink">Maria Santos</span>
-              <span className="font-mono text-[11px] text-ink-muted">maria / Maria@1234</span>
-              <span className="font-mono text-[10px] text-brand tabular-nums">09172002002</span>
+              <span className="truncate font-mono text-[10px] text-ink-muted">maria@kabanko.ph</span>
+              <span className="font-mono text-[10px] text-brand tabular-nums">09172002002 · Maria@1234</span>
             </button>
           </div>
         </div>

@@ -10,7 +10,8 @@ import {
   PlusCircle,
   ShieldCheck,
 } from 'lucide-react';
-import { BaryaAvatar, BaryaSaysCard } from './BaryaMascot';
+import { BaryaSaysCard } from './BaryaMascot';
+import { UserAvatar } from './UserAvatar';
 import { Logo } from './Logo';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -112,7 +113,7 @@ export function CustomerLayout() {
 
           <div className="flex items-center justify-between gap-2 px-1">
             <div className="flex min-w-0 items-center gap-2.5">
-              <BaryaAvatar size="sm" ring="mint" />
+              <UserAvatar avatarId={user?.avatarId} size="sm" alt={`${user?.fullName ?? 'Customer'} profile picture`} />
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold text-ink">{user?.fullName ?? 'Customer'}</p>
                 <p className="text-[11px] font-medium text-ink-muted">

@@ -31,11 +31,11 @@ public class DevDemoDataRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DevDemoDataRunner.class);
 
-    public static final String DEMO_JUAN_USERNAME = "juan";
+    public static final String DEMO_JUAN_USERNAME = "juan@kabanko.ph";
     public static final String DEMO_JUAN_PASSWORD = "Juan@1234";
     public static final String DEMO_JUAN_ACCOUNT = "09171001001";
 
-    public static final String DEMO_MARIA_USERNAME = "maria";
+    public static final String DEMO_MARIA_USERNAME = "maria@kabanko.ph";
     public static final String DEMO_MARIA_PASSWORD = "Maria@1234";
     public static final String DEMO_MARIA_ACCOUNT = "09172002002";
 
@@ -68,10 +68,10 @@ public class DevDemoDataRunner implements ApplicationRunner {
         }
 
         User juan = createDemoCustomer(
-                DEMO_JUAN_USERNAME, DEMO_JUAN_PASSWORD, "Juan", "Dela Cruz", DEMO_JUAN_ACCOUNT
+                DEMO_JUAN_USERNAME, DEMO_JUAN_PASSWORD, "Juan", "Dela Cruz", DEMO_JUAN_ACCOUNT, "ocean"
         );
         User maria = createDemoCustomer(
-                DEMO_MARIA_USERNAME, DEMO_MARIA_PASSWORD, "Maria", "Santos", DEMO_MARIA_ACCOUNT
+                DEMO_MARIA_USERNAME, DEMO_MARIA_PASSWORD, "Maria", "Santos", DEMO_MARIA_ACCOUNT, "peach"
         );
 
         customerBankingService.cashIn(
@@ -102,7 +102,8 @@ public class DevDemoDataRunner implements ApplicationRunner {
             String rawPassword,
             String firstName,
             String lastName,
-            String accountNumber
+            String accountNumber,
+            String avatarId
     ) {
         User user = new User(
                 username,
@@ -111,6 +112,7 @@ public class DevDemoDataRunner implements ApplicationRunner {
                 lastName,
                 UserRole.CUSTOMER
         );
+        user.changeAvatar(avatarId);
         user = userRepository.saveAndFlush(user);
 
         BankAccount account = new BankAccount(user, accountNumber, new BigDecimal("0.00"));

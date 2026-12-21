@@ -2,11 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
-  ArrowDownLeft,
-  ArrowDownRight,
   ArrowLeftRight,
   ArrowRight,
-  ArrowUpRight,
   Check,
   Copy,
   History,
@@ -293,54 +290,6 @@ export function DashboardPage() {
               </div>
             </Link>
           </nav>
-
-          {/* KPI Summary Cards */}
-          <section
-            aria-label="Account totals"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-3"
-          >
-            <div className="card-soft-solid rounded-3xl p-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold tracking-wider text-ink-muted uppercase">
-                  Total Cash In
-                </span>
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
-                  <ArrowDownLeft className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-              </div>
-              <p className="mt-3 text-2xl font-black text-brand tabular-nums">
-                {formatPhp(dashboard.totalCashIn)}
-              </p>
-            </div>
-
-            <div className="card-soft-solid rounded-3xl p-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold tracking-wider text-ink-muted uppercase">
-                  Total Transferred Out
-                </span>
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
-                  <ArrowUpRight className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-              </div>
-              <p className="mt-3 text-2xl font-black text-ink tabular-nums">
-                {formatPhp(dashboard.totalTransferredOut)}
-              </p>
-            </div>
-
-            <div className="card-soft-solid rounded-3xl p-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold tracking-wider text-ink-muted uppercase">
-                  Total Received In
-                </span>
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
-                  <ArrowDownRight className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-              </div>
-              <p className="mt-3 text-2xl font-black text-teal-800 tabular-nums">
-                {formatPhp(dashboard.totalReceivedIn)}
-              </p>
-            </div>
-          </section>
 
           {/* Recent Transactions */}
           <section

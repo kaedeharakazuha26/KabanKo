@@ -17,6 +17,9 @@ public interface BankAccountRepository extends JpaRepository<BankAccount, Long> 
 
     Optional<BankAccount> findByAccountNumber(String accountNumber);
 
+    @Query("SELECT a FROM BankAccount a JOIN FETCH a.user WHERE a.accountNumber = :accountNumber")
+    Optional<BankAccount> findByAccountNumberWithUser(@Param("accountNumber") String accountNumber);
+
     boolean existsByAccountNumber(String accountNumber);
 
     @Query("SELECT a.id FROM BankAccount a WHERE a.user.id = :userId")
