@@ -200,6 +200,43 @@ export function LoginPage() {
         </button>
       </form>
 
+      {/* Dev / Testing Demo Credentials */}
+      {import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === 'true' ? (
+        <div className="mt-5 rounded-2xl border border-emerald-200/75 bg-emerald-50/55 p-3.5">
+          <p className="text-[10px] font-extrabold tracking-widest text-brand uppercase">
+            Demo test accounts (dev)
+          </p>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => {
+                setUsername('juan');
+                setPassword('Juan@1234');
+                setFieldErrors({});
+                setFormError(null);
+              }}
+              className="flex flex-col items-start rounded-xl border border-emerald-200 bg-white px-3 py-2 text-left transition-colors hover:border-brand hover:bg-emerald-50"
+            >
+              <span className="text-xs font-bold text-ink">Juan Dela Cruz</span>
+              <span className="font-mono text-[11px] text-ink-muted">juan / Juan@1234</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setUsername('maria');
+                setPassword('Maria@1234');
+                setFieldErrors({});
+                setFormError(null);
+              }}
+              className="flex flex-col items-start rounded-xl border border-emerald-200 bg-white px-3 py-2 text-left transition-colors hover:border-brand hover:bg-emerald-50"
+            >
+              <span className="text-xs font-bold text-ink">Maria Santos</span>
+              <span className="font-mono text-[11px] text-ink-muted">maria / Maria@1234</span>
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <footer className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-emerald-100 pt-5 text-sm">
         <p className="text-ink-muted">
           New to {COPY.appName}?{' '}
