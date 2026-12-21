@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to **KabanKo** (*"Your kaban, your rules."*) are documented here.
+
+This project follows [Semantic Versioning](https://semver.org/):
+- **MAJOR** (`X.0.0`) — breaking API/schema changes or full architectural overhauls.
+- **MINOR** (`1.X.0`) — new features, pages, mascot artwork, or major UI upgrades.
+- **PATCH** (`1.1.X`) — bug fixes, copy tweaks, or small polish changes.
+
+Whenever adding or editing features, bump the version together in:
+1. `frontend/package.json` (`"version"`)
+2. `backend/pom.xml` (`<version>`)
+3. `backend/src/main/resources/application.yml` (`kabanko.version`)
+4. This `CHANGELOG.md` (and tag the merged `main` commit as `vX.Y.Z`).
+
+---
+
+## [1.1.0] - 2026-12-21
+
+### Added
+- **Barya mascot identity:** Original KabanKo chibi piggy-vault guardian artwork (`barya-wave.jpg` and `barya-avatar.jpg`) with interactive click-to-boop speech bubbles, floating sparkle accents, and a live sidebar **"Barya says"** widget.
+- **Semantic versioning across stack:** Added version `1.1.0` to `backend/pom.xml`, `application.yml`, `GET /api/health` response (`{ status, app, version }`), `frontend/package.json`, Vite `__APP_VERSION__` injection, visible UI version pills, and this `CHANGELOG.md`.
+
+### Changed
+- **Airy mascot-driven auth redesign:** Updated Login, Register, and Admin Login pages with a soft emerald/mint/teal/warm-gold mesh backdrop, centered Barya hero banner, rounded white auth card with **Log in / Sign up** pill toggle, icon-adorned inputs, and emerald-teal gradient primary buttons.
+- **Customer Portal redesign:** Frosted-white sidebar with Barya Says card, pill nav items, shareable Kaban card (`KBK-XXXX-XXXX`), gradient hero balance card with glowing Barya medallion, quick-action pill bar, and softer elevated cards across Dashboard, Cash In, Transfer, Transactions, and Security.
+- **Admin Portal redesign (KabanKo colors):** Replaced dark-slate admin chrome with the matching airy emerald/mint/teal/warm-gold KabanKo palette, warm-gold **Vault Admin** badges, Barya Says admin widget, glowing hero system balance card, smooth rounded volume chart card, and cohesive rounded tables/modals.
+
+---
+
+## [1.0.0] - 2026-12-21
+
+### Added
+- Initial full-stack **KabanKo** banking simulation built with Spring Boot 3.4 (Java 21, Maven Wrapper), Flyway PostgreSQL/H2 schema, explicit non-Lombok OOP domain classes, stateless HS256 JWT auth with `tokenVersion` revocation, deadlock-safe `PESSIMISTIC_WRITE` transfers, `Asia/Manila` reporting, React 19 + TypeScript + Tailwind v4 Customer & Admin portals, Docker/Render/Vercel configs, and humorous presentation-ready README.
