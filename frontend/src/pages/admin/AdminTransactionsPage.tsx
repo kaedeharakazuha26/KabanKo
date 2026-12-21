@@ -160,7 +160,7 @@ export function AdminTransactionsPage() {
       </header>
 
       {/* Search & Filter Toolbar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-card p-4 shadow-xs lg:flex-row lg:items-end lg:justify-between">
+      <div className="card-soft-solid flex flex-col gap-3 rounded-3xl p-4 shadow-xs lg:flex-row lg:items-end lg:justify-between">
         <form onSubmit={handleSearchSubmit} className="w-full lg:max-w-md">
           <label
             htmlFor={searchInputId}
@@ -208,10 +208,10 @@ export function AdminTransactionsPage() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => handleTypeTabChange(tab.value)}
-                className={`min-h-[38px] flex-1 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors sm:flex-none ${
+                className={`min-h-[38px] flex-1 rounded-full px-4 text-sm font-bold whitespace-nowrap transition-all sm:flex-none ${
                   isSelected
-                    ? 'bg-surface-dark text-white'
-                    : 'text-ink-secondary hover:bg-slate-200/70 hover:text-ink'
+                    ? 'btn-kabanko-gradient text-white shadow-xs'
+                    : 'text-ink-secondary hover:bg-emerald-100/60 hover:text-brand'
                 }`}
               >
                 {tab.label}
@@ -246,7 +246,7 @@ export function AdminTransactionsPage() {
       ) : null}
 
       {error && !data ? null : (
-        <section className="overflow-hidden rounded-2xl border border-border bg-surface-card shadow-xs">
+        <section className="card-soft-solid overflow-hidden rounded-3xl">
           {loading ? (
             <div className="space-y-3 p-6" aria-busy="true" aria-label="Loading transactions">
               <div className="h-12 animate-pulse rounded-lg bg-slate-100" />

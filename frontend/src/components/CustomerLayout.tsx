@@ -10,10 +10,13 @@ import {
   PlusCircle,
   ShieldCheck,
 } from 'lucide-react';
+import { BaryaAvatar, BaryaSaysCard } from './BaryaMascot';
 import { Logo } from './Logo';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { COPY } from '../lib/copy';
 import { copyToClipboard } from '../lib/format';
+import { APP_VERSION_LABEL } from '../lib/version';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -48,23 +51,27 @@ export function CustomerLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-surface text-ink md:flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-border md:bg-surface-card">
-        <div className="border-b border-border px-5 py-5">
+    <div className="bg-kabanko-mesh min-h-screen text-ink md:flex">
+      {/* Desktop Frosted Sidebar */}
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-68 md:shrink-0 md:flex-col md:border-r md:border-emerald-200/60 md:bg-white/80 md:backdrop-blur-md">
+        <div className="px-5 pt-5 pb-4">
           <Logo showTagline size="sm" />
         </div>
 
-        <nav aria-label="Customer navigation" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        <div className="px-4 pb-3">
+          <BaryaSaysCard message={COPY.baryaCustomerSays} />
+        </div>
+
+        <nav aria-label="Customer navigation" className="flex-1 space-y-1.5 overflow-y-auto px-3 py-2">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 text-sm font-medium transition-colors ${
+                `flex min-h-[44px] items-center gap-3 rounded-2xl px-4 text-sm transition-all ${
                   isActive
-                    ? 'bg-brand-soft font-semibold text-brand'
-                    : 'text-ink-secondary hover:bg-slate-100 hover:text-ink'
+                    ? 'bg-gradient-to-r from-emerald-100/90 to-teal-50/90 font-bold text-brand shadow-xs ring-1 ring-emerald-200/70'
+                    : 'font-medium text-ink-secondary hover:bg-emerald-50/70 hover:text-ink'
                 }`
               }
             >
@@ -74,60 +81,82 @@ export function CustomerLayout() {
           ))}
         </nav>
 
-        <div className="border-t border-border p-4">
-          {user ? (
-            <div className="mb-3 rounded-xl border border-border bg-surface p-3">
-              <p className="truncate text-sm font-semibold text-ink">{user.fullName}</p>
-              {user.accountNumber ? (
-                <div className="mt-1.5 flex items-center justify-between gap-2">
-                  <span className="truncate font-mono text-xs font-semibold text-ink-muted tabular-nums">
-                    {user.accountNumber}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyAccountNumber}
-                    aria-label="Copy sidebar account number"
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-slate-200 hover:text-ink"
-                  >
-                    {copiedAccount ? (
-                      <Check className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-              ) : null}
+        <div className="space-y-3 border-t border-emerald-100/90 p-4">
+          {user?.accountNumber ? (
+            <div className="rounded-2xl border border-emerald-200/75 bg-gradient-to-br from-emerald-50/80 via-white to-amber-50/60 p-3">
+              <p className="text-[10px] font-extrabold tracking-wider text-brand uppercase">
+                Share your kaban
+              </p>
+              <p className="mt-0.5 text-[11px] leading-snug text-ink-muted">
+                Send this number to receive peso transfers.
+              </p>
+              <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-white px-2.5 py-1.5">
+                <span className="truncate font-mono text-xs font-bold text-ink tabular-nums">
+                  {user.accountNumber}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyAccountNumber}
+                  aria-label="Copy sidebar account number"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-brand transition-colors hover:bg-emerald-50"
+                >
+                  {copiedAccount ? (
+                    <Check className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
           ) : null}
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-border-control bg-surface-card px-3.5 text-sm font-semibold text-ink transition-colors hover:bg-slate-100"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>Sign out</span>
-          </button>
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <BaryaAvatar size="sm" ring="mint" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-ink">{user?.fullName ?? 'Customer'}</p>
+                <p className="text-[11px] font-medium text-ink-muted">
+                  simulation &middot;{' '}
+                  <span className="font-mono font-semibold text-brand tabular-nums">
+                    {APP_VERSION_LABEL}
+                  </span>
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Sign out"
+              title="Sign out"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-white text-ink-secondary transition-colors hover:bg-emerald-50 hover:text-brand"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile Top Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-surface-card px-4 py-3 md:hidden">
-          <Logo size="sm" />
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-emerald-200/60 bg-white/85 px-4 py-3 backdrop-blur-md md:hidden">
+          <div className="flex items-center gap-2">
+            <Logo size="sm" />
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-brand tabular-nums">
+              {APP_VERSION_LABEL}
+            </span>
+          </div>
           <button
             type="button"
             onClick={handleLogout}
-            aria-label="Sign out"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-border-control bg-surface-card px-3 text-xs font-semibold text-ink transition-colors hover:bg-slate-100"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-bold text-ink transition-colors hover:bg-emerald-50"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>Exit</span>
+            <span>Sign out</span>
           </button>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-24 sm:px-6 md:px-8 md:py-8 lg:px-10">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-28 sm:px-6 md:px-8 md:py-8 lg:px-10">
           <Outlet />
         </main>
       </div>
@@ -135,7 +164,7 @@ export function CustomerLayout() {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-card/95 backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-emerald-200/70 bg-white/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         <ul className="grid grid-cols-5">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
@@ -145,7 +174,7 @@ export function CustomerLayout() {
                 className={({ isActive }) =>
                   `flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-brand-soft/60 font-semibold text-brand'
+                      ? 'bg-emerald-50/90 font-bold text-brand'
                       : 'text-ink-muted hover:text-ink'
                   }`
                 }
