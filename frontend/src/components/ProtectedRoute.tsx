@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
-import { BaryaRunner } from './BaryaMascot';
+import { BaryaAvatar } from './BaryaMascot';
 import { useAuth } from '../context/AuthContext';
 import type { UserRole } from '../types/api';
 
@@ -17,8 +17,8 @@ export function SessionLoadingScreen({ dark = false }: { dark?: boolean }) {
         dark ? 'bg-kabanko-admin-mesh' : 'bg-kabanko-mesh'
       }`}
     >
-      <div className="card-soft-solid flex w-full max-w-xs flex-col items-center gap-3 rounded-3xl px-7 py-6 text-center">
-        <BaryaRunner size="sm" />
+      <div className="card-soft-solid flex flex-col items-center gap-3 rounded-3xl px-8 py-6 text-center">
+        <BaryaAvatar size="lg" ring={dark ? 'gold' : 'mint'} />
         <div className="inline-flex items-center gap-2">
           <Loader2 className="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
           <p className="text-sm font-semibold text-ink-muted">Checking your session...</p>
