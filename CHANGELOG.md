@@ -15,6 +15,14 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.1.1] - 2026-12-21
+
+### Added
+- **Dev demo customer seeding (`@Profile("dev")`):** Added `DevDemoDataRunner` creating `juan` / `Juan@1234` (`KBK-1001-2026`) and `maria` / `Maria@1234` (`KBK-2002-2026`) with starter cash-ins and transfers so dashboards, history, and admin charts are populated immediately on local preview (never runs in `prod`).
+- **One-click demo credential chips:** Added quick-fill dev test credential buttons on `/login` (`juan` & `maria`) and `/admin/login` (`admin` / `Admin@1234`).
+
+---
+
 ## [1.1.0] - 2026-12-21
 
 ### Added

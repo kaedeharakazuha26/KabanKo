@@ -244,6 +244,28 @@ export function AdminLoginPage() {
         </button>
       </form>
 
+      {/* Dev / Testing Admin Credentials */}
+      {import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === 'true' ? (
+        <div className="mt-5 rounded-2xl border border-amber-200/80 bg-amber-50/60 p-3.5">
+          <p className="text-[10px] font-extrabold tracking-widest text-amber-800 uppercase">
+            Demo admin account (dev)
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setUsername('admin');
+              setPassword('Admin@1234');
+              setFieldErrors({});
+              setFormError(null);
+            }}
+            className="mt-2 flex w-full flex-col items-start rounded-xl border border-amber-200 bg-white px-3 py-2 text-left transition-colors hover:border-amber-400 hover:bg-amber-50"
+          >
+            <span className="text-xs font-bold text-ink">KabanKo Admin</span>
+            <span className="font-mono text-[11px] text-ink-muted">admin / Admin@1234</span>
+          </button>
+        </div>
+      ) : null}
+
       <footer className="mt-6 border-t border-emerald-100 pt-5">
         <Link
           to="/login"
