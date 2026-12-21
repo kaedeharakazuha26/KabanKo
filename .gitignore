@@ -1,0 +1,28 @@
+# Build outputs
+target/
+node_modules/
+dist/
+dist-ssr/
+coverage/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# IDE & editor files
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local workflow artifacts
+.superpowers/
