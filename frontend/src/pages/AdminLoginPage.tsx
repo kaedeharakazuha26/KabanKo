@@ -1,7 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
-import { Logo } from '../components/Logo';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  ShieldCheck,
+  User,
+} from 'lucide-react';
+import { AuthShell } from '../components/AuthShell';
 import { SessionLoadingScreen } from '../components/ProtectedRoute';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -22,7 +32,7 @@ export function AdminLoginPage() {
   const [fieldErrors, setFieldErrors] = useState<{ username?: string; password?: string }>({});
 
   if (loading) {
-    return <SessionLoadingScreen dark />;
+    return <SessionLoadingScreen />;
   }
 
   if (user) {
@@ -75,7 +85,11 @@ export function AdminLoginPage() {
       }
 
       updateToken(data.token, data.user);
-      showToast(data.message || 'Admin login successful.', data.wittyMessage || COPY.adminWelcome, 'success');
+      showToast(
+        data.message || 'Admin login successful.',
+        data.wittyMessage || COPY.adminWelcome,
+        'success',
+      );
       navigate('/admin', { replace: true });
     } catch (error) {
       const extracted = extractApiError(error);
@@ -92,142 +106,153 @@ export function AdminLoginPage() {
   };
 
   return (
-    <main
-      data-surface="dark"
-      className="flex min-h-screen flex-col items-center justify-center bg-surface-dark px-5 py-10 text-white"
+    <AuthShell
+      variant="admin"
+      eyebrow="Vault Control Center"
+      heroHeading={
+        <>
+          Admin <span className="text-kabanko-gradient">Guard</span>
+        </>
+      }
+      heroSubtitle="Monitor customers, balances, and every immutable peso movement across KabanKo."
+      mascotQuip={COPY.baryaAdminLoginQuip}
+      mascotBadge="Restricted"
     >
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex justify-center">
-          <Logo inverted showTagline size="md" />
+      <header className="space-y-1.5">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-gold-soft px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-amber-800 uppercase">
+          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Restricted administrator access</span>
+        </div>
+        <h1 className="text-2xl font-black tracking-tight text-ink">Admin Portal</h1>
+        <p className="text-sm leading-relaxed text-ink-muted">
+          Sign in with an administrator account to monitor users, balances, and platform
+          transactions. Customer accounts are blocked here.
+        </p>
+      </header>
+
+      {formError ? (
+        <div
+          role="alert"
+          className="mt-5 flex items-start gap-3 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-danger-text"
+        >
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
+          <div className="min-w-0 text-sm">
+            <p className="font-semibold">{formError.message}</p>
+            {formError.wittyMessage ? (
+              <p className="mt-0.5 text-xs leading-relaxed">{formError.wittyMessage}</p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+        <div>
+          <label
+            htmlFor="admin-username"
+            className="block text-sm font-semibold text-ink-secondary"
+          >
+            Username
+          </label>
+          <div className="relative mt-1.5">
+            <User
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-600"
+              aria-hidden="true"
+            />
+            <input
+              id="admin-username"
+              name="username"
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              value={username}
+              onChange={(event) => {
+                setUsername(event.target.value);
+                if (fieldErrors.username) {
+                  setFieldErrors((prev) => ({ ...prev, username: undefined }));
+                }
+              }}
+              aria-invalid={Boolean(fieldErrors.username)}
+              aria-describedby={fieldErrors.username ? 'admin-username-error' : undefined}
+              placeholder="admin"
+              className="block min-h-[48px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
+            />
+          </div>
+          {fieldErrors.username ? (
+            <p id="admin-username-error" className="mt-1.5 text-xs font-medium text-danger-text">
+              {fieldErrors.username}
+            </p>
+          ) : null}
         </div>
 
-        <section className="rounded-2xl border border-slate-700 bg-surface-dark-card p-6 shadow-xl sm:p-8">
-          <header className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-accent-bright">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>Restricted administrator access</span>
-            </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-white">Admin Portal</h1>
-            <p className="text-sm leading-relaxed text-slate-300">
-              Sign in with an administrator account to monitor users, balances, and platform
-              transactions. Customer accounts are blocked here.
-            </p>
-          </header>
-
-          {formError ? (
-            <div
-              role="alert"
-              className="mt-5 flex items-start gap-3 rounded-lg border border-red-400 bg-red-950 px-4 py-3 text-red-100"
-            >
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-300" aria-hidden="true" />
-              <div className="min-w-0 text-sm">
-                <p className="font-semibold">{formError.message}</p>
-                {formError.wittyMessage ? (
-                  <p className="mt-0.5 text-xs text-red-200">{formError.wittyMessage}</p>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
-
-          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-            <div>
-              <label
-                htmlFor="admin-username"
-                className="block text-sm font-semibold text-slate-200"
-              >
-                Username
-              </label>
-              <input
-                id="admin-username"
-                name="username"
-                type="text"
-                autoComplete="username"
-                autoCapitalize="none"
-                value={username}
-                onChange={(event) => {
-                  setUsername(event.target.value);
-                  if (fieldErrors.username) {
-                    setFieldErrors((prev) => ({ ...prev, username: undefined }));
-                  }
-                }}
-                aria-invalid={Boolean(fieldErrors.username)}
-                aria-describedby={fieldErrors.username ? 'admin-username-error' : undefined}
-                placeholder="admin"
-                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-500 bg-surface-dark px-3.5 text-sm text-white placeholder:text-slate-400 transition-colors focus:border-accent-bright"
-              />
-              {fieldErrors.username ? (
-                <p id="admin-username-error" className="mt-1.5 text-xs font-medium text-red-300">
-                  {fieldErrors.username}
-                </p>
-              ) : null}
-            </div>
-
-            <div>
-              <label
-                htmlFor="admin-password"
-                className="block text-sm font-semibold text-slate-200"
-              >
-                Password
-              </label>
-              <div className="relative mt-1.5">
-                <input
-                  id="admin-password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    if (fieldErrors.password) {
-                      setFieldErrors((prev) => ({ ...prev, password: undefined }));
-                    }
-                  }}
-                  aria-invalid={Boolean(fieldErrors.password)}
-                  aria-describedby={fieldErrors.password ? 'admin-password-error' : undefined}
-                  placeholder="Enter admin password"
-                  className="block min-h-[44px] w-full rounded-lg border border-slate-500 bg-surface-dark py-2 pl-3.5 pr-12 text-sm text-white placeholder:text-slate-400 transition-colors focus:border-accent-bright"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-              {fieldErrors.password ? (
-                <p id="admin-password-error" className="mt-1.5 text-xs font-medium text-red-300">
-                  {fieldErrors.password}
-                </p>
-              ) : null}
-            </div>
-
+        <div>
+          <label
+            htmlFor="admin-password"
+            className="block text-sm font-semibold text-ink-secondary"
+          >
+            Password
+          </label>
+          <div className="relative mt-1.5">
+            <Lock
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-600"
+              aria-hidden="true"
+            />
+            <input
+              id="admin-password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                if (fieldErrors.password) {
+                  setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                }
+              }}
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={fieldErrors.password ? 'admin-password-error' : undefined}
+              placeholder="Enter admin password"
+              className="block min-h-[48px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-12 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
+            />
             <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-bold text-slate-950 transition-colors hover:bg-accent-bright active:bg-emerald-500 disabled:opacity-60"
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-emerald-100/70 hover:text-ink"
             >
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-              <span>{submitting ? 'Verifying...' : 'Sign in to Admin Portal'}</span>
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
-          </form>
+          </div>
+          {fieldErrors.password ? (
+            <p id="admin-password-error" className="mt-1.5 text-xs font-medium text-danger-text">
+              {fieldErrors.password}
+            </p>
+          ) : null}
+        </div>
 
-          <footer className="mt-6 border-t border-slate-700 pt-5">
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 underline-offset-4 hover:text-white hover:underline"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Customer login</span>
-            </Link>
-          </footer>
-        </section>
-      </div>
-    </main>
+        <button
+          type="submit"
+          disabled={submitting}
+          className="btn-kabanko-gold-gradient inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-white transition-all active:scale-[0.99] disabled:opacity-60"
+        >
+          {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          <span>{submitting ? 'Verifying...' : 'Sign in to Admin Portal'}</span>
+          {!submitting ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : null}
+        </button>
+      </form>
+
+      <footer className="mt-6 border-t border-emerald-100 pt-5">
+        <Link
+          to="/login"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand underline-offset-4 hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Customer login</span>
+        </Link>
+      </footer>
+    </AuthShell>
   );
 }

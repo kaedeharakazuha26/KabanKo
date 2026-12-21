@@ -1,6 +1,7 @@
 export const COPY = {
   appName: 'KabanKo',
   tagline: 'Your kaban, your rules.',
+  mascotName: 'Barya',
   welcomeBack: 'Welcome back, millionaire!',
   wrongPassword: "Nice try. That's not your password.",
   insufficientBalance: 'Your dreams are bigger than your balance.',
@@ -15,4 +16,13 @@ export const COPY = {
   adminWelcome: 'Vault control center unlocked. Watch those zeros.',
   sessionExpired: 'Your session expired. Please sign in again.',
   sessionExpiredWitty: 'We locked the vault while you were away.',
+  baryaBoopQuips: [
+    'Huy! Boop my coin charm for good luck.',
+    'Safe vault, sparkly pesos, zero drama.',
+    'Reminder: imaginary money still needs real math.',
+    'Your kaban called—it wants a cash-in!',
+  ],
+  baryaCustomerSays: 'Guarding your peso vault and cheering every deposit!',
+  baryaAdminSays: 'Big Brother is watching every centavo. Respectfully.',
+  baryaAdminLoginQuip: 'Halt! Admin keys required to peek in the vault.',
 } as const;

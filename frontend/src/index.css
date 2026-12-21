@@ -11,19 +11,23 @@
   --color-brand-border: #a7f3d0;
   --color-accent: #10b981;
   --color-accent-bright: #34d399;
+  --color-teal: #0d9488;
+  --color-gold: #d97706;
+  --color-gold-soft: #fef3c7;
+  --color-gold-border: #fde68a;
 
-  --color-surface: #f8fafc;
+  --color-surface: #f4fbf8;
   --color-surface-card: #ffffff;
-  --color-surface-dark: #0f172a;
-  --color-surface-dark-card: #1e293b;
+  --color-surface-dark: #064e3b;
+  --color-surface-dark-card: #065f46;
 
-  --color-ink: #0f172a;
-  --color-ink-secondary: #334155;
-  --color-ink-muted: #475569;
-  --color-ink-subtle: #64748b;
+  --color-ink: #0f2922;
+  --color-ink-secondary: #284b40;
+  --color-ink-muted: #4b6b61;
+  --color-ink-subtle: #647c75;
 
-  --color-border: #e2e8f0;
-  --color-border-control: #64748b;
+  --color-border: #d9ebe4;
+  --color-border-control: #6b8a80;
 
   --color-danger: #b91c1c;
   --color-danger-hover: #991b1b;
@@ -81,6 +85,77 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Soft luminous emerald / mint / teal / warm-gold canvas matching KabanKo's palette */
+.bg-kabanko-mesh {
+  background-color: #f6fcf9;
+  background-image:
+    radial-gradient(at 8% 8%, rgba(167, 243, 208, 0.52) 0px, transparent 48%),
+    radial-gradient(at 92% 10%, rgba(153, 246, 228, 0.45) 0px, transparent 46%),
+    radial-gradient(at 82% 88%, rgba(254, 243, 199, 0.62) 0px, transparent 48%),
+    radial-gradient(at 14% 86%, rgba(209, 250, 229, 0.5) 0px, transparent 45%);
+  background-attachment: fixed;
+}
+
+.bg-kabanko-admin-mesh {
+  background-color: #f4faf8;
+  background-image:
+    radial-gradient(at 6% 6%, rgba(167, 243, 208, 0.45) 0px, transparent 45%),
+    radial-gradient(at 90% 8%, rgba(254, 243, 199, 0.55) 0px, transparent 44%),
+    radial-gradient(at 85% 90%, rgba(153, 246, 228, 0.42) 0px, transparent 48%),
+    radial-gradient(at 18% 88%, rgba(236, 253, 245, 0.72) 0px, transparent 45%);
+  background-attachment: fixed;
+}
+
+.hero-kabanko-gradient {
+  background-image: linear-gradient(125deg, #064e3b 0%, #065f46 42%, #0d9488 82%, #10b981 100%);
+}
+
+.hero-admin-gradient {
+  background-image: linear-gradient(125deg, #064e3b 0%, #0f5132 38%, #0f766e 76%, #b45309 132%);
+}
+
+.btn-kabanko-gradient {
+  background-image: linear-gradient(95deg, #065f46 0%, #0d9488 58%, #047857 100%);
+  box-shadow: 0 10px 24px -10px rgba(6, 95, 70, 0.45);
+}
+
+.btn-kabanko-gradient:hover:not(:disabled) {
+  background-image: linear-gradient(95deg, #047857 0%, #0f766e 58%, #065f46 100%);
+  box-shadow: 0 12px 26px -10px rgba(6, 95, 70, 0.55);
+}
+
+.btn-kabanko-gold-gradient {
+  background-image: linear-gradient(95deg, #065f46 0%, #047857 52%, #b45309 125%);
+  box-shadow: 0 10px 24px -10px rgba(6, 95, 70, 0.42);
+}
+
+.btn-kabanko-gold-gradient:hover:not(:disabled) {
+  background-image: linear-gradient(95deg, #047857 0%, #0f766e 52%, #92400e 125%);
+}
+
+.text-kabanko-gradient {
+  background-image: linear-gradient(95deg, #059669 0%, #0d9488 55%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card-soft {
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(167, 243, 208, 0.55);
+  box-shadow:
+    0 12px 32px -18px rgba(6, 78, 59, 0.14),
+    0 2px 6px -2px rgba(6, 78, 59, 0.05);
+}
+
+.card-soft-solid {
+  background-color: #ffffff;
+  border: 1px solid rgba(167, 243, 208, 0.55);
+  box-shadow:
+    0 14px 36px -20px rgba(6, 78, 59, 0.16),
+    0 2px 6px -2px rgba(6, 78, 59, 0.05);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @keyframes toast-enter {
     from {
@@ -104,11 +179,43 @@
     }
   }
 
+  @keyframes barya-float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes barya-boop {
+    0% {
+      transform: scale(1);
+    }
+    35% {
+      transform: scale(0.92) rotate(-3deg);
+    }
+    70% {
+      transform: scale(1.06) rotate(2deg);
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
   .animate-toast-enter {
     animation: toast-enter 180ms ease-out;
   }
 
   .animate-modal-enter {
     animation: modal-enter 160ms ease-out;
+  }
+
+  .animate-barya-float {
+    animation: barya-float 4.2s ease-in-out infinite;
+  }
+
+  .animate-barya-boop {
+    animation: barya-boop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 }
