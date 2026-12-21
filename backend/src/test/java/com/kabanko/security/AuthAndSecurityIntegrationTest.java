@@ -1,0 +1,462 @@
+package com.kabanko.security;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.kabanko.domain.entity.AccountSecurityLog;
+import com.kabanko.domain.entity.BankAccount;
+import com.kabanko.domain.entity.User;
+import com.kabanko.domain.enums.SecurityEventType;
+import com.kabanko.domain.enums.UserRole;
+import com.kabanko.exception.AccountDisabledException;
+import com.kabanko.repository.AccountSecurityLogRepository;
+import com.kabanko.repository.BankAccountRepository;
+import com.kabanko.repository.UserRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import(AuthAndSecurityIntegrationTest.TestAdminEndpointConfig.class)
+class AuthAndSecurityIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private BankAccountRepository bankAccountRepository;
+
+    @Autowired
+    private AccountSecurityLogRepository accountSecurityLogRepository;
+
+    @TestConfiguration
+    static class TestAdminEndpointConfig {
+
+        @RestController
+        static class StubAdminDashboardController {
+            @GetMapping("/api/admin/dashboard")
+            Map<String, String> dashboard() {
+                return Map.of("status", "admin-ok");
+            }
+        }
+    }
+
+    @Test
+    void register_createsCustomerAndZeroBalanceKbkAccount_andNeverLeaksPasswordHash() throws Exception {
+        String rawPassword = "SecretPassword123!";
+        String payload = """
+                {
+                  "firstName": "Juan",
+                  "lastName": "Dela Cruz",
+                  "username": "Juan.DC",
+                  "password": "%s",
+                  "role": "ADMIN"
+                }
+                """.formatted(rawPassword);
+
+        MvcResult result = mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.wittyMessage").value("Congratulations! You're officially broke with us."))
+                .andExpect(jsonPath("$.user.username").value("juan.dc"))
+                .andExpect(jsonPath("$.user.firstName").value("Juan"))
+                .andExpect(jsonPath("$.user.lastName").value("Dela Cruz"))
+                .andExpect(jsonPath("$.user.fullName").value("Juan Dela Cruz"))
+                .andExpect(jsonPath("$.user.role").value("CUSTOMER"))
+                .andExpect(jsonPath("$.user.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.user.accountNumber").value(matchesPattern("KBK-\\d{4}-\\d{4}")))
+                .andExpect(jsonPath("$.user.balance").value(0.00))
+                .andExpect(jsonPath("$.user.accountStatus").value("ACTIVE"))
+                .andExpect(jsonPath("$.user.createdAt").isNotEmpty())
+                .andReturn();
+
+        String body = result.getResponse().getContentAsString();
+        assertThat(body).doesNotContain("passwordHash");
+        assertThat(body).doesNotContain(rawPassword);
+
+        User saved = userRepository.findByUsernameIgnoreCase("juan.dc").orElseThrow();
+        assertThat(saved.getRole()).isEqualTo(UserRole.CUSTOMER);
+        assertThat(saved.getPasswordHash()).isNotEqualTo(rawPassword);
+        assertThat(saved.getPasswordHash()).startsWith("$2");
+
+        BankAccount account = bankAccountRepository.findByUserId(saved.getId()).orElseThrow();
+        assertThat(account.getAccountNumber()).matches("KBK-\\d{4}-\\d{4}");
+        assertThat(account.getBalance()).isEqualByComparingTo("0.00");
+
+        List<AccountSecurityLog> logs = accountSecurityLogRepository.findAll().stream()
+                .filter(log -> saved.getId().equals(log.getUser() != null ? log.getUser().getId() : null))
+                .toList();
+        assertThat(logs).extracting(AccountSecurityLog::getEventType)
+                .contains(SecurityEventType.REGISTER);
+
+        String token = objectMapper.readTree(body).get("token").asText();
+        MvcResult meResult = mockMvc.perform(get("/api/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("juan.dc"))
+                .andExpect(jsonPath("$.role").value("CUSTOMER"))
+                .andExpect(jsonPath("$.accountNumber").value(account.getAccountNumber()))
+                .andReturn();
+
+        assertThat(meResult.getResponse().getContentAsString())
+                .doesNotContain("passwordHash")
+                .doesNotContain(rawPassword);
+    }
+
+    @Test
+    void register_duplicateUsername_caseInsensitive_returns409() throws Exception {
+        registerCustomer("CaseCheck", "User", "Maria_Santos", "StrongPass1!");
+
+        String duplicatePayload = """
+                {
+                  "firstName": "Maria",
+                  "lastName": "Clone",
+                  "username": "MARIA_SANTOS",
+                  "password": "AnotherPassword1!"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(duplicatePayload))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty())
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+    @Test
+    void register_invalidInput_returns400WithFieldErrors() throws Exception {
+        String invalidPayload = """
+                {
+                  "firstName": "Bad",
+                  "lastName": "Input",
+                  "username": "a!",
+                  "password": "short"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidPayload))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty())
+                .andExpect(jsonPath("$.fieldErrors.username").isNotEmpty())
+                .andExpect(jsonPath("$.fieldErrors.password").isNotEmpty());
+    }
+
+    @Test
+    void login_wrongPassword_returns401WithWittyMessage_andRecordsLoginFailedLog() throws Exception {
+        registerCustomer("Pedro", "Penduko", "pedro.p", "CorrectPass1!");
+
+        String wrongLogin = """
+                {
+                  "username": "PEDRO.P",
+                  "password": "WrongPassword99!"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(wrongLogin))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.wittyMessage").value("Nice try. That's not your password."));
+
+        User pedro = userRepository.findByUsernameIgnoreCase("pedro.p").orElseThrow();
+        List<AccountSecurityLog> logs = accountSecurityLogRepository.findAll().stream()
+                .filter(log -> pedro.getId().equals(log.getUser() != null ? log.getUser().getId() : null))
+                .toList();
+        assertThat(logs).extracting(AccountSecurityLog::getEventType)
+                .contains(SecurityEventType.LOGIN_FAILED);
+
+        String validLogin = """
+                {
+                  "username": "pedro.p",
+                  "password": "CorrectPass1!"
+                }
+                """;
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validLogin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.wittyMessage").value("Welcome back, millionaire!"));
+    }
+
+    @Test
+    void logout_incrementsTokenVersion_andImmediatelyRejectsOldJwtWith401() throws Exception {
+        String token = registerCustomer("Liza", "Soberano", "liza.logout", "MyPassword123!");
+        User before = userRepository.findByUsernameIgnoreCase("liza.logout").orElseThrow();
+        int initialVersion = before.getTokenVersion();
+
+        mockMvc.perform(post("/api/auth/logout")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(jsonPath("$.wittyMessage").value("Leaving already? Your money will miss you."));
+
+        User after = userRepository.findByUsernameIgnoreCase("liza.logout").orElseThrow();
+        assertThat(after.getTokenVersion()).isEqualTo(initialVersion + 1);
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
+
+        List<AccountSecurityLog> logs = accountSecurityLogRepository.findAll().stream()
+                .filter(log -> after.getId().equals(log.getUser() != null ? log.getUser().getId() : null))
+                .toList();
+        assertThat(logs).extracting(AccountSecurityLog::getEventType)
+                .contains(SecurityEventType.LOGOUT);
+    }
+
+    @Test
+    void changePassword_returnsFreshJwt_andRevokesPreviousJwt() throws Exception {
+        String oldToken = registerCustomer("Ramon", "Magsaysay", "ramon.pw", "OldPassword1!");
+
+        // Wrong current password rejected with 400
+        mockMvc.perform(put("/api/customer/security/password")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + oldToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "currentPassword": "WrongCurrent1!",
+                                  "newPassword": "NewPassword2!"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
+
+        // Valid password change returns fresh JWT
+        MvcResult changeResult = mockMvc.perform(put("/api/customer/security/password")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + oldToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "currentPassword": "OldPassword1!",
+                                  "newPassword": "NewPassword2!"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andReturn();
+
+        String body = changeResult.getResponse().getContentAsString();
+        assertThat(body).doesNotContain("passwordHash").doesNotContain("NewPassword2!");
+        String freshToken = objectMapper.readTree(body).get("token").asText();
+        assertThat(freshToken).isNotEqualTo(oldToken);
+
+        // Old token immediately revoked
+        mockMvc.perform(get("/api/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + oldToken))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
+
+        // Fresh token works immediately and sees PASSWORD_CHANGED log
+        mockMvc.perform(get("/api/customer/security/logs")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + freshToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].eventType").value("PASSWORD_CHANGED"));
+
+        // Old password no longer works; new password works
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "username": "ramon.pw", "password": "OldPassword1!" }
+                                """))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "username": "ramon.pw", "password": "NewPassword2!" }
+                                """))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void roleIsolation_customerRejectedFromAdmin_andAdminRejectedFromCustomer() throws Exception {
+        String customerToken = registerCustomer("Carlo", "Cust", "carlo.role", "CustPass123!");
+        String adminToken = loginAs("admin", "Admin@1234");
+
+        // Customer cannot access admin endpoint
+        mockMvc.perform(get("/api/admin/dashboard")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + customerToken))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
+
+        // Admin cannot access customer endpoint
+        mockMvc.perform(get("/api/customer/security/logs")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
+
+        // Positive checks verify routes actually exist and authorize properly
+        mockMvc.perform(get("/api/admin/dashboard")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("admin-ok"));
+
+        mockMvc.perform(get("/api/customer/security/logs")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + customerToken))
+                .andExpect(status().isOk());
+
+        // Unauthenticated requests return 401 JSON ApiErrorResponse
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.wittyMessage").isNotEmpty());
+    }
+
+    @Test
+    void disabledUser_cannotLogin_andExistingTokenImmediatelyBlocked() throws Exception {
+        String token = registerCustomer("Dina", "Disabled", "dina.disabled", "DinaPass123!");
+
+        User user = userRepository.findByUsernameIgnoreCase("dina.disabled").orElseThrow();
+        user.deactivate();
+        user.incrementTokenVersion();
+        userRepository.saveAndFlush(user);
+
+        // Existing token blocked immediately with 403 disabled message
+        mockMvc.perform(get("/api/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.wittyMessage").value(AccountDisabledException.WITTY_MESSAGE));
+
+        // Login blocked with 403 and records LOGIN_FAILED
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "username": "dina.disabled", "password": "DinaPass123!" }
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.wittyMessage").value(AccountDisabledException.WITTY_MESSAGE));
+
+        List<AccountSecurityLog> logs = accountSecurityLogRepository.findAll().stream()
+                .filter(log -> user.getId().equals(log.getUser() != null ? log.getUser().getId() : null))
+                .toList();
+        assertThat(logs).extracting(AccountSecurityLog::getEventType)
+                .contains(SecurityEventType.LOGIN_FAILED);
+    }
+
+    @Test
+    void seededAdmin_canLogin_andHasNoBankAccount() throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "username": "admin", "password": "Admin@1234" }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.user.username").value("admin"))
+                .andExpect(jsonPath("$.user.role").value("ADMIN"))
+                .andExpect(jsonPath("$.user.accountNumber").value(nullValue()))
+                .andExpect(jsonPath("$.user.balance").value(nullValue()))
+                .andExpect(jsonPath("$.user.accountStatus").value(nullValue()))
+                .andReturn();
+
+        assertThat(result.getResponse().getContentAsString()).doesNotContain("passwordHash");
+        User admin = userRepository.findByUsernameIgnoreCase("admin").orElseThrow();
+        assertThat(bankAccountRepository.findByUserId(admin.getId())).isEmpty();
+    }
+
+    @Test
+    void healthEndpoint_isPublic_andReturnsUp() throws Exception {
+        mockMvc.perform(get("/api/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.app").value("KabanKo"));
+
+        // CORS preflight allowed for configured origin
+        mockMvc.perform(options("/api/auth/login")
+                        .header(HttpHeaders.ORIGIN, "http://localhost:5173")
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization,Content-Type"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"))
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, containsString("POST")));
+    }
+
+    private String registerCustomer(String firstName, String lastName, String username, String password) throws Exception {
+        String payload = """
+                {
+                  "firstName": "%s",
+                  "lastName": "%s",
+                  "username": "%s",
+                  "password": "%s"
+                }
+                """.formatted(firstName, lastName, username, password);
+
+        MvcResult result = mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        JsonNode root = objectMapper.readTree(result.getResponse().getContentAsString());
+        return root.get("token").asText();
+    }
+
+    private String loginAs(String username, String password) throws Exception {
+        String payload = """
+                {
+                  "username": "%s",
+                  "password": "%s"
+                }
+                """.formatted(username, password);
+
+        MvcResult result = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode root = objectMapper.readTree(result.getResponse().getContentAsString());
+        return root.get("token").asText();
+    }
+}
