@@ -49,7 +49,7 @@ export function ToastContainer() {
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="pointer-events-none fixed inset-x-4 top-4 z-50 flex flex-col gap-2.5 sm:inset-x-auto sm:right-5 sm:top-5 sm:w-full sm:max-w-sm"
+      className="pointer-events-none fixed inset-x-4 top-4 z-50 flex flex-col gap-2.5 md:inset-x-auto md:top-auto md:right-6 md:bottom-6 md:w-full md:max-w-sm"
     >
       {toasts.map((toast) => {
         const style = VARIANT_STYLES[toast.variant];
