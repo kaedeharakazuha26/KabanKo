@@ -463,8 +463,160 @@ describe('Task 7: Frontend Administrator Portal', () => {
       });
     });
 
-    // Filter by Cash In with same search -> empty state
+    // Filter by Cash In with same search -> wait for API response before asserting empty state
     await user.click(screen.getByRole('tab', { name: /^cash in$/i }));
+    await waitFor(() => {
+      expect(getSpy).toHaveBeenCalledWith('/admin/transactions', {
+        params: { search: '900002', type: 'CASH_IN', page: 0, size: 20 },
+      });
+    });
+    expect(await screen.findByText(/no transactions found/i)).toBeInTheDocument();
+  });
+
+  it('adminTabs_showLoadingStateInsteadOfEmptyStateWhileTabRequestIsPending', async () => {
+    const user = userEvent.setup();
+    let resolveMonthly!: (value: unknown) => void;
+    let resolveDisabledUsers!: (value: unknown) => void;
+    let resolveCashInTx!: (value: unknown) => void;
+
+    vi.spyOn(api, 'get').mockImplementation(async (url, config) => {
+      if (url === '/auth/me') {
+        return { data: makeAdmin() };
+      }
+      if (url === '/admin/dashboard') {
+        return {
+          data: {
+            totalUsers: 1,
+            activeUsers: 1,
+            disabledUsers: 0,
+            totalSystemBalance: '500.00',
+            totalCashInVolume: '500.00',
+            totalTransferVolume: '0.00',
+            totalTransactions: 1,
+          },
+        };
+      }
+      if (url === '/admin/reports') {
+        const period = (config?.params as { period?: string } | undefined)?.period;
+        if (period === 'monthly') {
+          return new Promise((resolve) => {
+            resolveMonthly = resolve;
+          });
+        }
+        return {
+          data: {
+            period: 'daily',
+            timezone: 'Asia/Manila',
+            buckets: [
+              {
+                label: '2026-12-21',
+                transactionCount: 1,
+                cashInVolume: '500.00',
+                transferVolume: '0.00',
+              },
+            ],
+          },
+        };
+      }
+      if (url === '/admin/users') {
+        const status = (config?.params as { status?: string } | undefined)?.status;
+        if (status === 'DISABLED') {
+          return new Promise((resolve) => {
+            resolveDisabledUsers = resolve;
+          });
+        }
+        return {
+          data: {
+            content: [
+              {
+                id: 1,
+                username: 'juan',
+                firstName: 'Juan',
+                lastName: 'Dela Cruz',
+                fullName: 'Juan Dela Cruz',
+                accountNumber: 'KBK-1111-2222',
+                balance: '500.00',
+                status: 'ACTIVE',
+                createdAt: '2026-12-10T01:00:00Z',
+              },
+            ],
+            page: 0,
+            size: 20,
+            totalElements: 1,
+            totalPages: 1,
+            first: true,
+            last: true,
+          },
+        };
+      }
+      if (url === '/admin/transactions') {
+        const type = (config?.params as { type?: string } | undefined)?.type;
+        if (type === 'CASH_IN') {
+          return new Promise((resolve) => {
+            resolveCashInTx = resolve;
+          });
+        }
+        return {
+          data: {
+            content: [
+              {
+                referenceNumber: 'TXN-20261221-123456',
+                type: 'TRANSFER',
+                sourceAccountNumber: 'KBK-1111-2222',
+                sourceOwnerName: 'Juan Dela Cruz',
+                destinationAccountNumber: 'KBK-3333-4444',
+                destinationOwnerName: 'Maria Santos',
+                amount: '100.00',
+                status: 'COMPLETED',
+                note: 'Test',
+                createdAt: '2026-12-21T01:00:00Z',
+              },
+            ],
+            page: 0,
+            size: 20,
+            totalElements: 1,
+            totalPages: 1,
+            first: true,
+            last: true,
+          },
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    // 1. Dashboard report period tab switch
+    const dash = renderAdminApp(['/admin']);
+    expect(await screen.findByText('2026-12-21')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /monthly \(12m\)/i }));
+    expect(screen.getByLabelText('Loading report data')).toBeInTheDocument();
+    expect(screen.queryByText(/no report buckets available/i)).not.toBeInTheDocument();
+    resolveMonthly({ data: { period: 'monthly', timezone: 'Asia/Manila', buckets: [] } });
+    expect(await screen.findByText(/no report buckets available/i)).toBeInTheDocument();
+    dash.unmount();
+
+    // 2. Users status tab switch
+    const users = renderAdminApp(['/admin/users']);
+    const usersTable = await screen.findByRole('table');
+    expect(within(usersTable).getByText('Juan Dela Cruz')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /^disabled$/i }));
+    expect(screen.getByLabelText('Loading users')).toBeInTheDocument();
+    expect(screen.queryByText(/no customers found/i)).not.toBeInTheDocument();
+    resolveDisabledUsers({
+      data: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0, first: true, last: true },
+    });
+    expect(await screen.findByText(/no customers found/i)).toBeInTheDocument();
+    users.unmount();
+
+    // 3. Transactions type tab switch
+    renderAdminApp(['/admin/transactions']);
+    const txTable = await screen.findByRole('table');
+    expect(within(txTable).getByText('TXN-20261221-123456')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /^cash in$/i }));
+    expect(screen.getByLabelText('Loading transactions')).toBeInTheDocument();
+    expect(screen.queryByText(/no transactions found/i)).not.toBeInTheDocument();
+    resolveCashInTx({
+      data: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0, first: true, last: true },
+    });
     expect(await screen.findByText(/no transactions found/i)).toBeInTheDocument();
   });
 

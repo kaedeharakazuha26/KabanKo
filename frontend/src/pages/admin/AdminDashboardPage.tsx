@@ -327,6 +327,7 @@ export function AdminDashboardPage() {
   const handlePeriodChange = (nextPeriod: AdminReportPeriod) => {
     if (nextPeriod === period) return;
     setPeriod(nextPeriod);
+    setReportLoading(true);
     setLoadedReport(null);
     setReportError(null);
   };

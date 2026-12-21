@@ -125,6 +125,7 @@ export function AdminTransactionsPage() {
     if (nextType === typeFilter) return;
     setTypeFilter(nextType);
     setPage(0);
+    setLoading(true);
     setLoadedData(null);
     setError(null);
   };

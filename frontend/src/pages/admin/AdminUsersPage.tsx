@@ -471,6 +471,7 @@ export function AdminUsersPage() {
     if (nextStatus === statusFilter) return;
     setStatusFilter(nextStatus);
     setPage(0);
+    setLoading(true);
     setLoadedData(null);
     setError(null);
   };
