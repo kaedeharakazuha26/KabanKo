@@ -322,19 +322,33 @@ KaBanko/
 │   └── .env.example
 ├── frontend/                 # React 19 + TypeScript + Vite + Tailwind CSS 4
 │   ├── src/
-│   │   ├── components/       # Layouts, ProtectedRoute, modals, toasts, Logo
+│   │   ├── assets/           # Barya mascot illustrations (barya-wave & barya-avatar)
+│   │   ├── components/       # Layouts, BaryaMascot, AuthShell, ProtectedRoute, modals, Logo
 │   │   ├── context/          # AuthContext & ToastContext
-│   │   ├── lib/              # Axios API client, copy constants, ₱ formatters
+│   │   ├── lib/              # Axios API client, copy constants, ₱ formatters, version
 │   │   ├── pages/            # Auth, Customer portal & Admin portal pages
 │   │   └── __tests__/        # Vitest integration tests
 │   ├── vercel.json           # SPA rewrite rules for React Router
 │   └── .env.example
 ├── docs/superpowers/specs/   # Design specification
+├── CHANGELOG.md              # Semantic version history (v1.0.0 -> v1.1.0+)
 ├── render.yaml               # Render Docker web service blueprint
 ├── .gitattributes            # Enforces LF line endings for backend/mvnw
 ├── .gitignore
 └── README.md
 ```
+
+---
+
+## Versioning & Changelog
+
+KabanKo uses **Semantic Versioning** (`MAJOR.MINOR.PATCH`), tracked in [CHANGELOG.md](CHANGELOG.md), displayed in the UI (`v1.1.0`), and returned by `GET /api/health` (`{ "status": "UP", "app": "KabanKo", "version": "1.1.0" }`).
+
+When adding or editing features, bump the version together in:
+1. `frontend/package.json` (`"version"`)
+2. `backend/pom.xml` (`<version>`)
+3. `backend/src/main/resources/application.yml` (`kabanko.version`)
+4. `CHANGELOG.md` + Git release tag (`vX.Y.Z`)
 
 ---
 
