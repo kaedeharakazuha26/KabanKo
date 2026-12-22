@@ -380,27 +380,27 @@ export function AdminLayout() {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Floating Pill Bottom Navigation Dock */}
       <nav
         aria-label="Admin mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-emerald-200/70 bg-white/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-3 bottom-3 z-30 rounded-full border border-emerald-200/80 bg-white/92 p-1.5 shadow-xl shadow-emerald-950/15 backdrop-blur-md md:hidden"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-4 gap-0.5">
           {ADMIN_NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
             <li key={to}>
               <NavLink
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `relative flex min-h-[50px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition-colors ${
+                  `relative flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold transition-all ${
                     isActive
-                      ? 'bg-emerald-50/90 font-bold text-brand'
+                      ? 'bg-[#0d1412] font-bold text-[#8ef5b0] shadow-xs dark:bg-[#4ade80] dark:text-[#071a11]'
                       : 'text-ink-muted hover:text-ink'
                   }`
                 }
               >
                 <span className="relative">
-                  <Icon className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {to === '/admin/reports' && openReportsCount > 0 ? (
                     <span className="absolute -top-1.5 -right-2 inline-flex min-w-[15px] items-center justify-center rounded-full bg-amber-600 px-1 text-[9px] font-extrabold leading-tight text-white tabular-nums">
                       {openReportsCount > 99 ? '99+' : openReportsCount}
