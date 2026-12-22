@@ -391,6 +391,66 @@
     }
   }
 
+  /* Smooth card-swap, bar rise, tooltip pop & floating coin drift (inspired by fintech reference reel) */
+  @keyframes card-swap-in {
+    from {
+      opacity: 0;
+      transform: translateX(18px) scale(0.95) rotate(2deg);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0) scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes bar-rise {
+    from {
+      transform: scaleY(0.12);
+      opacity: 0.4;
+    }
+    to {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes tooltip-pop {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 6px) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+  }
+
+  @keyframes float-coin {
+    0%, 100% {
+      transform: translateY(0px) rotate(-6deg);
+    }
+    50% {
+      transform: translateY(-7px) rotate(6deg);
+    }
+  }
+
+  .animate-card-swap {
+    animation: card-swap-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .animate-bar-rise {
+    transform-origin: bottom center;
+    animation: bar-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-tooltip-pop {
+    animation: tooltip-pop 200ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .animate-float-coin {
+    animation: float-coin 3.6s ease-in-out infinite;
+  }
+
   .animate-toast-enter {
     animation: toast-enter 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -443,6 +503,48 @@
   .animate-barya-boop {
     animation: barya-boop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
+}
+
+/* Obsidian-emerald hero card & mint striped dynamics card (matches fintech reference reel) */
+.hero-obsidian-gradient {
+  background-color: #0d1412;
+  background-image:
+    radial-gradient(at 88% 18%, rgba(74, 222, 128, 0.24) 0px, transparent 52%),
+    radial-gradient(at 15% 88%, rgba(16, 185, 129, 0.16) 0px, transparent 48%),
+    linear-gradient(145deg, #0b1210 0%, #0f1c18 55%, #0c1713 100%);
+}
+
+.mint-dynamics-card {
+  background-image: linear-gradient(135deg, #c6f9d8 0%, #7ef0aa 58%, #52de8c 100%);
+}
+
+.mint-hatch-overlay {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.28) 0px,
+    rgba(255, 255, 255, 0.28) 2px,
+    transparent 2px,
+    transparent 12px
+  );
+}
+
+.mint-bar-striped {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(13, 20, 18, 0.14) 0px,
+    rgba(13, 20, 18, 0.14) 2px,
+    transparent 2px,
+    transparent 7px
+  );
+  border: 1px solid rgba(13, 20, 18, 0.12);
+}
+
+html.dark .mint-dynamics-card {
+  background-image: linear-gradient(135deg, #9cf5bf 0%, #5ee395 60%, #34d399 100%);
+}
+
+html.dark .hero-obsidian-gradient {
+  border: 1px solid rgba(74, 222, 128, 0.2);
 }
 
 /* Under reduced motion, keep resting frame A visible and hide alternate wink frame */

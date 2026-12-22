@@ -141,6 +141,7 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     expect(within(main).getByText(formatManilaDateTime('2026-12-20T18:30:00Z'))).toBeInTheDocument();
     expect(within(main).getByRole('link', { name: /cash in/i })).toHaveAttribute('href', '/cash-in');
     expect(within(main).getByRole('link', { name: /transfer/i })).toHaveAttribute('href', '/transfer');
+    expect(within(main).getByRole('region', { name: /activity dynamics/i })).toBeInTheDocument();
 
     first.unmount();
 

@@ -15,6 +15,17 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.8.0] - 2026-12-22
+
+### Changed
+- **Fintech Obsidian & Mint UI redesign (inspired by user's reference reel):**
+  - Replaced the Dashboard balance hero with a high-contrast **obsidian-emerald card** featuring an interactive `< Pill >` carousel (`Available Balance` / `Deposits` / `Received` / `Sent Out`) with smooth `card-swap` motion, floating gold `₱` coin badge, and vibrant mint primary CTA.
+  - Added the **bright-mint striped `Activity Dynamics` chart card** with rising animated bars, interactive tap/hover selection, floating obsidian tooltip pills (`₱X,XXX.XX`), and `Bars` / `Ratio` toggle.
+  - Upgraded Dashboard quick actions to sleek **circular icon buttons** (vibrant mint primary `Top up` + crisp obsidian secondary buttons) and Send Again contacts to checked mint-ring avatars.
+  - Upgraded mobile navigation in both Customer & Admin portals to a **floating rounded-pill dock** with dark obsidian / bright mint active state.
+
+---
+
 ## [1.7.0] - 2026-12-22
 
 ### Added
