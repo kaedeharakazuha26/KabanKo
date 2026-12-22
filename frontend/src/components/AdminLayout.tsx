@@ -14,6 +14,7 @@ import {
 import { BaryaSaysCard } from './BaryaMascot';
 import { UserAvatar } from './UserAvatar';
 import { Logo } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../lib/api';
@@ -246,6 +247,7 @@ export function AdminLayout() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle compact />
             {/* Notification Bell & Popover */}
             <div ref={bellContainerRef} className="relative">
               <button
@@ -373,7 +375,7 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 sm:px-6 md:px-7 md:py-6 lg:px-8">
+        <main className="animate-page-enter mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 sm:px-6 md:px-7 md:py-6 lg:px-8">
           <Outlet />
         </main>
       </div>

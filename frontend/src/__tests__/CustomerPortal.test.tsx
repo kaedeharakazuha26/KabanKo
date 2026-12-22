@@ -958,6 +958,35 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     });
   });
 
+  it('settingsPage_appearanceSelector_togglesDarkModeAndPersistsPreference', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url === '/auth/me') {
+        return { data: makeCustomer() };
+      }
+      if (url === '/customer/security/logs') {
+        return { data: [] };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    document.documentElement.classList.remove('dark');
+    renderCustomerApp(['/settings']);
+
+    const darkButton = await screen.findByRole('button', { name: /^dark$/i });
+    const lightButton = screen.getByRole('button', { name: /^light$/i });
+    expect(lightButton).toHaveAttribute('aria-pressed', 'true');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+
+    await user.click(darkButton);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('kabanko_theme')).toBe('dark');
+
+    await user.click(lightButton);
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(localStorage.getItem('kabanko_theme')).toBe('light');
+  });
+
   it('transferPage_refreshesUserBalanceOnMount', async () => {
     let authMeCount = 0;
     const getSpy = vi.spyOn(api, 'get').mockImplementation(async (url: string) => {

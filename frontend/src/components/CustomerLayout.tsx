@@ -13,6 +13,7 @@ import {
 import { BaryaSaysCard } from './BaryaMascot';
 import { UserAvatar } from './UserAvatar';
 import { Logo } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { COPY } from '../lib/copy';
@@ -124,15 +125,18 @@ export function CustomerLayout() {
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              aria-label="Sign out"
-              title="Sign out"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-white text-ink-secondary transition-colors hover:bg-emerald-50 hover:text-brand"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <ThemeToggle compact />
+              <button
+                type="button"
+                onClick={handleLogout}
+                aria-label="Sign out"
+                title="Sign out"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-white text-ink-secondary transition-colors hover:bg-emerald-50 hover:text-brand"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       </aside>
@@ -147,17 +151,20 @@ export function CustomerLayout() {
               {APP_VERSION_LABEL}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-bold text-ink transition-colors hover:bg-emerald-50"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>Sign out</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle compact />
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-bold text-ink transition-colors hover:bg-emerald-50"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
+          </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-24 sm:px-6 md:px-7 md:py-6 lg:px-8">
+        <main className="animate-page-enter mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-24 sm:px-6 md:px-7 md:py-6 lg:px-8">
           <Outlet />
         </main>
       </div>
