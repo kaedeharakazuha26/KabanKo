@@ -373,7 +373,7 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-28 sm:px-6 md:px-8 md:py-8 lg:px-10">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 sm:px-6 md:px-7 md:py-6 lg:px-8">
           <Outlet />
         </main>
       </div>
@@ -390,7 +390,7 @@ export function AdminLayout() {
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-colors ${
+                  `relative flex min-h-[50px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition-colors ${
                     isActive
                       ? 'bg-emerald-50/90 font-bold text-brand'
                       : 'text-ink-muted hover:text-ink'

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import baryaWave from '../assets/barya-wave.png';
-import baryaTilt from '../assets/barya-tilt.png';
+import baryaWaveWinkAnim from '../assets/barya-wave-wink.webp';
+import baryaRunAnim from '../assets/barya-run.webp';
 import baryaAvatar from '../assets/barya-avatar.png';
 import baryaAvatarWink from '../assets/barya-avatar-wink.png';
 import { COPY } from '../lib/copy';
@@ -70,7 +70,7 @@ interface BaryaHeroProps {
 }
 
 /**
- * Interactive waving & winking Barya mascot rendered on transparent PNGs (zero white box).
+ * Interactive waving & winking Barya mascot rendered from transparent animated WebP (no background).
  */
 export function BaryaHero({
   initialQuip,
@@ -92,7 +92,7 @@ export function BaryaHero({
   return (
     <div className="relative mx-auto flex w-full max-w-xs flex-col items-center">
       {/* Speech Bubble */}
-      <div className="animate-barya-bubble relative z-10 -mb-2 max-w-[225px] self-start rounded-2xl rounded-bl-sm border border-emerald-200/80 bg-white/95 px-3.5 py-2 text-xs font-semibold leading-snug text-ink shadow-md shadow-emerald-900/10 sm:-ml-4">
+      <div className="animate-barya-bubble relative z-10 -mb-2 max-w-[220px] self-start rounded-2xl rounded-bl-sm border border-emerald-200/80 bg-white/95 px-3 py-1.5 text-xs font-semibold leading-snug text-ink shadow-md shadow-emerald-900/10 sm:-ml-2">
         <p>{activeQuip}</p>
         {badge ? (
           <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold tracking-wide text-amber-800 uppercase">
@@ -102,7 +102,7 @@ export function BaryaHero({
         ) : null}
       </div>
 
-      {/* Interactive Waving & Winking Barya */}
+      {/* Interactive Transparent Animated WebP Waving & Winking Barya */}
       <button
         type="button"
         data-no-lift
@@ -112,48 +112,56 @@ export function BaryaHero({
         title="Boop Barya!"
         className="group relative flex h-44 w-44 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:h-48 sm:w-48"
       >
-        {/* Animated dashed orbit ring */}
         <span
           aria-hidden="true"
-          className="animate-barya-orbit pointer-events-none absolute inset-2 rounded-full border border-dashed border-emerald-300/85"
+          className="animate-barya-orbit pointer-events-none absolute inset-2 rounded-full border border-dashed border-emerald-300/80"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-br from-emerald-100/70 via-white/30 to-amber-100/70 blur-md"
+          className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-br from-emerald-100/65 via-white/25 to-amber-100/65 blur-md"
         />
 
-        {/* Twinkling ambient sparkles */}
         <span
           aria-hidden="true"
-          className="animate-barya-sparkle pointer-events-none absolute top-5 right-5 h-2.5 w-2.5 rounded-full bg-amber-300/90 shadow-xs"
+          className="animate-barya-sparkle pointer-events-none absolute top-4 right-5 h-2 w-2 rounded-full bg-amber-300/90 shadow-xs"
         />
         <span
           aria-hidden="true"
-          className="animate-barya-sparkle-delayed pointer-events-none absolute bottom-10 left-5 h-2 w-2 rounded-full bg-emerald-400/90 shadow-xs"
-        />
-        <span
-          aria-hidden="true"
-          className="animate-barya-sparkle pointer-events-none absolute top-14 left-3 h-1.5 w-1.5 rounded-full bg-teal-400/90"
+          className="animate-barya-sparkle-delayed pointer-events-none absolute bottom-9 left-5 h-1.5 w-1.5 rounded-full bg-emerald-400/90 shadow-xs"
         />
 
         <div
-          className={`relative z-10 h-40 w-40 transition-transform duration-300 group-hover:scale-110 sm:h-44 sm:w-44 ${
-            booped ? 'animate-barya-boop' : 'animate-barya-wave'
+          className={`relative z-10 flex h-40 w-40 items-center justify-center transition-transform duration-300 group-hover:scale-105 sm:h-44 sm:w-44 ${
+            booped ? 'animate-barya-boop' : ''
           }`}
         >
           <img
-            src={baryaWave}
-            alt="Barya waving happily and winking with a golden coin charm"
-            className="animate-barya-frame-a h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(6,78,59,0.14)]"
-          />
-          <img
-            src={baryaTilt}
-            alt=""
-            aria-hidden="true"
-            className="animate-barya-frame-b pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(6,78,59,0.14)]"
+            src={baryaWaveWinkAnim}
+            alt="Barya waving happily and winking with a golden heart charm"
+            className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(6,78,59,0.14)]"
           />
         </div>
       </button>
+    </div>
+  );
+}
+
+/**
+ * Transparent animated Barya running back and forth right above the Balance card.
+ */
+export function BaryaBalanceRunner() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none relative -mb-2.5 h-14 w-full overflow-hidden select-none sm:h-16"
+    >
+      <div className="animate-barya-patrol-pos absolute bottom-0 left-[1%] flex h-14 w-14 items-end justify-center sm:h-16 sm:w-16">
+        <img
+          src={baryaRunAnim}
+          alt=""
+          className="animate-barya-patrol-flip h-full w-full object-contain object-bottom drop-shadow-[0_4px_8px_rgba(6,78,59,0.18)]"
+        />
+      </div>
     </div>
   );
 }
