@@ -15,6 +15,13 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.5.1] - 2026-12-22
+
+### Changed
+- **Tabbed Settings page:** Separated **`Account Settings`** (profile picture, account status, change password), **`Report Issue`** (interactive problem reporting + instant help + submitted reports), and **`Security Activity Logs`** into three distinct accessible tabs inside `/settings` (synced via `?tab=account|report|logs`).
+
+---
+
 ## [1.5.0] - 2026-12-21
 
 ### Added

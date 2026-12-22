@@ -600,7 +600,7 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.app").value("KabanKo"))
-                .andExpect(jsonPath("$.version").value("1.5.0"));
+                .andExpect(jsonPath("$.version").value("1.5.1"));
 
         // CORS preflight allowed for configured origin
         mockMvc.perform(options("/api/auth/login")
