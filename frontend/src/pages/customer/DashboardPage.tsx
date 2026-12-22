@@ -11,7 +11,7 @@ import {
   RefreshCw,
   Settings,
 } from 'lucide-react';
-import { BaryaAvatar } from '../../components/BaryaMascot';
+import { BaryaAvatar, BaryaBalanceRunner } from '../../components/BaryaMascot';
 import { UserAvatar } from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -173,87 +173,80 @@ export function DashboardPage() {
 
       {dashboard ? (
         <>
-          {/* Hero Balance Card with glowing Barya medallion */}
-          <section
-            aria-label="Account balance overview"
-            className="hero-kabanko-gradient relative overflow-hidden rounded-3xl p-6 text-white shadow-lg shadow-emerald-900/15 sm:p-8"
-          >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-12 -right-12 h-56 w-56 rounded-full bg-amber-300/20 blur-3xl"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-emerald-300/20 blur-3xl"
-            />
+          {/* Hero Balance Card with Barya running back and forth right above */}
+          <div>
+            <BaryaBalanceRunner />
+            <section
+              aria-label="Account balance overview"
+              className="hero-kabanko-gradient relative overflow-hidden rounded-3xl p-5 text-white shadow-lg shadow-emerald-900/15 sm:p-6"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-12 -right-12 h-56 w-56 rounded-full bg-amber-300/20 blur-3xl"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-emerald-300/20 blur-3xl"
+              />
 
-            <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="text-xs font-bold tracking-widest text-emerald-100 uppercase">
-                    Available Balance
-                  </span>
-                  <span
-                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold tracking-wide ${
-                      dashboard.accountStatus === 'ACTIVE'
-                        ? 'border-emerald-200/50 bg-white/15 text-emerald-50'
-                        : 'border-red-300/70 bg-red-950/70 text-red-100'
-                    }`}
-                  >
-                    {dashboard.accountStatus}
-                  </span>
-                </div>
+              <div className="relative z-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="text-xs font-bold tracking-widest text-emerald-100 uppercase">
+                      Available Balance
+                    </span>
+                    <span
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold tracking-wide ${
+                        dashboard.accountStatus === 'ACTIVE'
+                          ? 'border-emerald-200/50 bg-white/15 text-emerald-50'
+                          : 'border-red-300/70 bg-red-950/70 text-red-100'
+                      }`}
+                    >
+                      {dashboard.accountStatus}
+                    </span>
+                  </div>
 
-                <p className="text-4xl font-black tracking-tight text-white tabular-nums sm:text-5xl">
-                  {formatPhp(dashboard.balance)}
-                </p>
+                  <p className="text-3xl font-black tracking-tight text-white tabular-nums sm:text-4xl">
+                    {formatPhp(dashboard.balance)}
+                  </p>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-emerald-100">Mobile / Account No.</span>
-                  <button
-                    type="button"
-                    onClick={handleCopyAccount}
-                    aria-label={`Copy account number ${dashboard.accountNumber}`}
-                    className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3.5 font-mono text-xs font-bold text-white backdrop-blur-xs transition-colors hover:bg-white/22 sm:text-sm tabular-nums"
-                  >
-                    <span>{dashboard.accountNumber}</span>
-                    {copiedAccount ? (
-                      <Check className="h-3.5 w-3.5 text-accent-bright" aria-hidden="true" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5 text-emerald-100" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-emerald-100">Mobile / Account No.</span>
+                    <button
+                      type="button"
+                      onClick={handleCopyAccount}
+                      aria-label={`Copy account number ${dashboard.accountNumber}`}
+                      className="inline-flex min-h-[34px] items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3 font-mono text-xs font-bold text-white backdrop-blur-xs transition-colors hover:bg-white/22 sm:text-sm tabular-nums"
+                    >
+                      <span>{dashboard.accountNumber}</span>
+                      {copiedAccount ? (
+                        <Check className="h-3.5 w-3.5 text-accent-bright" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5 text-emerald-100" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
 
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Link
-                    to="/cash-in"
-                    className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-brand shadow-sm transition-all hover:bg-emerald-50"
-                  >
-                    <PlusCircle className="h-4 w-4" aria-hidden="true" />
-                    <span>Cash In</span>
-                  </Link>
-                  <Link
-                    to="/transfer"
-                    className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-white/30 bg-white/12 px-5 text-sm font-bold text-white backdrop-blur-xs transition-all hover:bg-white/22"
-                  >
-                    <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
-                    <span>Transfer</span>
-                  </Link>
-                </div>
-              </div>
-
-              <div className="hidden shrink-0 items-center justify-center md:flex">
-                <div className="relative flex h-32 w-32 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25 backdrop-blur-xs lg:h-36 lg:w-36">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-2 rounded-full border border-dashed border-amber-200/45"
-                  />
-                  <BaryaAvatar size="xl" ring="glass" alt="Barya guarding your peso vault" />
+                  <div className="flex flex-wrap gap-2.5 pt-1.5">
+                    <Link
+                      to="/cash-in"
+                      className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-brand shadow-sm transition-all hover:bg-emerald-50"
+                    >
+                      <PlusCircle className="h-4 w-4" aria-hidden="true" />
+                      <span>Cash In</span>
+                    </Link>
+                    <Link
+                      to="/transfer"
+                      className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-full border border-white/30 bg-white/12 px-4 text-sm font-bold text-white backdrop-blur-xs transition-all hover:bg-white/22"
+                    >
+                      <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                      <span>Transfer</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
+          </div>
 
           {/* Quick Actions Pill Strip (inspired by MochiBot action bar) */}
           <nav aria-label="Quick banking actions" className="grid grid-cols-2 gap-3 sm:grid-cols-4">

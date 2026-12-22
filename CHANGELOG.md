@@ -15,6 +15,18 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.6.0] - 2026-12-22
+
+### Added
+- **Transparent animated Barya WebPs (no background):** Converted the user's running and wave/wink MP4 clips using neural background matting into crisp alpha-transparent animated WebPs (`barya-run.webp` & `barya-wave-wink.webp`).
+- **Dashboard balance runner:** Added `BaryaBalanceRunner` right above the emerald balance card on `/dashboard`, smoothly running back and forth and flipping direction at each edge.
+
+### Changed
+- **Wave & wink animation on auth pages:** Replaced the login/register/admin-login hero Barya with the new transparent animated `barya-wave-wink.webp`.
+- **Compact UI scale across every page:** Adjusted root typography scaling (`13.5px` mobile / `14px` desktop) plus tighter Balance hero card, bottom navigation, and layout spacing for a sleeker, better-proportioned look on both mobile and desktop.
+
+---
+
 ## [1.5.1] - 2026-12-22
 
 ### Changed
