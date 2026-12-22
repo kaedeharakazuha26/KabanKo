@@ -383,7 +383,7 @@ export function AdminLayout() {
       {/* Mobile Floating Pill Bottom Navigation Dock */}
       <nav
         aria-label="Admin mobile navigation"
-        className="fixed inset-x-3 bottom-3 z-30 rounded-full border border-emerald-200/80 bg-white/92 p-1.5 shadow-xl shadow-emerald-950/15 backdrop-blur-md md:hidden"
+        className="fixed inset-x-3 bottom-3 z-30 rounded-full border border-[#e6e6e2] bg-[#ecece9]/95 p-1.5 shadow-xl shadow-black/12 backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/95 md:hidden"
       >
         <ul className="grid grid-cols-4 gap-0.5">
           {ADMIN_NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
@@ -394,7 +394,7 @@ export function AdminLayout() {
                 className={({ isActive }) =>
                   `relative flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold transition-all ${
                     isActive
-                      ? 'bg-[#0d1412] font-bold text-[#8ef5b0] shadow-xs dark:bg-[#4ade80] dark:text-[#071a11]'
+                      ? 'bg-[#0c3b1f] font-bold text-[#a4e3b1] shadow-xs dark:bg-[#72cc8a] dark:text-[#0a0a0a]'
                       : 'text-ink-muted hover:text-ink'
                   }`
                 }

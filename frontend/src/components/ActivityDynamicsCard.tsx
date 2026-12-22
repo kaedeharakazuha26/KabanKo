@@ -201,8 +201,8 @@ export function ActivityDynamicsCard({
                     }}
                     className={`animate-bar-rise w-full max-w-[44px] rounded-t-2xl rounded-b-lg transition-all duration-300 ${
                       isSelected
-                        ? 'bg-[#0d1412] shadow-lg shadow-emerald-950/25 ring-2 ring-white/50'
-                        : 'mint-bar-striped bg-white/45 group-hover:bg-[#0d1412]/25'
+                        ? 'bg-[#171717] shadow-lg shadow-black/25 ring-2 ring-white/40'
+                        : 'mint-bar-striped bg-white/30 group-hover:bg-[#171717]/25'
                     }`}
                   />
                   <span

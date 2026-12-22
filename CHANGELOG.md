@@ -15,6 +15,13 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.8.1] - 2026-12-22
+
+### Changed
+- **Exact reference reel color palette:** Sampled exact hex colors directly from the uploaded reel and shifted both light and dark modes away from teal-emerald to true charcoal obsidian (`#0a0a0a` / `#171717`), clean off-white canvas (`#f7f7f5` / `#ffffff`), botanical leaf green (`#65c884` / `#72cc8a` / `#a4e3b1` / `#427a4e` / `#0c3b1f`), and sunlit coin gold (`#f1dc59`).
+
+---
+
 ## [1.8.0] - 2026-12-22
 
 ### Changed

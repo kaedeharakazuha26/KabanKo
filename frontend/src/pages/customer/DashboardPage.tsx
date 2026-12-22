@@ -202,11 +202,11 @@ export function DashboardPage() {
           >
             <span
               aria-hidden="true"
-              className="animate-hero-glow pointer-events-none absolute -top-14 -right-10 h-56 w-56 rounded-full bg-[#4ade80]/20 blur-3xl"
+              className="animate-hero-glow pointer-events-none absolute -top-14 -right-10 h-56 w-56 rounded-full bg-[#427a4e]/35 blur-3xl"
             />
             <span
               aria-hidden="true"
-              className="animate-hero-glow pointer-events-none absolute -bottom-16 left-1/4 h-44 w-44 rounded-full bg-teal-400/15 blur-3xl"
+              className="animate-hero-glow pointer-events-none absolute -bottom-16 left-1/4 h-44 w-44 rounded-full bg-[#65c884]/20 blur-3xl"
             />
 
             <div className="relative z-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
@@ -219,14 +219,14 @@ export function DashboardPage() {
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-wide ${
                       dashboard.accountStatus === 'ACTIVE'
-                        ? 'border-[#4ade80]/40 bg-[#4ade80]/15 text-[#bbf7d0]'
+                        ? 'border-[#72cc8a]/40 bg-[#0c3b1f]/70 text-[#a4e3b1]'
                         : 'border-red-300/60 bg-red-950/70 text-red-100'
                     }`}
                   >
                     <span
                       aria-hidden="true"
                       className={`h-1.5 w-1.5 rounded-full ${
-                        dashboard.accountStatus === 'ACTIVE' ? 'bg-[#4ade80]' : 'bg-red-400'
+                        dashboard.accountStatus === 'ACTIVE' ? 'bg-[#72cc8a]' : 'bg-red-400'
                       }`}
                     />
                     {dashboard.accountStatus}
@@ -267,7 +267,7 @@ export function DashboardPage() {
                     >
                       <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
-                    <span className="min-w-[68px] px-1 text-center text-[10px] font-bold text-[#8ef5b0]">
+                    <span className="min-w-[68px] px-1 text-center text-[10px] font-bold text-[#a4e3b1]">
                       {activeSlide.pill}
                     </span>
                     <button
@@ -286,7 +286,7 @@ export function DashboardPage() {
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Link
                     to="/cash-in"
-                    className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-full bg-[#4ade80] px-4 text-xs font-extrabold text-[#0b1f16] shadow-sm transition-all hover:bg-[#6ee7a0]"
+                    className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#72cc8a] to-[#a4e3b1] px-4 text-xs font-extrabold text-[#0a0a0a] shadow-sm transition-all hover:from-[#65c884] hover:to-[#87d89a]"
                   >
                     <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Cash In</span>
@@ -301,22 +301,22 @@ export function DashboardPage() {
                 </div>
               </div>
 
-              {/* Right Vault Medallion with Floating Gold Peso Coins (matches reel's visual accent) */}
+              {/* Right Vault Medallion with Floating #f1dc59 Gold Peso Coins */}
               <div className="hidden shrink-0 items-center justify-center md:flex">
-                <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-white/8 ring-1 ring-[#4ade80]/30 backdrop-blur-xs lg:h-32 lg:w-32">
+                <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-white/8 ring-1 ring-[#72cc8a]/35 backdrop-blur-xs lg:h-32 lg:w-32">
                   <span
                     aria-hidden="true"
-                    className="animate-barya-orbit pointer-events-none absolute -inset-2 rounded-full border border-dashed border-[#4ade80]/40"
+                    className="animate-barya-orbit pointer-events-none absolute -inset-2 rounded-full border border-dashed border-[#72cc8a]/40"
                   />
                   <span
                     aria-hidden="true"
-                    className="animate-float-coin absolute -top-2 -right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-xs font-black text-amber-950 shadow-md ring-2 ring-[#0d1412]"
+                    className="animate-float-coin absolute -top-2 -right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f1dc59] text-xs font-black text-[#0a0a0a] shadow-md ring-2 ring-[#0a0a0a]"
                   >
                     ₱
                   </span>
                   <span
                     aria-hidden="true"
-                    className="animate-barya-sparkle-delayed absolute -bottom-1 -left-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#4ade80] text-[10px] font-black text-[#0d1412] shadow-sm"
+                    className="animate-barya-sparkle-delayed absolute -bottom-1 -left-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#f1dc59] text-[10px] font-black text-[#0a0a0a] shadow-sm"
                   >
                     ✦
                   </span>
@@ -335,7 +335,7 @@ export function DashboardPage() {
               to="/cash-in"
               className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-all hover:-translate-y-0.5"
             >
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#22c55e] text-[#071a11] shadow-md shadow-emerald-500/25 transition-transform duration-200 group-hover:scale-108">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#a4e3b1] to-[#65c884] text-[#0a0a0a] shadow-md shadow-[#0c3b1f]/20 transition-transform duration-200 group-hover:scale-108">
                 <PlusCircle className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="text-[11px] font-bold text-ink">Top up</span>
@@ -345,7 +345,7 @@ export function DashboardPage() {
               to="/transfer"
               className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-all hover:-translate-y-0.5"
             >
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#0d1412] text-white shadow-sm transition-transform duration-200 group-hover:scale-108 dark:bg-emerald-900/70 dark:text-[#8ef5b0] dark:ring-1 dark:ring-emerald-400/25">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#171717] text-white shadow-sm transition-transform duration-200 group-hover:scale-108 dark:bg-[#232323] dark:text-[#a4e3b1] dark:ring-1 dark:ring-white/10">
                 <ArrowLeftRight className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="text-[11px] font-bold text-ink">Send funds</span>
@@ -355,7 +355,7 @@ export function DashboardPage() {
               to="/transactions"
               className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-all hover:-translate-y-0.5"
             >
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#0d1412] text-white shadow-sm transition-transform duration-200 group-hover:scale-108 dark:bg-emerald-900/70 dark:text-[#8ef5b0] dark:ring-1 dark:ring-emerald-400/25">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#171717] text-white shadow-sm transition-transform duration-200 group-hover:scale-108 dark:bg-[#232323] dark:text-[#a4e3b1] dark:ring-1 dark:ring-white/10">
                 <History className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="text-[11px] font-bold text-ink">Ledger</span>
@@ -365,7 +365,7 @@ export function DashboardPage() {
               to="/settings"
               className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-all hover:-translate-y-0.5"
             >
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#0d1412] text-white shadow-sm transition-transform duration-200 group-hover:scale-108 dark:bg-emerald-900/70 dark:text-[#8ef5b0] dark:ring-1 dark:ring-emerald-400/25">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#171717] text-white shadow-sm transition-transform duration-200 group-hover:scale-108 dark:bg-[#232323] dark:text-[#a4e3b1] dark:ring-1 dark:ring-white/10">
                 <Settings className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="text-[11px] font-bold text-ink">Settings</span>
