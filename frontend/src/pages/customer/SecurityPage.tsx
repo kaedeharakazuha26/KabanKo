@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   Check,
   Eye,
   EyeOff,
+  LifeBuoy,
   Loader2,
   Lock,
   LogOut,
   Shield,
   ShieldCheck,
   Sparkles,
+  UserCog,
+  type LucideIcon,
 } from 'lucide-react';
 import { ReportProblemSection } from '../../components/ReportProblemSection';
 import { AVATAR_OPTIONS, UserAvatar } from '../../components/UserAvatar';
@@ -61,10 +64,43 @@ const EVENT_BADGES: Record<SecurityEventType, { label: string; className: string
   },
 };
 
+type SettingsTab = 'account' | 'report' | 'logs';
+
+const SETTINGS_TABS: { id: SettingsTab; label: string; icon: LucideIcon }[] = [
+  { id: 'account', label: 'Account Settings', icon: UserCog },
+  { id: 'report', label: 'Report Issue', icon: LifeBuoy },
+  { id: 'logs', label: 'Security Activity Logs', icon: Shield },
+];
+
+function parseSettingsTab(value: string | null): SettingsTab {
+  if (value === 'report' || value === 'logs') {
+    return value;
+  }
+  return 'account';
+}
+
 export function SecurityPage() {
   const { user, logout, updateToken, updateUser } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = parseSettingsTab(searchParams.get('tab'));
+
+  const handleTabChange = (nextTab: SettingsTab) => {
+    if (nextTab === activeTab) return;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (nextTab === 'account') {
+          next.delete('tab');
+        } else {
+          next.set('tab', nextTab);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  };
 
   const [selectedAvatar, setSelectedAvatar] = useState<string>(user?.avatarId ?? 'sprout');
   const [savingAvatar, setSavingAvatar] = useState(false);
@@ -124,8 +160,10 @@ export function SecurityPage() {
   }, []);
 
   useEffect(() => {
-    void loadLogs();
-  }, [loadLogs]);
+    if (activeTab === 'logs') {
+      void loadLogs();
+    }
+  }, [activeTab, loadLogs]);
 
   const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -214,8 +252,47 @@ export function SecurityPage() {
         </button>
       </header>
 
-      {/* Profile Picture Picker Card */}
-      <section aria-label="Profile picture" className="card-soft-solid rounded-3xl p-6">
+      {/* Settings Tabs */}
+      <div
+        role="tablist"
+        aria-label="Settings sections"
+        className="card-soft-solid flex flex-wrap gap-2 rounded-2xl p-1.5"
+      >
+        {SETTINGS_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const isSelected = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              id={`settings-tab-${tab.id}`}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-controls={`settings-panel-${tab.id}`}
+              onClick={() => handleTabChange(tab.id)}
+              className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold whitespace-nowrap transition-all sm:flex-initial ${
+                isSelected
+                  ? 'btn-kabanko-gradient text-white shadow-xs'
+                  : 'text-ink-secondary hover:bg-emerald-50/80 hover:text-ink'
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab Panel: Account Settings */}
+      {activeTab === 'account' ? (
+        <div
+          id="settings-panel-account"
+          role="tabpanel"
+          aria-labelledby="settings-tab-account"
+          className="space-y-6"
+        >
+          {/* Profile Picture Picker Card */}
+          <section aria-label="Profile picture" className="card-soft-solid rounded-3xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <UserAvatar
@@ -518,15 +595,31 @@ export function SecurityPage() {
           </form>
         </section>
       </div>
+        </div>
+      ) : null}
 
-      {/* Help & Report a Problem */}
-      <ReportProblemSection />
+      {/* Tab Panel: Report Issue */}
+      {activeTab === 'report' ? (
+        <div
+          id="settings-panel-report"
+          role="tabpanel"
+          aria-labelledby="settings-tab-report"
+        >
+          <ReportProblemSection />
+        </div>
+      ) : null}
 
-      {/* Security Activity Logs */}
-      <section
-        aria-label="Security activity logs"
-        className="card-soft-solid overflow-hidden rounded-3xl"
-      >
+      {/* Tab Panel: Security Activity Logs */}
+      {activeTab === 'logs' ? (
+        <div
+          id="settings-panel-logs"
+          role="tabpanel"
+          aria-labelledby="settings-tab-logs"
+        >
+          <section
+            aria-label="Security activity logs"
+            className="card-soft-solid overflow-hidden rounded-3xl"
+          >
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <Shield className="h-5 w-5 text-brand" aria-hidden="true" />
@@ -648,7 +741,9 @@ export function SecurityPage() {
             </ul>
           </>
         )}
-      </section>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }

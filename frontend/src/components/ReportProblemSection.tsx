@@ -96,9 +96,9 @@ const PROBLEM_PRESETS: ProblemPreset[] = [
     transactionRelated: true,
     instantTitle: 'Lock your kaban first',
     instantAnswer:
-      'If you spot a movement or login you did not make, change your password right above immediately. Updating your password automatically invalidates all other active tokens while keeping this session open.',
+      'If you spot a movement or login you did not make, change your password in the Account Settings tab immediately. Updating your password automatically invalidates all other active tokens while keeping this session open.',
     checklist: [
-      'Update your password in the Change Password card above and inspect Security Activity Logs.',
+      'Update your password in the Account Settings tab and inspect Security Activity Logs.',
       'Attach the suspicious TXN reference below so an admin can investigate and reverse if eligible.',
       'Note any unfamiliar IP addresses or timestamps from your Security Activity Logs.',
     ],

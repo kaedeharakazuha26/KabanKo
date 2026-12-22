@@ -567,6 +567,20 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
 
     renderCustomerApp(['/security']);
 
+    // Default tab is Account Settings: security logs & report issue are separated into their own tabs.
+    expect(await screen.findByRole('tab', { name: /account settings/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.queryByRole('region', { name: /report a problem/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /security activity logs/i })).not.toBeInTheDocument();
+
+    // Switch to Security Activity Logs tab to inspect logs.
+    await user.click(screen.getByRole('tab', { name: /security activity logs/i }));
+    expect(screen.getByRole('tab', { name: /security activity logs/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     expect((await screen.findAllByText('Signed in from web portal')).length).toBeGreaterThanOrEqual(
       1,
     );
@@ -575,6 +589,9 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
       screen.getAllByText(formatManilaDateTime('2026-12-21T02:30:00Z')).length,
     ).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('127.0.0.1').length).toBeGreaterThanOrEqual(1);
+
+    // Switch back to Account Settings tab to change password.
+    await user.click(screen.getByRole('tab', { name: /account settings/i }));
     expect(screen.getAllByText('ACTIVE').length).toBeGreaterThanOrEqual(1);
 
     await user.type(screen.getByLabelText(/^current password$/i), 'OldPass@123');
@@ -825,7 +842,15 @@ describe('Task 6: Frontend Customer Banking Portal', () => {
     renderCustomerApp(['/settings']);
 
     expect(await screen.findByRole('heading', { name: /^settings$/i })).toBeInTheDocument();
-    const reportSection = screen.getByRole('region', { name: /report a problem/i });
+    expect(screen.queryByRole('region', { name: /report a problem/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /report issue/i }));
+    expect(screen.getByRole('tab', { name: /report issue/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.queryByRole('region', { name: /change password/i })).not.toBeInTheDocument();
+    const reportSection = await screen.findByRole('region', { name: /report a problem/i });
 
     // Click preset card and verify instant ready-made answer appears
     await user.click(
