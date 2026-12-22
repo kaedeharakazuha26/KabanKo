@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import { BaryaHero } from './BaryaMascot';
 import { Logo } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 import { COPY } from '../lib/copy';
 import { APP_VERSION_LABEL } from '../lib/version';
 
@@ -49,6 +50,7 @@ export function AuthShell({
           <span className="rounded-full border border-emerald-200/80 bg-white/85 px-2.5 py-1 font-mono text-[11px] font-bold text-brand shadow-xs tabular-nums">
             {APP_VERSION_LABEL}
           </span>
+          <ThemeToggle compact />
         </div>
       </header>
 

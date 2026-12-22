@@ -9,15 +9,18 @@ import {
   Loader2,
   Lock,
   LogOut,
+  Moon,
   Shield,
   ShieldCheck,
   Sparkles,
+  Sun,
   UserCog,
   type LucideIcon,
 } from 'lucide-react';
 import { ReportProblemSection } from '../../components/ReportProblemSection';
 import { AVATAR_OPTIONS, UserAvatar } from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
 import { api, extractApiError } from '../../lib/api';
 import { formatManilaDate, formatManilaDateTime } from '../../lib/format';
@@ -81,6 +84,7 @@ function parseSettingsTab(value: string | null): SettingsTab {
 
 export function SecurityPage() {
   const { user, logout, updateToken, updateUser } = useAuth();
+  const { theme, setTheme } = useTheme();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -291,6 +295,50 @@ export function SecurityPage() {
           aria-labelledby="settings-tab-account"
           className="space-y-6"
         >
+          {/* Appearance (Light / Dark Mode) */}
+          <section aria-label="Appearance" className="card-soft-solid rounded-3xl p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-bold text-ink">Appearance</h2>
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  Switch between light and emerald-obsidian dark mode. Saved on this device.
+                </p>
+              </div>
+              <div
+                role="group"
+                aria-label="Theme mode"
+                className="inline-flex rounded-2xl border border-emerald-200/75 bg-emerald-50/70 p-1"
+              >
+                <button
+                  type="button"
+                  onClick={() => setTheme('light')}
+                  aria-pressed={theme === 'light'}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all ${
+                    theme === 'light'
+                      ? 'bg-white text-brand shadow-xs'
+                      : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Light</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTheme('dark')}
+                  aria-pressed={theme === 'dark'}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all ${
+                    theme === 'dark'
+                      ? 'btn-kabanko-gradient text-white shadow-xs'
+                      : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Dark</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
           {/* Profile Picture Picker Card */}
           <section aria-label="Profile picture" className="card-soft-solid rounded-3xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">

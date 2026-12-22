@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -367,34 +368,26 @@
     }
   }
 
-  /* Smooth back-and-forth runner along the top edge of the Dashboard balance card */
-  @keyframes barya-patrol-pos {
-    0% {
-      left: 0.5rem;
+  /* Smooth back-and-forth runner removed; keep smooth page-enter & ambient glow */
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
     }
-    48% {
-      left: calc(100% - 4.5rem);
-    }
-    50% {
-      left: calc(100% - 4.5rem);
-    }
-    98% {
-      left: 0.5rem;
-    }
-    100% {
-      left: 0.5rem;
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
 
-  @keyframes barya-patrol-flip {
-    0%, 48.5% {
-      transform: scaleX(1);
+  @keyframes hero-glow-drift {
+    0%, 100% {
+      transform: translate(0, 0) scale(1);
+      opacity: 0.72;
     }
-    49.5%, 98.5% {
-      transform: scaleX(-1);
-    }
-    99.5%, 100% {
-      transform: scaleX(1);
+    50% {
+      transform: translate(-12px, 10px) scale(1.08);
+      opacity: 0.95;
     }
   }
 
@@ -406,17 +399,17 @@
     animation: modal-enter 160ms ease-out;
   }
 
+  .animate-page-enter {
+    animation: page-enter 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .animate-hero-glow {
+    animation: hero-glow-drift 8s ease-in-out infinite;
+  }
+
   .animate-barya-wave {
     animation: barya-wave 3.4s ease-in-out infinite;
     transform-origin: center bottom;
-  }
-
-  .animate-barya-patrol-pos {
-    animation: barya-patrol-pos 9.5s linear infinite;
-  }
-
-  .animate-barya-patrol-flip {
-    animation: barya-patrol-flip 9.5s step-end infinite;
   }
 
   .animate-barya-bob {
@@ -457,4 +450,225 @@
   .animate-barya-frame-b {
     display: none;
   }
+}
+
+/* Smooth theme transition */
+html,
+body,
+aside,
+header,
+.card-soft,
+.card-soft-solid {
+  transition: background-color 220ms ease, border-color 220ms ease, color 180ms ease;
+}
+
+/* ============================================================================
+   KabanKo Emerald-Obsidian Dark Mode
+   ============================================================================ */
+html.dark {
+  --color-surface: #071411;
+  --color-surface-card: #0e241e;
+  --color-surface-dark: #040d0b;
+  --color-surface-dark-card: #0b1d18;
+
+  --color-brand: #34d399;
+  --color-brand-hover: #6ee7b7;
+  --color-brand-deep: #ecfdf5;
+  --color-brand-soft: rgba(16, 185, 129, 0.16);
+  --color-brand-border: rgba(52, 211, 153, 0.32);
+
+  --color-gold: #fbbf24;
+  --color-gold-soft: rgba(245, 158, 11, 0.18);
+  --color-gold-border: rgba(251, 191, 36, 0.32);
+
+  --color-ink: #ecfdf5;
+  --color-ink-secondary: #cbe5dc;
+  --color-ink-muted: #8fb5a8;
+  --color-ink-subtle: #6d9688;
+
+  --color-border: rgba(52, 211, 153, 0.18);
+  --color-border-control: rgba(52, 211, 153, 0.32);
+
+  --color-danger: #f87171;
+  --color-danger-hover: #ef4444;
+  --color-danger-bg: rgba(127, 29, 29, 0.32);
+  --color-danger-text: #fecaca;
+  --color-danger-border: rgba(248, 113, 113, 0.42);
+}
+
+html.dark .bg-kabanko-mesh {
+  background-color: #071411;
+  background-image:
+    radial-gradient(at 8% 8%, rgba(16, 185, 129, 0.18) 0px, transparent 48%),
+    radial-gradient(at 92% 10%, rgba(13, 148, 136, 0.16) 0px, transparent 46%),
+    radial-gradient(at 82% 88%, rgba(217, 119, 6, 0.11) 0px, transparent 48%),
+    radial-gradient(at 14% 86%, rgba(6, 95, 70, 0.24) 0px, transparent 45%);
+}
+
+html.dark .bg-kabanko-admin-mesh {
+  background-color: #061210;
+  background-image:
+    radial-gradient(at 6% 6%, rgba(16, 185, 129, 0.14) 0px, transparent 45%),
+    radial-gradient(at 90% 8%, rgba(245, 158, 11, 0.13) 0px, transparent 44%),
+    radial-gradient(at 85% 90%, rgba(13, 148, 136, 0.14) 0px, transparent 48%),
+    radial-gradient(at 18% 88%, rgba(6, 78, 59, 0.26) 0px, transparent 45%);
+}
+
+html.dark .card-soft {
+  background-color: rgba(13, 33, 28, 0.86);
+  border-color: rgba(52, 211, 153, 0.18);
+  box-shadow:
+    0 14px 34px -18px rgba(0, 0, 0, 0.6),
+    0 1px 0 0 rgba(167, 243, 208, 0.06) inset;
+}
+
+html.dark .card-soft-solid {
+  background-color: #0e241e;
+  border-color: rgba(52, 211, 153, 0.18);
+  box-shadow:
+    0 18px 40px -20px rgba(0, 0, 0, 0.68),
+    0 1px 0 0 rgba(167, 243, 208, 0.06) inset;
+}
+
+/* Harmonize crisp light-mode Tailwind surface classes when dark mode is active */
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/92,
+html.dark .bg-white\/90,
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .bg-white\/65,
+html.dark .md\:bg-white\/85,
+html.dark .md\:bg-white\/80,
+html.dark .md\:bg-white\/65 {
+  background-color: rgba(14, 36, 30, 0.92);
+}
+
+/* Keep white hero CTA button high contrast inside the emerald balance card */
+html.dark .hero-kabanko-gradient a.bg-white {
+  background-color: #ffffff;
+  color: #065f46;
+}
+
+html.dark .hero-kabanko-gradient a.bg-white:hover {
+  background-color: #ecfdf5;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/90,
+html.dark .bg-emerald-50\/80,
+html.dark .bg-emerald-50\/75,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/55,
+html.dark .bg-emerald-50\/45,
+html.dark .bg-emerald-50\/35,
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .bg-teal-50,
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/45 {
+  background-color: rgba(16, 185, 129, 0.11);
+}
+
+html.dark .from-emerald-50\/90,
+html.dark .from-emerald-50\/80,
+html.dark .from-emerald-100\/90,
+html.dark .from-amber-50\/90,
+html.dark .from-amber-50\/75 {
+  --tw-gradient-from: rgba(16, 185, 129, 0.16);
+}
+
+html.dark .via-white,
+html.dark .via-teal-50\/90,
+html.dark .via-teal-50\/75,
+html.dark .via-teal-50\/70 {
+  --tw-gradient-via: rgba(14, 36, 30, 0.9);
+}
+
+html.dark .to-white,
+html.dark .to-teal-50\/60,
+html.dark .to-amber-50\/60,
+html.dark .to-amber-50\/50,
+html.dark .to-amber-50\/80,
+html.dark .to-emerald-50\/70,
+html.dark .to-emerald-50\/60 {
+  --tw-gradient-to: rgba(13, 148, 136, 0.12);
+}
+
+html.dark .bg-emerald-100,
+html.dark .bg-teal-100 {
+  background-color: rgba(16, 185, 129, 0.22);
+}
+
+html.dark .border-emerald-100,
+html.dark .border-emerald-100\/90,
+html.dark .border-emerald-100\/80,
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/90,
+html.dark .border-emerald-200\/80,
+html.dark .border-emerald-200\/75,
+html.dark .border-emerald-200\/70,
+html.dark .border-emerald-200\/60,
+html.dark .md\:border-emerald-200\/70,
+html.dark .md\:border-emerald-200\/60,
+html.dark .border-teal-200,
+html.dark .border-amber-200,
+html.dark .border-amber-200\/80,
+html.dark .border-amber-200\/75 {
+  border-color: rgba(52, 211, 153, 0.22);
+}
+
+html.dark .divide-emerald-100\/80 > :not(:last-child),
+html.dark .divide-border > :not(:last-child) {
+  border-color: rgba(52, 211, 153, 0.14);
+}
+
+html.dark .text-emerald-800,
+html.dark .text-teal-800,
+html.dark .text-teal-700 {
+  color: #6ee7b7;
+}
+
+html.dark .text-amber-800,
+html.dark .text-amber-900 {
+  color: #fcd34d;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #091814;
+  color: #ecfdf5;
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #6d9688;
+}
+
+html.dark .hover\:bg-emerald-50:hover,
+html.dark .hover\:bg-emerald-50\/80:hover,
+html.dark .hover\:bg-emerald-50\/70:hover,
+html.dark .hover\:bg-emerald-50\/40:hover,
+html.dark .hover\:bg-emerald-50\/35:hover,
+html.dark .hover\:bg-slate-50\/80:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-emerald-100:hover,
+html.dark .hover\:bg-emerald-100\/70:hover {
+  background-color: rgba(16, 185, 129, 0.18);
+}
+
+html.dark .btn-kabanko-gradient,
+html.dark .btn-kabanko-gold-gradient {
+  color: #ffffff;
+}
+
+html.dark .btn-kabanko-gradient:hover:not(:disabled),
+html.dark .btn-kabanko-gold-gradient:hover:not(:disabled) {
+  color: #ffffff;
+}
+
+html.dark .text-kabanko-gradient {
+  background-image: linear-gradient(95deg, #34d399 0%, #2dd4bf 55%, #fbbf24 100%);
 }

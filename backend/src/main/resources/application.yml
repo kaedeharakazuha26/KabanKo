@@ -19,6 +19,6 @@ server:
   port: ${PORT:8080}
 
 kabanko:
-  version: 1.6.0
+  version: 1.7.0
   timezone: ${APP_TIMEZONE:Asia/Manila}
   currency: PHP

@@ -4,6 +4,7 @@ import { CustomerLayout } from './components/CustomerLayout';
 import { ProtectedRoute, SessionLoadingScreen } from './components/ProtectedRoute';
 import { ToastContainer } from './components/ToastContainer';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminReportsPage } from './pages/admin/AdminReportsPage';
@@ -70,12 +71,14 @@ export function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <ToastProvider>
-          <AppRoutes />
-          <ToastContainer />
-        </ToastProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <AppRoutes />
+            <ToastContainer />
+          </ToastProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

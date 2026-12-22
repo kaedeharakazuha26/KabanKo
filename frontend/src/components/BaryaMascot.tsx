@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import baryaWaveWinkAnim from '../assets/barya-wave-wink.webp';
-import baryaRunAnim from '../assets/barya-run.webp';
 import baryaAvatar from '../assets/barya-avatar.png';
 import baryaAvatarWink from '../assets/barya-avatar-wink.png';
 import { COPY } from '../lib/copy';
@@ -142,26 +141,6 @@ export function BaryaHero({
           />
         </div>
       </button>
-    </div>
-  );
-}
-
-/**
- * Transparent animated Barya running back and forth right above the Balance card.
- */
-export function BaryaBalanceRunner() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none relative -mb-2.5 h-14 w-full overflow-hidden select-none sm:h-16"
-    >
-      <div className="animate-barya-patrol-pos absolute bottom-0 left-[1%] flex h-14 w-14 items-end justify-center sm:h-16 sm:w-16">
-        <img
-          src={baryaRunAnim}
-          alt=""
-          className="animate-barya-patrol-flip h-full w-full object-contain object-bottom drop-shadow-[0_4px_8px_rgba(6,78,59,0.18)]"
-        />
-      </div>
     </div>
   );
 }

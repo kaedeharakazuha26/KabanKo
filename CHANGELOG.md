@@ -15,14 +15,20 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.7.0] - 2026-12-22
+
+### Added
+- **Dark Mode theme:** Added a full emerald-obsidian dark mode palette with zero-FOUC boot persistence (`localStorage`), global `<ThemeToggle />` buttons across Auth, Customer, and Admin headers/sidebars, and an **Appearance** Light/Dark selector inside **Settings → Account Settings**.
+- **Refined UI motion:** Added subtle page entrance transitions (`animate-page-enter`), smooth ambient hero balance glow drift (`animate-hero-glow`), animated Sun/Moon icon transitions, and smooth color transitions when toggling themes.
+
+---
+
 ## [1.6.0] - 2026-12-22
 
 ### Added
-- **Transparent animated Barya WebPs (no background):** Converted the user's running and wave/wink MP4 clips using neural background matting into crisp alpha-transparent animated WebPs (`barya-run.webp` & `barya-wave-wink.webp`).
-- **Dashboard balance runner:** Added `BaryaBalanceRunner` right above the emerald balance card on `/dashboard`, smoothly running back and forth and flipping direction at each edge.
+- **Transparent animated Barya wave & wink (`barya-wave-wink.webp`):** Converted the wave/wink MP4 into a crisp alpha-transparent animated WebP for the auth pages.
 
 ### Changed
-- **Wave & wink animation on auth pages:** Replaced the login/register/admin-login hero Barya with the new transparent animated `barya-wave-wink.webp`.
 - **Compact UI scale across every page:** Adjusted root typography scaling (`13.5px` mobile / `14px` desktop) plus tighter Balance hero card, bottom navigation, and layout spacing for a sleeker, better-proportioned look on both mobile and desktop.
 
 ---
