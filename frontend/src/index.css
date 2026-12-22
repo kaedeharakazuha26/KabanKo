@@ -5,30 +5,33 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
-  --color-brand: #065f46;
-  --color-brand-hover: #047857;
-  --color-brand-deep: #064e3b;
-  --color-brand-soft: #ecfdf5;
-  --color-brand-border: #a7f3d0;
-  --color-accent: #10b981;
-  --color-accent-bright: #34d399;
-  --color-teal: #0d9488;
-  --color-gold: #d97706;
-  --color-gold-soft: #fef3c7;
-  --color-gold-border: #fde68a;
+  /* Exact palette sampled from the user's reference reel:
+     true neutral charcoal (#0a0a0a/#171717) + clean off-white (#f7f7f5/#ffffff)
+     + botanical leaf green (#65c884/#72cc8a/#a4e3b1) + sunlit coin gold (#f1dc59) */
+  --color-brand: #1f6b36;
+  --color-brand-hover: #2c7f45;
+  --color-brand-deep: #0c3b1f;
+  --color-brand-soft: #eaf6ed;
+  --color-brand-border: #a4e3b1;
+  --color-accent: #65c884;
+  --color-accent-bright: #a4e3b1;
+  --color-teal: #427a4e;
+  --color-gold: #f1dc59;
+  --color-gold-soft: #fefae0;
+  --color-gold-border: #f1dc59;
 
-  --color-surface: #f4fbf8;
+  --color-surface: #f7f7f5;
   --color-surface-card: #ffffff;
-  --color-surface-dark: #064e3b;
-  --color-surface-dark-card: #065f46;
+  --color-surface-dark: #0a0a0a;
+  --color-surface-dark-card: #171717;
 
-  --color-ink: #0f2922;
-  --color-ink-secondary: #284b40;
-  --color-ink-muted: #4b6b61;
-  --color-ink-subtle: #647c75;
+  --color-ink: #111111;
+  --color-ink-secondary: #2e322f;
+  --color-ink-muted: #616662;
+  --color-ink-subtle: #838884;
 
-  --color-border: #d9ebe4;
-  --color-border-control: #6b8a80;
+  --color-border: #e6e6e2;
+  --color-border-control: #8b908c;
 
   --color-danger: #b91c1c;
   --color-danger-hover: #991b1b;
@@ -139,33 +142,32 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Soft luminous emerald / mint / teal / warm-gold canvas matching KabanKo's palette */
+/* Clean neutral off-white canvas with soft botanical green hints (matches reel) */
 .bg-kabanko-mesh {
-  background-color: #f6fcf9;
+  background-color: #f7f7f5;
   background-image:
-    radial-gradient(at 8% 8%, rgba(167, 243, 208, 0.52) 0px, transparent 48%),
-    radial-gradient(at 92% 10%, rgba(153, 246, 228, 0.45) 0px, transparent 46%),
-    radial-gradient(at 82% 88%, rgba(254, 243, 199, 0.62) 0px, transparent 48%),
-    radial-gradient(at 14% 86%, rgba(209, 250, 229, 0.5) 0px, transparent 45%);
+    radial-gradient(at 8% 6%, rgba(164, 227, 177, 0.24) 0px, transparent 44%),
+    radial-gradient(at 92% 8%, rgba(241, 220, 89, 0.12) 0px, transparent 40%),
+    radial-gradient(at 86% 90%, rgba(114, 204, 138, 0.18) 0px, transparent 46%),
+    radial-gradient(at 12% 88%, rgba(242, 242, 239, 0.85) 0px, transparent 46%);
   background-attachment: fixed;
 }
 
 .bg-kabanko-admin-mesh {
-  background-color: #f4faf8;
+  background-color: #f7f7f5;
   background-image:
-    radial-gradient(at 6% 6%, rgba(167, 243, 208, 0.45) 0px, transparent 45%),
-    radial-gradient(at 90% 8%, rgba(254, 243, 199, 0.55) 0px, transparent 44%),
-    radial-gradient(at 85% 90%, rgba(153, 246, 228, 0.42) 0px, transparent 48%),
-    radial-gradient(at 18% 88%, rgba(236, 253, 245, 0.72) 0px, transparent 45%);
+    radial-gradient(at 6% 6%, rgba(164, 227, 177, 0.2) 0px, transparent 44%),
+    radial-gradient(at 90% 8%, rgba(241, 220, 89, 0.16) 0px, transparent 42%),
+    radial-gradient(at 85% 90%, rgba(114, 204, 138, 0.16) 0px, transparent 46%);
   background-attachment: fixed;
 }
 
 .hero-kabanko-gradient {
-  background-image: linear-gradient(125deg, #064e3b 0%, #065f46 42%, #0d9488 82%, #10b981 100%);
+  background-image: linear-gradient(135deg, #0a0a0a 0%, #171717 52%, #0c3b1f 100%);
 }
 
 .hero-admin-gradient {
-  background-image: linear-gradient(125deg, #064e3b 0%, #0f5132 38%, #0f766e 76%, #b45309 132%);
+  background-image: linear-gradient(135deg, #0a0a0a 0%, #171717 48%, #427a4e 125%);
 }
 
 /* Vibrant gradient buttons with hover shimmer sweep */
@@ -199,46 +201,47 @@
 }
 
 .btn-kabanko-gradient {
-  background-image: linear-gradient(95deg, #065f46 0%, #0d9488 58%, #047857 100%);
-  box-shadow: 0 10px 24px -10px rgba(6, 95, 70, 0.45);
+  background-image: linear-gradient(95deg, #65c884 0%, #72cc8a 48%, #a4e3b1 100%);
+  color: #0a0a0a;
+  box-shadow: 0 10px 24px -12px rgba(12, 59, 31, 0.35);
 }
 
 .btn-kabanko-gradient:hover:not(:disabled) {
-  background-image: linear-gradient(95deg, #047857 0%, #0f766e 58%, #065f46 100%);
-  box-shadow: 0 14px 28px -10px rgba(6, 95, 70, 0.58);
+  background-image: linear-gradient(95deg, #56be77 0%, #65c884 52%, #87d89a 100%);
+  box-shadow: 0 14px 28px -12px rgba(12, 59, 31, 0.45);
 }
 
 .btn-kabanko-gold-gradient {
-  background-image: linear-gradient(95deg, #065f46 0%, #047857 52%, #b45309 125%);
-  box-shadow: 0 10px 24px -10px rgba(6, 95, 70, 0.42);
+  background-image: linear-gradient(95deg, #0a0a0a 0%, #171717 58%, #0c3b1f 100%);
+  box-shadow: 0 10px 24px -12px rgba(10, 10, 10, 0.42);
 }
 
 .btn-kabanko-gold-gradient:hover:not(:disabled) {
-  background-image: linear-gradient(95deg, #047857 0%, #0f766e 52%, #92400e 125%);
-  box-shadow: 0 14px 28px -10px rgba(6, 95, 70, 0.55);
+  background-image: linear-gradient(95deg, #171717 0%, #262626 55%, #16522d 100%);
+  box-shadow: 0 14px 28px -12px rgba(10, 10, 10, 0.52);
 }
 
 .text-kabanko-gradient {
-  background-image: linear-gradient(95deg, #059669 0%, #0d9488 55%, #d97706 100%);
+  background-image: linear-gradient(95deg, #1f6b36 0%, #65c884 62%, #427a4e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .card-soft {
-  background-color: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(167, 243, 208, 0.55);
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid #e6e6e2;
   box-shadow:
-    0 12px 32px -18px rgba(6, 78, 59, 0.14),
-    0 2px 6px -2px rgba(6, 78, 59, 0.05);
+    0 12px 28px -18px rgba(10, 10, 10, 0.1),
+    0 2px 6px -2px rgba(10, 10, 10, 0.04);
 }
 
 .card-soft-solid {
   background-color: #ffffff;
-  border: 1px solid rgba(167, 243, 208, 0.55);
+  border: 1px solid #e6e6e2;
   box-shadow:
-    0 14px 36px -20px rgba(6, 78, 59, 0.16),
-    0 2px 6px -2px rgba(6, 78, 59, 0.05);
+    0 14px 32px -20px rgba(10, 10, 10, 0.12),
+    0 2px 6px -2px rgba(10, 10, 10, 0.04);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -505,24 +508,24 @@
   }
 }
 
-/* Obsidian-emerald hero card & mint striped dynamics card (matches fintech reference reel) */
+/* Obsidian-black hero card & botanical leaf-green dynamics card (exact reel hex values) */
 .hero-obsidian-gradient {
-  background-color: #0d1412;
+  background-color: #0a0a0a;
   background-image:
-    radial-gradient(at 88% 18%, rgba(74, 222, 128, 0.24) 0px, transparent 52%),
-    radial-gradient(at 15% 88%, rgba(16, 185, 129, 0.16) 0px, transparent 48%),
-    linear-gradient(145deg, #0b1210 0%, #0f1c18 55%, #0c1713 100%);
+    radial-gradient(at 80% 72%, rgba(66, 122, 78, 0.48) 0px, transparent 52%),
+    radial-gradient(at 18% 95%, rgba(12, 59, 31, 0.42) 0px, transparent 48%),
+    linear-gradient(160deg, #0a0a0a 0%, #111111 58%, #0a140d 100%);
 }
 
 .mint-dynamics-card {
-  background-image: linear-gradient(135deg, #c6f9d8 0%, #7ef0aa 58%, #52de8c 100%);
+  background-image: linear-gradient(135deg, #a4e3b1 0%, #72cc8a 52%, #65c884 100%);
 }
 
 .mint-hatch-overlay {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(255, 255, 255, 0.28) 0px,
-    rgba(255, 255, 255, 0.28) 2px,
+    rgba(255, 255, 255, 0.24) 0px,
+    rgba(255, 255, 255, 0.24) 2px,
     transparent 2px,
     transparent 12px
   );
@@ -531,20 +534,20 @@
 .mint-bar-striped {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(13, 20, 18, 0.14) 0px,
-    rgba(13, 20, 18, 0.14) 2px,
+    rgba(10, 10, 10, 0.22) 0px,
+    rgba(10, 10, 10, 0.22) 2px,
     transparent 2px,
     transparent 7px
   );
-  border: 1px solid rgba(13, 20, 18, 0.12);
+  border: 1px solid rgba(10, 10, 10, 0.14);
 }
 
 html.dark .mint-dynamics-card {
-  background-image: linear-gradient(135deg, #9cf5bf 0%, #5ee395 60%, #34d399 100%);
+  background-image: linear-gradient(135deg, #a4e3b1 0%, #72cc8a 56%, #62c07b 100%);
 }
 
 html.dark .hero-obsidian-gradient {
-  border: 1px solid rgba(74, 222, 128, 0.2);
+  border: 1px solid rgba(114, 204, 138, 0.22);
 }
 
 /* Under reduced motion, keep resting frame A visible and hide alternate wink frame */
@@ -565,31 +568,31 @@ header,
 }
 
 /* ============================================================================
-   KabanKo Emerald-Obsidian Dark Mode
+   KabanKo True Charcoal & Leaf-Green Dark Mode (exact reel colors)
    ============================================================================ */
 html.dark {
-  --color-surface: #071411;
-  --color-surface-card: #0e241e;
-  --color-surface-dark: #040d0b;
-  --color-surface-dark-card: #0b1d18;
+  --color-surface: #0a0a0a;
+  --color-surface-card: #151515;
+  --color-surface-dark: #050505;
+  --color-surface-dark-card: #111111;
 
-  --color-brand: #34d399;
-  --color-brand-hover: #6ee7b7;
-  --color-brand-deep: #ecfdf5;
-  --color-brand-soft: rgba(16, 185, 129, 0.16);
-  --color-brand-border: rgba(52, 211, 153, 0.32);
+  --color-brand: #72cc8a;
+  --color-brand-hover: #a4e3b1;
+  --color-brand-deep: #f7f7f5;
+  --color-brand-soft: rgba(114, 204, 138, 0.16);
+  --color-brand-border: rgba(164, 227, 177, 0.28);
 
-  --color-gold: #fbbf24;
-  --color-gold-soft: rgba(245, 158, 11, 0.18);
-  --color-gold-border: rgba(251, 191, 36, 0.32);
+  --color-gold: #f1dc59;
+  --color-gold-soft: rgba(241, 220, 89, 0.16);
+  --color-gold-border: rgba(241, 220, 89, 0.34);
 
-  --color-ink: #ecfdf5;
-  --color-ink-secondary: #cbe5dc;
-  --color-ink-muted: #8fb5a8;
-  --color-ink-subtle: #6d9688;
+  --color-ink: #f7f7f5;
+  --color-ink-secondary: #d7dad7;
+  --color-ink-muted: #9aa09b;
+  --color-ink-subtle: #707671;
 
-  --color-border: rgba(52, 211, 153, 0.18);
-  --color-border-control: rgba(52, 211, 153, 0.32);
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-control: rgba(164, 227, 177, 0.24);
 
   --color-danger: #f87171;
   --color-danger-hover: #ef4444;
@@ -599,37 +602,35 @@ html.dark {
 }
 
 html.dark .bg-kabanko-mesh {
-  background-color: #071411;
+  background-color: #0a0a0a;
   background-image:
-    radial-gradient(at 8% 8%, rgba(16, 185, 129, 0.18) 0px, transparent 48%),
-    radial-gradient(at 92% 10%, rgba(13, 148, 136, 0.16) 0px, transparent 46%),
-    radial-gradient(at 82% 88%, rgba(217, 119, 6, 0.11) 0px, transparent 48%),
-    radial-gradient(at 14% 86%, rgba(6, 95, 70, 0.24) 0px, transparent 45%);
+    radial-gradient(at 8% 8%, rgba(66, 122, 78, 0.22) 0px, transparent 48%),
+    radial-gradient(at 92% 10%, rgba(12, 59, 31, 0.24) 0px, transparent 46%),
+    radial-gradient(at 82% 88%, rgba(241, 220, 89, 0.06) 0px, transparent 48%);
 }
 
 html.dark .bg-kabanko-admin-mesh {
-  background-color: #061210;
+  background-color: #0a0a0a;
   background-image:
-    radial-gradient(at 6% 6%, rgba(16, 185, 129, 0.14) 0px, transparent 45%),
-    radial-gradient(at 90% 8%, rgba(245, 158, 11, 0.13) 0px, transparent 44%),
-    radial-gradient(at 85% 90%, rgba(13, 148, 136, 0.14) 0px, transparent 48%),
-    radial-gradient(at 18% 88%, rgba(6, 78, 59, 0.26) 0px, transparent 45%);
+    radial-gradient(at 6% 6%, rgba(66, 122, 78, 0.2) 0px, transparent 45%),
+    radial-gradient(at 90% 8%, rgba(241, 220, 89, 0.08) 0px, transparent 44%),
+    radial-gradient(at 85% 90%, rgba(12, 59, 31, 0.22) 0px, transparent 48%);
 }
 
 html.dark .card-soft {
-  background-color: rgba(13, 33, 28, 0.86);
-  border-color: rgba(52, 211, 153, 0.18);
+  background-color: rgba(21, 21, 21, 0.9);
+  border-color: rgba(255, 255, 255, 0.09);
   box-shadow:
-    0 14px 34px -18px rgba(0, 0, 0, 0.6),
-    0 1px 0 0 rgba(167, 243, 208, 0.06) inset;
+    0 14px 34px -18px rgba(0, 0, 0, 0.72),
+    0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
 }
 
 html.dark .card-soft-solid {
-  background-color: #0e241e;
-  border-color: rgba(52, 211, 153, 0.18);
+  background-color: #151515;
+  border-color: rgba(255, 255, 255, 0.09);
   box-shadow:
-    0 18px 40px -20px rgba(0, 0, 0, 0.68),
-    0 1px 0 0 rgba(167, 243, 208, 0.06) inset;
+    0 18px 40px -20px rgba(0, 0, 0, 0.78),
+    0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
 }
 
 /* Harmonize crisp light-mode Tailwind surface classes when dark mode is active */
@@ -643,17 +644,17 @@ html.dark .bg-white\/65,
 html.dark .md\:bg-white\/85,
 html.dark .md\:bg-white\/80,
 html.dark .md\:bg-white\/65 {
-  background-color: rgba(14, 36, 30, 0.92);
+  background-color: rgba(23, 23, 23, 0.94);
 }
 
-/* Keep white hero CTA button high contrast inside the emerald balance card */
+/* Keep white hero CTA button high contrast inside the dark hero card */
 html.dark .hero-kabanko-gradient a.bg-white {
   background-color: #ffffff;
-  color: #065f46;
+  color: #0a0a0a;
 }
 
 html.dark .hero-kabanko-gradient a.bg-white:hover {
-  background-color: #ecfdf5;
+  background-color: #f2f2ef;
 }
 
 html.dark .bg-emerald-50,
@@ -669,7 +670,7 @@ html.dark .bg-slate-100,
 html.dark .bg-teal-50,
 html.dark .bg-amber-50,
 html.dark .bg-amber-50\/45 {
-  background-color: rgba(16, 185, 129, 0.11);
+  background-color: rgba(114, 204, 138, 0.11);
 }
 
 html.dark .from-emerald-50\/90,
@@ -677,14 +678,14 @@ html.dark .from-emerald-50\/80,
 html.dark .from-emerald-100\/90,
 html.dark .from-amber-50\/90,
 html.dark .from-amber-50\/75 {
-  --tw-gradient-from: rgba(16, 185, 129, 0.16);
+  --tw-gradient-from: rgba(114, 204, 138, 0.14);
 }
 
 html.dark .via-white,
 html.dark .via-teal-50\/90,
 html.dark .via-teal-50\/75,
 html.dark .via-teal-50\/70 {
-  --tw-gradient-via: rgba(14, 36, 30, 0.9);
+  --tw-gradient-via: rgba(23, 23, 23, 0.92);
 }
 
 html.dark .to-white,
@@ -694,12 +695,12 @@ html.dark .to-amber-50\/50,
 html.dark .to-amber-50\/80,
 html.dark .to-emerald-50\/70,
 html.dark .to-emerald-50\/60 {
-  --tw-gradient-to: rgba(13, 148, 136, 0.12);
+  --tw-gradient-to: rgba(66, 122, 78, 0.12);
 }
 
 html.dark .bg-emerald-100,
 html.dark .bg-teal-100 {
-  background-color: rgba(16, 185, 129, 0.22);
+  background-color: rgba(114, 204, 138, 0.22);
 }
 
 html.dark .border-emerald-100,
@@ -717,36 +718,36 @@ html.dark .border-teal-200,
 html.dark .border-amber-200,
 html.dark .border-amber-200\/80,
 html.dark .border-amber-200\/75 {
-  border-color: rgba(52, 211, 153, 0.22);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 html.dark .divide-emerald-100\/80 > :not(:last-child),
 html.dark .divide-border > :not(:last-child) {
-  border-color: rgba(52, 211, 153, 0.14);
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 html.dark .text-emerald-800,
 html.dark .text-teal-800,
 html.dark .text-teal-700 {
-  color: #6ee7b7;
+  color: #a4e3b1;
 }
 
 html.dark .text-amber-800,
 html.dark .text-amber-900 {
-  color: #fcd34d;
+  color: #f1dc59;
 }
 
 html.dark input:not([type="checkbox"]):not([type="radio"]),
 html.dark select,
 html.dark textarea {
-  background-color: #091814;
-  color: #ecfdf5;
-  border-color: rgba(52, 211, 153, 0.28);
+  background-color: #0e0e0e;
+  color: #f7f7f5;
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #6d9688;
+  color: #707671;
 }
 
 html.dark .hover\:bg-emerald-50:hover,
@@ -758,19 +759,26 @@ html.dark .hover\:bg-slate-50\/80:hover,
 html.dark .hover\:bg-slate-100:hover,
 html.dark .hover\:bg-emerald-100:hover,
 html.dark .hover\:bg-emerald-100\/70:hover {
-  background-color: rgba(16, 185, 129, 0.18);
+  background-color: rgba(114, 204, 138, 0.14);
 }
 
 html.dark .btn-kabanko-gradient,
 html.dark .btn-kabanko-gold-gradient {
+  color: #0a0a0a;
+}
+
+html.dark .btn-kabanko-gold-gradient {
   color: #ffffff;
 }
 
-html.dark .btn-kabanko-gradient:hover:not(:disabled),
+html.dark .btn-kabanko-gradient:hover:not(:disabled) {
+  color: #0a0a0a;
+}
+
 html.dark .btn-kabanko-gold-gradient:hover:not(:disabled) {
   color: #ffffff;
 }
 
 html.dark .text-kabanko-gradient {
-  background-image: linear-gradient(95deg, #34d399 0%, #2dd4bf 55%, #fbbf24 100%);
+  background-image: linear-gradient(95deg, #72cc8a 0%, #a4e3b1 60%, #f1dc59 100%);
 }
