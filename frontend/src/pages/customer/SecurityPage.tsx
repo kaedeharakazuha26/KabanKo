@@ -274,7 +274,7 @@ export function SecurityPage() {
               aria-selected={isSelected}
               aria-controls={`settings-panel-${tab.id}`}
               onClick={() => handleTabChange(tab.id)}
-              className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold whitespace-nowrap transition-all sm:flex-initial ${
+              className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold whitespace-nowrap transition-all sm:min-h-[42px] sm:flex-initial sm:gap-2 sm:px-4 sm:text-sm ${
                 isSelected
                   ? 'btn-kabanko-gradient text-white shadow-xs'
                   : 'text-ink-secondary hover:bg-emerald-50/80 hover:text-ink'
