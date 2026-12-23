@@ -37,12 +37,12 @@ Because *"kaban"* means chest or vault in Filipino, KabanKo treats every simulat
 ```mermaid
 flowchart LR
     User["Browser (Customer / Admin)"] --> Vercel["Vercel (React 19 + Vite SPA)<br/>frontend/ + vercel.json"]
-    Vercel -->|"HTTPS REST + Bearer JWT<br/>(VITE_API_BASE_URL)"| Render["Render (Spring Boot 3 API)<br/>Docker Java 21 + /api/health"]
+    Vercel -->|"HTTPS REST + Bearer JWT<br/>(VITE_API_BASE_URL)"| Render["Render (Spring Boot 3 API)<br/>Docker Java 25 + /api/health"]
     Render -->|"JDBC over IPv4 Pooler<br/>(SSL Required)"| Supabase["Supabase (PostgreSQL)<br/>Flyway V1 Schema"]
 ```
 
 - **Local Dev & Tests:** Use H2 in PostgreSQL compatibility mode (`jdbc:h2:mem:kabanko;MODE=PostgreSQL;...`) so anyone can clone, test, and demo without cloud credentials.
-- **Cloud Production:** Frontend runs on **Vercel**, API runs in a non-root Java 21 Alpine Docker container on **Render**, and persistence lives on **Supabase PostgreSQL**. LAN mode is disabled.
+- **Cloud Production:** Frontend runs on **Vercel**, API runs in a non-root Java 25 Alpine Docker container on **Render**, and persistence lives on **Supabase PostgreSQL**. LAN mode is disabled.
 - **Money Precision:** Zero `float` or `double` anywhere. Every peso is `BigDecimal` (scale 2) in Java and `NUMERIC(19,2)` in SQL.
 - **Cross-Origin Auth:** Stateless HS256 JWT (`Authorization: Bearer <token>`) avoids fragile cross-domain third-party cookies between `*.vercel.app` and `*.onrender.com`. Every authenticated request checks `user.status == ACTIVE` and `claim.ver == user.tokenVersion` for instant revocation on logout, password change, or admin deactivation.
 
@@ -142,18 +142,18 @@ Error responses share a consistent JSON format:
 
 | Layer | Technology |
 | --- | --- |
-| **Backend** | Java 21 LTS, Spring Boot `3.4.13` (Web, Data JPA, Security, Validation), Flyway, JJWT `0.12.6`, Maven Wrapper (`mvnw` / `mvnw.cmd`) |
+| **Backend** | Java 25 LTS, Spring Boot `3.5.16` (Web, Data JPA, Security, Validation), Flyway, JJWT `0.12.6`, Maven Wrapper (`mvnw` / `mvnw.cmd`) |
 | **Database** | PostgreSQL (Supabase in prod), H2 in PostgreSQL compatibility mode (dev/test) |
 | **Frontend** | React `19.3.1`, TypeScript `7.1.2`, Vite `8.4.5`, Tailwind CSS `4.3.5`, React Router `7.18.8`, Axios `1.22.0`, Lucide React `1.94.0` |
 | **Testing** | JUnit 5 / Spring Boot Test (backend), Vitest `5.1.2` + Testing Library (frontend) |
-| **Deployment** | Docker (`eclipse-temurin:21-jdk-alpine` → `21-jre-alpine`), Render, Vercel, Supabase |
+| **Deployment** | Docker (`eclipse-temurin:25-jdk-alpine` → `25-jre-alpine`), Render, Vercel, Supabase |
 
 ---
 
 ## Local Development
 
 ### Prerequisites
-- **Java 21 LTS** (no global Maven required — the Maven Wrapper is bundled)
+- **Java 25 LTS** (no global Maven required — the Maven Wrapper is bundled)
 - **Node.js** & **npm**
 
 The default `dev` profile runs against an in-memory H2 database (PostgreSQL mode) and seeds this **dev-only** administrator account on startup:
@@ -306,7 +306,7 @@ Humor never hides financial facts — every receipt, confirmation modal, and err
 
 ```text
 KaBanko/
-├── backend/                  # Spring Boot 3 API (Java 21, Maven Wrapper, Dockerfile)
+├── backend/                  # Spring Boot 3 API (Java 25, Maven Wrapper, Dockerfile)
 │   ├── src/main/java/com/kabanko/
 │   │   ├── config/           # Timezone config
 │   │   ├── controller/       # REST controllers (Health, Auth, Customer, Admin)
@@ -317,7 +317,7 @@ KaBanko/
 │   │   ├── security/         # Spring Security, HS256 JWT filter & revocation
 │   │   └── service/          # Auth, banking, admin, reference generators, bootstrap
 │   ├── src/main/resources/   # application*.yml & Flyway V1__init_schema.sql
-│   ├── Dockerfile            # Multi-stage Alpine Java 21 non-root build
+│   ├── Dockerfile            # Multi-stage Alpine Java 25 non-root build
 │   ├── .dockerignore
 │   └── .env.example
 ├── frontend/                 # React 19 + TypeScript + Vite + Tailwind CSS 4
