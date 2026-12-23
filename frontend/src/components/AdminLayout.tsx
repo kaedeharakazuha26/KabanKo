@@ -7,18 +7,14 @@ import {
   LayoutDashboard,
   LogOut,
   ReceiptText,
-  Shield,
-  UserPlus,
   Users,
 } from 'lucide-react';
-import { BaryaSaysCard } from './BaryaMascot';
 import { UserAvatar } from './UserAvatar';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../lib/api';
-import { COPY } from '../lib/copy';
 import { formatManilaDateTime } from '../lib/format';
 import { ADMIN_COUNTS_CHANGED_EVENT } from '../lib/reportMeta';
 import { APP_VERSION_LABEL } from '../lib/version';
@@ -33,6 +29,11 @@ const ADMIN_NAV_ITEMS = [
   { to: '/admin/reports', label: 'Reports', icon: Flag, end: false },
 ] as const;
 
+/**
+ * Lucent-inspired Admin workspace layout:
+ * - Desktop: full-width workspace with centered sliding-mint pill top navigation bar.
+ * - Mobile: clean top bar + floating pill bottom dock.
+ */
 export function AdminLayout() {
   const { user, logout } = useAuth();
   const { showToast } = useToast();
@@ -146,108 +147,55 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="bg-kabanko-admin-mesh min-h-screen text-ink md:flex">
-      {/* Desktop Airy KabanKo Admin Sidebar (emerald / teal / warm gold) */}
-      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-68 md:shrink-0 md:flex-col md:border-r md:border-emerald-200/70 md:bg-white/85 md:backdrop-blur-md">
-        <div className="px-5 pt-5 pb-4">
-          <Logo showTagline size="sm" badge="gold" />
-          <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-gold-soft px-3 py-0.5 text-[10px] font-extrabold tracking-wider text-amber-800 uppercase">
-            <Shield className="h-3 w-3" aria-hidden="true" />
-            <span>Vault Admin</span>
-          </div>
-        </div>
-
-        <div className="px-4 pb-3">
-          <BaryaSaysCard message={COPY.baryaAdminSays} variant="admin" />
-        </div>
-
-        <nav aria-label="Admin navigation" className="flex-1 space-y-1.5 overflow-y-auto px-3 py-2">
-          {ADMIN_NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `flex min-h-[44px] items-center justify-between gap-2 rounded-2xl px-4 text-sm transition-all ${
-                  isActive
-                    ? 'bg-gradient-to-r from-emerald-100/90 via-teal-50/90 to-amber-50/80 font-bold text-brand shadow-xs ring-1 ring-emerald-200/80'
-                    : 'font-medium text-ink-secondary hover:bg-emerald-50/70 hover:text-ink'
-                }`
-              }
-            >
-              <span className="flex items-center gap-3">
-                <Icon className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
-                <span>{label}</span>
-              </span>
-              {to === '/admin/reports' && openReportsCount > 0 ? (
-                <span
-                  aria-label={`${openReportsCount} open reports`}
-                  className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-amber-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums"
-                >
-                  {openReportsCount > 99 ? '99+' : openReportsCount}
-                </span>
-              ) : null}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="space-y-3 border-t border-emerald-100/90 p-4">
-          <div className="rounded-2xl border border-amber-200/75 bg-gradient-to-br from-amber-50/75 via-white to-emerald-50/60 p-3">
-            <p className="text-[10px] font-extrabold tracking-wider text-amber-800 uppercase">
-              Vault Status
-            </p>
-            <div className="mt-1.5 flex items-center justify-between text-xs font-semibold text-ink">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-                Asia/Manila
-              </span>
-              <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-brand ring-1 ring-emerald-200/80 tabular-nums">
-                {APP_VERSION_LABEL}
-              </span>
-            </div>
-          </div>
-
-          {user ? (
-            <div className="flex items-center justify-between gap-2 px-1">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <UserAvatar avatarId={user.avatarId} size="sm" alt={`${user.fullName} profile picture`} />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-ink">{user.fullName}</p>
-                  <p className="truncate text-xs text-ink-muted">@{user.username}</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                aria-label="Sign out"
-                title="Sign out"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-white text-ink-secondary transition-colors hover:bg-emerald-50 hover:text-brand"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          ) : null}
-        </div>
-      </aside>
-
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Shared Responsive Header (Mobile top bar + slim Desktop notification bar) */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-emerald-200/60 bg-white/85 px-4 py-3 backdrop-blur-md md:bg-white/65 md:px-8 md:py-2.5 lg:px-10">
-          <div className="flex min-w-0 items-center gap-2 md:hidden">
+    <div className="lucent-admin-shell flex min-h-screen flex-col text-ink">
+      {/* Lucent-Style Top Navigation Bar */}
+      <header className="sticky top-0 z-30 border-b border-emerald-200/60 bg-white/85 backdrop-blur-md dark:border-white/8 dark:bg-[#111916]/88">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
+          {/* Left: Logo + Admin Chip */}
+          <div className="flex min-w-0 items-center gap-2.5">
             <Logo size="sm" badge="gold" />
-            <span className="shrink-0 rounded-full border border-amber-200 bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-amber-800 uppercase">
+            <span className="hidden shrink-0 rounded-full border border-[#2ec7a0]/35 bg-[#2ec7a0]/12 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-[#0f5e48] uppercase dark:text-[#66e0be] sm:inline-flex">
               Admin
+            </span>
+            <span className="hidden font-mono text-[10px] font-bold text-ink-muted tabular-nums lg:inline">
+              {APP_VERSION_LABEL}
             </span>
           </div>
 
-          <div className="hidden items-center gap-2 md:flex">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-            <span className="text-xs font-semibold text-ink-muted">Vault Control Center</span>
-          </div>
+          {/* Center: Desktop Sliding-Pill Navigation (matches Lucent's signature top tabs) */}
+          <nav
+            aria-label="Admin navigation"
+            className="hidden items-center gap-1 rounded-full border border-border bg-[#eef3f0]/80 p-1 dark:border-white/10 dark:bg-[#1a2621]/90 md:flex"
+          >
+            {ADMIN_NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-4 text-xs font-bold whitespace-nowrap transition-all duration-200 ${
+                    isActive
+                      ? 'bg-[#38cba0] text-[#091813] shadow-sm shadow-[#2ec7a0]/30'
+                      : 'text-ink-secondary hover:bg-white/70 hover:text-ink dark:hover:bg-white/8'
+                  }`
+                }
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+                {to === '/admin/reports' && openReportsCount > 0 ? (
+                  <span
+                    aria-label={`${openReportsCount} open reports`}
+                    className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#ff8166] px-1 py-0.5 text-[9px] font-extrabold leading-none text-white tabular-nums"
+                  >
+                    {openReportsCount > 99 ? '99+' : openReportsCount}
+                  </span>
+                ) : null}
+              </NavLink>
+            ))}
+          </nav>
 
+          {/* Right: Bell, Theme Toggle, Admin Avatar & Sign Out */}
           <div className="flex shrink-0 items-center gap-2">
-            <ThemeToggle compact />
             {/* Notification Bell & Popover */}
             <div ref={bellContainerRef} className="relative">
               <button
@@ -267,13 +215,13 @@ export function AdminLayout() {
                 }
                 aria-expanded={bellOpen}
                 aria-haspopup="true"
-                className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-white text-ink-secondary shadow-2xs transition-colors hover:bg-emerald-50 hover:text-brand"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white text-ink-secondary transition-colors hover:border-[#38cba0]/50 hover:text-ink dark:border-white/10 dark:bg-[#1a2621]"
               >
-                <Bell className="h-4.5 w-4.5" aria-hidden="true" />
+                <Bell className="h-4 w-4" aria-hidden="true" />
                 {unreadCount > 0 ? (
                   <span
                     data-testid="notification-badge"
-                    className="absolute -top-1 -right-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-amber-600 px-1 py-0.5 text-[10px] font-extrabold leading-none text-white ring-2 ring-white tabular-nums"
+                    className="absolute -top-0.5 -right-0.5 inline-flex min-w-[17px] items-center justify-center rounded-full bg-[#ff8166] px-1 py-0.5 text-[9px] font-extrabold leading-none text-white ring-2 ring-white dark:ring-[#111916] tabular-nums"
                   >
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
@@ -284,9 +232,9 @@ export function AdminLayout() {
                 <div
                   role="region"
                   aria-label="Admin notifications"
-                  className="animate-modal-enter absolute right-0 mt-2 w-[min(92vw,360px)] overflow-hidden rounded-3xl border border-emerald-200/80 bg-white/95 shadow-xl shadow-emerald-950/12 backdrop-blur-md"
+                  className="animate-modal-enter absolute right-0 mt-2 w-[min(92vw,350px)] overflow-hidden rounded-3xl border border-border bg-white/95 shadow-2xl shadow-black/20 backdrop-blur-md dark:border-white/12 dark:bg-[#1a2621]/95"
                 >
-                  <div className="flex items-center justify-between gap-2 border-b border-emerald-100 px-4 py-3">
+                  <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3 dark:border-white/10">
                     <div>
                       <p className="text-sm font-extrabold text-ink">Notifications</p>
                       <p className="text-[11px] text-ink-muted tabular-nums">
@@ -297,7 +245,7 @@ export function AdminLayout() {
                       type="button"
                       onClick={() => void handleMarkAllRead()}
                       disabled={unreadCount === 0 || markingAll}
-                      className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-emerald-200 bg-brand-soft px-3 text-[11px] font-bold text-brand transition-colors hover:bg-emerald-100 disabled:opacity-50"
+                      className="inline-flex min-h-[30px] items-center gap-1 rounded-full bg-[#38cba0]/18 px-3 text-[11px] font-bold text-[#0f5e48] transition-colors hover:bg-[#38cba0]/30 disabled:opacity-50 dark:text-[#66e0be]"
                     >
                       <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Mark all read</span>
@@ -309,7 +257,7 @@ export function AdminLayout() {
                       No notifications yet. The vault is quiet.
                     </p>
                   ) : (
-                    <ul className="max-h-96 divide-y divide-emerald-100/80 overflow-y-auto">
+                    <ul className="max-h-96 divide-y divide-border overflow-y-auto dark:divide-white/8">
                       {notifications.map((item) => {
                         const isReport = item.type === 'NEW_REPORT';
                         return (
@@ -318,21 +266,21 @@ export function AdminLayout() {
                               type="button"
                               onClick={() => void handleNotificationClick(item)}
                               data-no-lift="true"
-                              className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-emerald-50/70 ${
-                                item.read ? 'bg-white' : 'bg-emerald-50/45'
+                              className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-[#38cba0]/10 ${
+                                item.read ? 'bg-transparent' : 'bg-[#38cba0]/8'
                               }`}
                             >
                               <span
                                 className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                                   isReport
-                                    ? 'bg-gold-soft text-amber-800'
-                                    : 'bg-teal-100 text-teal-800'
+                                    ? 'bg-[#ff8166]/18 text-[#ff8166]'
+                                    : 'bg-[#38cba0]/18 text-[#2ec7a0]'
                                 }`}
                               >
                                 {isReport ? (
                                   <Flag className="h-4 w-4" aria-hidden="true" />
                                 ) : (
-                                  <UserPlus className="h-4 w-4" aria-hidden="true" />
+                                  <Users className="h-4 w-4" aria-hidden="true" />
                                 )}
                               </span>
                               <div className="min-w-0 flex-1">
@@ -343,7 +291,7 @@ export function AdminLayout() {
                                   {!item.read ? (
                                     <span
                                       aria-label="Unread"
-                                      className="h-2 w-2 shrink-0 rounded-full bg-amber-600"
+                                      className="h-2 w-2 shrink-0 rounded-full bg-[#ff8166]"
                                     />
                                   ) : null}
                                 </div>
@@ -364,26 +312,40 @@ export function AdminLayout() {
               ) : null}
             </div>
 
+            <ThemeToggle compact className="rounded-full" />
+
+            {user ? (
+              <div className="hidden items-center gap-2 rounded-full border border-border bg-white py-0.5 pr-2 pl-0.5 dark:border-white/10 dark:bg-[#1a2621] lg:flex">
+                <UserAvatar avatarId={user.avatarId} size="xs" alt={`${user.fullName} avatar`} />
+                <span className="max-w-[110px] truncate text-xs font-bold text-ink">
+                  {user.firstName}
+                </span>
+              </div>
+            ) : null}
+
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-bold text-ink transition-colors hover:bg-emerald-50 md:hidden"
+              aria-label="Sign out"
+              title="Sign out"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-white px-3 text-xs font-bold text-ink transition-colors hover:border-[#ff8166]/45 hover:text-[#d64527] dark:border-white/10 dark:bg-[#1a2621] dark:hover:text-[#ff9c87]"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Sign out</span>
+              <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <main className="animate-page-enter mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 sm:px-6 md:px-7 md:py-6 lg:px-8">
-          <Outlet />
-        </main>
-      </div>
+      {/* Main Content Area — Full Spacious Desktop Canvas */}
+      <main className="animate-page-enter mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:py-6">
+        <Outlet />
+      </main>
 
       {/* Mobile Floating Pill Bottom Navigation Dock */}
       <nav
         aria-label="Admin mobile navigation"
-        className="fixed inset-x-3 bottom-3 z-30 rounded-full border border-[#e6e6e2] bg-[#ecece9]/95 p-1.5 shadow-xl shadow-black/12 backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/95 md:hidden"
+        className="fixed inset-x-3 bottom-3 z-30 rounded-full border border-border bg-white/95 p-1.5 shadow-xl shadow-black/15 backdrop-blur-md dark:border-white/12 dark:bg-[#1a2621]/95 md:hidden"
       >
         <ul className="grid grid-cols-4 gap-0.5">
           {ADMIN_NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
@@ -392,9 +354,9 @@ export function AdminLayout() {
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `relative flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold transition-all ${
+                  `relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold transition-all ${
                     isActive
-                      ? 'bg-[#0c3b1f] font-bold text-[#a4e3b1] shadow-xs dark:bg-[#72cc8a] dark:text-[#0a0a0a]'
+                      ? 'bg-[#38cba0] font-bold text-[#091813] shadow-xs'
                       : 'text-ink-muted hover:text-ink'
                   }`
                 }
@@ -402,7 +364,7 @@ export function AdminLayout() {
                 <span className="relative">
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {to === '/admin/reports' && openReportsCount > 0 ? (
-                    <span className="absolute -top-1.5 -right-2 inline-flex min-w-[15px] items-center justify-center rounded-full bg-amber-600 px-1 text-[9px] font-extrabold leading-tight text-white tabular-nums">
+                    <span className="absolute -top-1.5 -right-2 inline-flex min-w-[15px] items-center justify-center rounded-full bg-[#ff8166] px-1 text-[9px] font-extrabold leading-tight text-white tabular-nums">
                       {openReportsCount > 99 ? '99+' : openReportsCount}
                     </span>
                   ) : null}

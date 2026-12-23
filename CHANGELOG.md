@@ -15,6 +15,18 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.9.0] - 2026-12-23
+
+### Changed
+- **Lucent-inspired Admin Portal (desktop & mobile):**
+  - Replaced the Admin sidebar with a sleek **top sliding-mint pill navigation bar** (`#38cba0`) on desktop + floating pill bottom dock on mobile, giving tables and charts full-width breathing room.
+  - Redesigned `/admin` with a **deep forest-charcoal (`#111916`/`#1a2621`) Bento grid**, compact KPI cards, **stacked seafoam-mint (`#2ec7a0`) & coral (`#ff8166`) volume bar chart**, and **Volume Mix Donut Ring** card (supporting both light & dark modes).
+- **Acre-inspired Customer UI (desktop & mobile):**
+  - Built a responsive **2-column desktop workspace** on `/dashboard` featuring the deep forest-green balance hero (`#0c2e22` → `#0f3729`), live **electric-lime sparkline (`#d9f970`)**, time-range pills (`1W` / `1M` / `3M` / `1Y` / `ALL`), balance hide/show toggle, and interactive **brushed metallic `KabanKoCardDeck`** (`Graphite`, `Evergreen`, `Pearl` skins with EMV chip, masked PH mobile last-4, and frozen overlay when disabled).
+  - Updated Customer desktop sidebar & mobile dock active pills to match the deep-forest + lime palette.
+
+---
+
 ## [1.8.1] - 2026-12-22
 
 ### Changed
