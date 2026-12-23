@@ -318,6 +318,7 @@ export function DashboardPage() {
                     strokeWidth="2.2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
+                    className="animate-sparkline-draw"
                   />
                   {sparkline.last ? (
                     <circle

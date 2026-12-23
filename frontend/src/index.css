@@ -454,6 +454,194 @@
     animation: float-coin 3.6s ease-in-out infinite;
   }
 
+  /* Money-flow checkout animations (Acre Transfer + Glassy Checkout V2) */
+  @keyframes card-float {
+    0%, 100% {
+      transform: translateY(0px) rotate(-1.5deg) scale(1);
+    }
+    50% {
+      transform: translateY(-6px) rotate(1.5deg) scale(1.02);
+    }
+  }
+
+  @keyframes card-settle {
+    0% {
+      transform: scale(0.92) rotate(-2deg);
+      opacity: 0.7;
+    }
+    55% {
+      transform: scale(1.04) rotate(0.8deg);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+    }
+  }
+
+  @keyframes card-shimmer {
+    0% {
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.28) 48%, transparent 72%);
+      transform: translateX(-110%);
+    }
+    100% {
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.28) 48%, transparent 72%);
+      transform: translateX(110%);
+    }
+  }
+
+  @keyframes check-draw {
+    from {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+    }
+    to {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes coin-orbit {
+    0%, 100% {
+      transform: translateY(0px) scale(0.9) rotate(-10deg);
+      opacity: 0.78;
+    }
+    50% {
+      transform: translateY(-14px) scale(1.12) rotate(12deg);
+      opacity: 1;
+    }
+  }
+
+  @keyframes coin-settle {
+    0% {
+      transform: translateY(10px) scale(0.4) rotate(-20deg);
+      opacity: 0;
+    }
+    55% {
+      transform: translateY(-10px) scale(1.08) rotate(8deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-4px) scale(0.92) rotate(0deg);
+      opacity: 0.9;
+    }
+  }
+
+  @keyframes progress-indeterminate {
+    0% {
+      transform: translateX(-45%);
+    }
+    50% {
+      transform: translateX(45%);
+    }
+    100% {
+      transform: translateX(-45%);
+    }
+  }
+
+  /* Global smooth view stagger + chart draws */
+  @keyframes sparkline-draw {
+    from {
+      stroke-dasharray: 520;
+      stroke-dashoffset: 520;
+    }
+    to {
+      stroke-dasharray: 520;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes stagger-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes donut-fade-spin {
+    from {
+      opacity: 0;
+      transform: rotate(-120deg) scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-90deg) scale(1);
+    }
+  }
+
+  .animate-card-float {
+    animation: card-float 2.2s ease-in-out infinite;
+  }
+
+  .animate-card-settle {
+    animation: card-settle 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .animate-card-shimmer {
+    animation: card-shimmer 2.1s ease-in-out infinite;
+  }
+
+  .animate-check-draw {
+    animation: check-draw 520ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-coin-orbit {
+    animation: coin-orbit 1.8s ease-in-out infinite;
+  }
+
+  .animate-coin-settle {
+    animation: coin-settle 680ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .animate-progress-indeterminate {
+    animation: progress-indeterminate 1.4s ease-in-out infinite;
+  }
+
+  .animate-sparkline-draw {
+    animation: sparkline-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-donut-enter {
+    animation: donut-fade-spin 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-stagger-1 {
+    animation: stagger-rise 320ms 40ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-stagger-2 {
+    animation: stagger-rise 340ms 95ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-stagger-3 {
+    animation: stagger-rise 360ms 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-stagger-4 {
+    animation: stagger-rise 380ms 205ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Smooth staggered entrance for main page sections inside Customer & Admin views */
+  main > div > * {
+    animation: stagger-rise 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  main > div > *:nth-child(2) {
+    animation-delay: 55ms;
+  }
+  main > div > *:nth-child(3) {
+    animation-delay: 110ms;
+  }
+  main > div > *:nth-child(4) {
+    animation-delay: 165ms;
+  }
+  main > div > *:nth-child(5) {
+    animation-delay: 220ms;
+  }
+
   .animate-toast-enter {
     animation: toast-enter 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
