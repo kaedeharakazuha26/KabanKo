@@ -15,6 +15,14 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.10.0] - 2026-12-23
+
+### Added
+- **Money-flow animations for Top Up & Send Funds (`TransactionFlowStage.tsx`):** Inspired by the Acre Transfer & Glassy Payment Checkout V2 reference videos — while processing, a warm glowing card floats with sweeping glass shimmer, pulsing security shield/wallet icon, flying gold `₱` coins, and progress track; on completion, it morphs smoothly to evergreen vault green with an animated SVG checkmark stroke draw and celebratory coin settle.
+- **Global view & chart animations:** Added staggered section entrance transitions (`main > div > *`) across all Customer & Admin pages, electric-lime **sparkline stroke-draw** on `/dashboard`, **donut ring sweep** on `/admin`, and smooth motion guards respecting `prefers-reduced-motion`.
+
+---
+
 ## [1.9.0] - 2026-12-23
 
 ### Changed

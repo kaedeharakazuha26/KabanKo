@@ -4,11 +4,11 @@ import {
   AlertCircle,
   ArrowLeft,
   Check,
-  CheckCircle2,
   Copy,
   PlusCircle,
 } from 'lucide-react';
 import { ConfirmModal } from '../../components/ConfirmModal';
+import { TransactionFlowStage } from '../../components/TransactionFlowStage';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api, extractApiError } from '../../lib/api';
@@ -160,16 +160,26 @@ export function CashInPage() {
         </p>
       </header>
 
-      {receipt ? (
+      {submitting && pendingAmount ? (
+        <TransactionFlowStage
+          mode="cashin"
+          phase="processing"
+          amount={pendingAmount.normalizedAmount}
+          accountLast4={user?.accountNumber?.slice(-4) ?? '0000'}
+        />
+      ) : receipt ? (
         <section
           aria-label="Cash in receipt"
-          className="rounded-2xl border border-brand-border bg-surface-card p-6 shadow-sm sm:p-8"
+          className="animate-stagger-1 space-y-5 rounded-3xl border border-brand-border bg-surface-card p-5 shadow-sm sm:p-6"
         >
-          <div className="flex flex-col items-center text-center">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand">
-              <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
-            </span>
-            <h2 className="mt-4 text-xl font-extrabold text-ink">Cash In Complete</h2>
+          <TransactionFlowStage
+            mode="cashin"
+            phase="success"
+            amount={receipt.amount}
+            accountLast4={user?.accountNumber?.slice(-4) ?? '0000'}
+          />
+          <div className="text-center">
+            <h2 className="text-xl font-extrabold text-ink">Cash In Complete</h2>
             <p className="mt-1 text-sm font-medium text-brand">{receipt.wittyMessage}</p>
           </div>
 
