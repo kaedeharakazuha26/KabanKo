@@ -70,9 +70,9 @@ export function CustomerLayout() {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex min-h-[44px] items-center gap-3 rounded-2xl px-4 text-sm transition-all ${
+                `flex min-h-[42px] items-center gap-3 rounded-2xl px-4 text-sm transition-all ${
                   isActive
-                    ? 'bg-gradient-to-r from-emerald-100/90 to-teal-50/90 font-bold text-brand shadow-xs ring-1 ring-emerald-200/70'
+                    ? 'bg-[#0c2e22] font-bold text-[#d9f970] shadow-xs dark:bg-[#d9f970] dark:text-[#0c2e22]'
                     : 'font-medium text-ink-secondary hover:bg-emerald-50/70 hover:text-ink'
                 }`
               }
@@ -182,7 +182,7 @@ export function CustomerLayout() {
                 className={({ isActive }) =>
                   `flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold transition-all ${
                     isActive
-                      ? 'bg-[#0c3b1f] font-bold text-[#a4e3b1] shadow-xs dark:bg-[#72cc8a] dark:text-[#0a0a0a]'
+                      ? 'bg-[#0c2e22] font-bold text-[#d9f970] shadow-xs dark:bg-[#d9f970] dark:text-[#0c2e22]'
                       : 'text-ink-muted hover:text-ink'
                   }`
                 }
