@@ -33,7 +33,7 @@ export function AuthShell({
   return (
     <div
       className={`flex min-h-screen flex-col text-ink ${
-        isAdmin ? 'bg-kabanko-admin-mesh' : 'bg-kabanko-mesh'
+        isAdmin ? 'glass-canvas-admin' : 'glass-canvas-customer'
       }`}
     >
       {/* Top Bar */}
@@ -102,12 +102,12 @@ export function AuthShell({
         </section>
 
         {/* Auth Card Column */}
-        <section className="mt-6 w-full max-w-md lg:mt-0 lg:w-[48%]">
+        <section className="animate-route-enter mt-6 w-full max-w-md lg:mt-0 lg:w-[48%]">
           <div className="card-soft-solid rounded-3xl p-6 sm:p-7">
             {activeTab ? (
               <nav
                 aria-label="Account access"
-                className="mb-5 grid grid-cols-2 rounded-full border border-emerald-100 bg-emerald-50/75 p-1"
+                className="mb-5 grid grid-cols-2 rounded-full border border-white/75 bg-white/45 p-1 backdrop-blur-md dark:border-white/12 dark:bg-white/6"
               >
                 <Link
                   to="/login"

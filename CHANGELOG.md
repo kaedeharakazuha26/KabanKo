@@ -15,6 +15,18 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.11.0] - 2026-12-26
+
+### Added
+- **Floating collapsible glossy glass sidebars:** Both Customer (`CustomerLayout`) and Admin (`AdminLayout`) portals now feature a desktop **collapsible frosted-glass sidebar rail** (`68px` pill ↔ `248px` panel, persisted in `localStorage`) with edge chevron toggle, specular top rim, hover tooltips when collapsed, and live status/report badges.
+- **Site opening splash intro (`SiteOpenIntro.tsx`):** Smooth glossy emerald/lime brand reveal on fresh page load (respects `prefers-reduced-motion`).
+- **Route, tab, and diagonal theme transitions:** Keyed blur-to-sharp transitions (`animate-route-enter`) when switching any Customer or Admin page, smooth `[role="tabpanel"]` fades, and diagonal View Transitions wipe (`::view-transition-new(root)`) when toggling dark/light mode.
+
+### Changed
+- **Glossy frosted glass design branding:** Upgraded card surfaces (`.card-soft`, `.card-soft-solid`, `.lucent-card`), topbars, floating mobile docks, and ambient mesh canvases (`.glass-canvas-customer`, `.glass-canvas-admin`) across Customer, Admin, and Auth pages with true `backdrop-filter` blur, specular edge highlights, and hero gloss overlays in both light and dark modes.
+
+---
+
 ## [1.10.0] - 2026-12-23
 
 ### Added
