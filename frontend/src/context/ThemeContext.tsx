@@ -39,6 +39,25 @@ function applyThemeToDom(theme: Theme) {
   root.style.colorScheme = theme;
 }
 
+function applyThemeWithTransition(next: Theme) {
+  if (typeof document === 'undefined') return;
+  const doc = document as Document & {
+    startViewTransition?: (cb: () => void) => unknown;
+  };
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const isTest = import.meta.env.MODE === 'test';
+
+  if (!isTest && !prefersReduced && typeof doc.startViewTransition === 'function') {
+    doc.startViewTransition(() => {
+      applyThemeToDom(next);
+    });
+  } else {
+    applyThemeToDom(next);
+  }
+}
+
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -46,6 +65,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     applyThemeToDom(theme);
+    // Only sync storage & class on mount/change; transitions fire explicitly from setTheme/toggleTheme.
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -54,11 +74,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   const setTheme = useCallback((next: Theme) => {
+    applyThemeWithTransition(next);
     setThemeState(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setThemeState((prev) => {
+      const next: Theme = prev === 'dark' ? 'light' : 'dark';
+      applyThemeWithTransition(next);
+      return next;
+    });
   }, []);
 
   const value = useMemo<ThemeContextValue>(

@@ -220,7 +220,11 @@ export function DashboardPage() {
               aria-label="Account balance overview"
               className="acre-forest-hero relative overflow-hidden rounded-[2rem] text-white shadow-xl shadow-emerald-950/20"
             >
-              <div className="p-5 pb-3 sm:p-6 sm:pb-4">
+              <span
+                aria-hidden="true"
+                className="hero-gloss pointer-events-none absolute inset-0"
+              />
+              <div className="relative z-10 p-5 pb-3 sm:p-6 sm:pb-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">

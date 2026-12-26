@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AdminLayout } from './components/AdminLayout';
 import { CustomerLayout } from './components/CustomerLayout';
 import { ProtectedRoute, SessionLoadingScreen } from './components/ProtectedRoute';
+import { SiteOpenIntro } from './components/SiteOpenIntro';
 import { ToastContainer } from './components/ToastContainer';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -74,6 +75,7 @@ export default function App() {
       <ThemeProvider>
         <AuthProvider>
           <ToastProvider>
+            <SiteOpenIntro />
             <AppRoutes />
             <ToastContainer />
           </ToastProvider>
