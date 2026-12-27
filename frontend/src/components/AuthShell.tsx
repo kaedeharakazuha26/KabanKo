@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Sparkles, Wallet } from 'lucide-react';
+import { AmbientGlassBackdrop } from './AmbientGlassBackdrop';
 import { BaryaHero } from './BaryaMascot';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
@@ -32,22 +33,24 @@ export function AuthShell({
 
   return (
     <div
-      className={`flex min-h-screen flex-col text-ink ${
+      className={`relative flex min-h-screen flex-col text-ink ${
         isAdmin ? 'glass-canvas-admin' : 'glass-canvas-customer'
       }`}
     >
+      <AmbientGlassBackdrop variant={isAdmin ? 'admin' : 'customer'} />
+
       {/* Top Bar */}
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
+      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
         <Logo showTagline size="sm" badge={isAdmin ? 'gold' : 'mint'} />
 
         <div className="flex items-center gap-2">
           {isAdmin ? (
-            <span className="hidden items-center gap-1.5 rounded-full border border-amber-200/80 bg-white/85 px-3 py-1 text-xs font-semibold text-ink-secondary shadow-xs sm:inline-flex">
+            <span className="glass-pill hidden items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-ink-secondary sm:inline-flex">
               <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
               <span>admin vault</span>
             </span>
           ) : null}
-          <span className="rounded-full border border-emerald-200/80 bg-white/85 px-2.5 py-1 font-mono text-[11px] font-bold text-brand shadow-xs tabular-nums">
+          <span className="glass-pill rounded-full px-2.5 py-1 font-mono text-[11px] font-bold text-brand tabular-nums">
             {APP_VERSION_LABEL}
           </span>
           <ThemeToggle compact />
@@ -55,14 +58,12 @@ export function AuthShell({
       </header>
 
       {/* Main Centered Layout */}
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-5 pt-1 pb-6 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-5 pt-1 pb-6 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
         {/* Mascot Hero Column */}
         <section className="flex w-full max-w-md flex-col items-center text-center lg:w-[46%] lg:items-center">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[11px] font-extrabold tracking-widest uppercase shadow-xs ${
-              isAdmin
-                ? 'border-amber-200 bg-white/90 text-amber-800'
-                : 'border-emerald-200/90 bg-white/90 text-brand'
+            className={`glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-extrabold tracking-widest uppercase ${
+              isAdmin ? 'text-amber-800 dark:text-amber-300' : 'text-brand'
             }`}
           >
             <span
@@ -84,17 +85,17 @@ export function AuthShell({
           </div>
 
           <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink-secondary shadow-xs">
+            <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-ink-secondary">
               <Wallet className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
               <span>PHP ready</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink-secondary shadow-xs">
+            <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-ink-secondary">
               <ShieldCheck className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
               <span>vault locked</span>
             </span>
             {isAdmin ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-white/90 px-3 py-1.5 text-xs font-semibold text-amber-900 shadow-xs">
-                <Sparkles className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+              <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-300">
+                <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                 <span>admin guard</span>
               </span>
             ) : null}

@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import kabankoLogoMark from '../assets/kabanko-logo-mark.png';
+import { AmbientGlassBackdrop } from './AmbientGlassBackdrop';
 import { BaryaSaysCard } from './BaryaMascot';
 import { UserAvatar } from './UserAvatar';
 import { Logo } from './Logo';
@@ -171,9 +172,11 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="glass-canvas-admin flex min-h-screen text-ink">
+    <div className="glass-canvas-admin relative flex min-h-screen text-ink">
+      <AmbientGlassBackdrop variant="admin" />
+
       {/* Desktop Floating Collapsible Glossy Admin Sidebar Rail */}
-      <div className="hidden md:sticky md:top-0 md:z-30 md:flex md:h-screen md:shrink-0 md:p-3.5">
+      <div className="relative z-30 hidden md:sticky md:top-0 md:flex md:h-screen md:shrink-0 md:p-3.5">
         <aside
           aria-label="Admin sidebar"
           className={`glass-sidebar relative flex h-full flex-col transition-[width,border-radius] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -364,7 +367,7 @@ export function AdminLayout() {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         {/* Glossy Utility Top Bar */}
         <header className="glass-topbar sticky top-0 z-20 flex items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2 md:hidden">
