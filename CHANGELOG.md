@@ -15,6 +15,16 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.12.0] - 2026-12-28
+
+### Changed
+- **Enhanced translucent frosted glass UI (`AmbientGlassBackdrop.tsx` & `index.css`):** Deepened the glassmorphism system across Customer, Admin, and Auth portals to closely match the **Glass Sidebar UI** reference — added vivid blurred ambient orbs (including an electric-lime shard behind the floating sidebar rail, seafoam-mint, sunlit gold, and admin coral blooms) so frosted glass genuinely refracts color underneath.
+- **Lowered glass surface opacities & stronger blur:** Refined `.glass-sidebar`, `.glass-topbar`, `.glass-dock`, `.card-soft`, `.card-soft-solid`, and `.lucent-card` with deeper `backdrop-filter: blur(24-30px) saturate(185-200%)`, diagonal specular gloss sheen (`::before`), and luminous rim highlights; added `.glass-pill` helper for translucent badges and chips.
+- **Fixed dark mode glass override:** Removed a duplicate `html.dark .card-soft` / `html.dark .card-soft-solid` block that previously forced dark-mode cards back to solid opaque backgrounds, restoring true smoky frosted glass in dark mode.
+- **Render deployment config:** Added explicit `SPRING_PROFILES_ACTIVE=prod` and `DB_POOL_SIZE=5` entries in `render.yaml` to match `backend/.env.example`.
+
+---
+
 ## [1.11.0] - 2026-12-26
 
 ### Added
