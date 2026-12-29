@@ -34,8 +34,14 @@ export function InstallAppCard({ variant = 'customer' }: InstallAppCardProps) {
                 ? 'Installed on this device in full-screen standalone mode.'
                 : isIosSafari
                   ? 'On iPhone/iPad Safari, tap Share and choose "Add to Home Screen".'
-                  : 'Add KabanKo to your home screen or desktop for quick full-screen access.'}
+                  : 'Open in Chrome (Android) or Edge/Chrome (PC) to install to your home screen & app drawer.'}
             </p>
+            {!isInstalled && !isIosSafari ? (
+              <p className="mt-1 text-[11px] text-ink-subtle">
+                Avoid in-app browsers (Messenger/Facebook). On Android, allow ~10 seconds for the
+                app icon to appear in your app drawer.
+              </p>
+            ) : null}
           </div>
         </div>
 

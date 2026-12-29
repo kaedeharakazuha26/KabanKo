@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Html5Qrcode, type CameraDevice } from 'html5-qrcode';
+import jsQR from 'jsqr';
 import {
   AlertCircle,
   Camera,
@@ -23,6 +23,7 @@ export interface ScanQrModalProps {
 }
 
 type ScanMode = 'camera' | 'upload';
+type FacingMode = 'environment' | 'user';
 
 interface ExtendedTrackCapabilities extends MediaTrackCapabilities {
   focusMode?: string[];
@@ -36,53 +37,51 @@ interface ExtendedConstraintSet extends MediaTrackConstraintSet {
   torch?: boolean;
 }
 
-function getActiveVideoTrack(readerId: string): MediaStreamTrack | null {
-  const video = document.querySelector<HTMLVideoElement>(`#${readerId} video`);
-  const stream = video?.srcObject;
-  if (!(stream instanceof MediaStream)) {
+interface BarcodeDetectorResult {
+  rawValue?: string;
+}
+
+interface BarcodeDetectorInstance {
+  detect: (source: ImageBitmapSource) => Promise<BarcodeDetectorResult[]>;
+}
+
+interface BarcodeDetectorConstructor {
+  new (options?: { formats?: string[] }): BarcodeDetectorInstance;
+}
+
+function getBarcodeDetector(): BarcodeDetectorInstance | null {
+  if (typeof window === 'undefined' || !('BarcodeDetector' in window)) {
     return null;
   }
-  return stream.getVideoTracks()[0] ?? null;
+  try {
+    const Ctor = (window as unknown as { BarcodeDetector: BarcodeDetectorConstructor })
+      .BarcodeDetector;
+    return new Ctor({ formats: ['qr_code'] });
+  } catch {
+    return null;
+  }
 }
 
-function pickPreferredCameraIndex(cameras: CameraDevice[]): number {
-  if (cameras.length <= 1) return 0;
-  // Prefer primary rear camera and skip fixed-focus ultra-wide / macro lenses when labeled.
-  const primaryBack = cameras.findIndex((cam) => {
-    const label = cam.label.toLowerCase();
-    const isBack = label.includes('back') || label.includes('rear') || label.includes('environment');
-    const isSecondary =
-      label.includes('ultra') || label.includes('wide') || label.includes('macro') || label.includes('0.5');
-    return isBack && !isSecondary;
-  });
-  if (primaryBack >= 0) return primaryBack;
-
-  const anyBack = cameras.findIndex((cam) => {
-    const label = cam.label.toLowerCase();
-    return label.includes('back') || label.includes('rear') || label.includes('environment');
-  });
-  return anyBack >= 0 ? anyBack : 0;
-}
+const MAX_DECODE_DIM = 640;
+const SCAN_INTERVAL_MS = 180;
 
 export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
   const titleId = useId();
-  const readerId = `kabanko-qr-reader-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const scannerRef = useRef<Html5Qrcode | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const handledRef = useRef(false);
   const onScannedRef = useRef(onScanned);
   const onCloseRef = useRef(onClose);
 
   const [mode, setMode] = useState<ScanMode>('camera');
+  const [facingMode, setFacingMode] = useState<FacingMode>('environment');
   const [starting, setStarting] = useState(false);
   const [scanningFile, setScanningFile] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Camera enhancements: lens selection, refocus pulse, zoom, torch
-  const [cameras, setCameras] = useState<CameraDevice[]>([]);
-  const [cameraIndex, setCameraIndex] = useState<number>(0);
-  const [focusSupported, setFocusSupported] = useState(false);
   const [focusPulse, setFocusPulse] = useState(false);
   const [zoomRange, setZoomRange] = useState<{ min: number; max: number; step: number } | null>(null);
   const [zoomValue, setZoomValue] = useState(1);
@@ -94,59 +93,68 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
     onCloseRef.current = onClose;
   }, [onScanned, onClose]);
 
-  const stopScanner = async () => {
-    const instance = scannerRef.current;
-    scannerRef.current = null;
-    if (!instance) return;
-    try {
-      if (instance.isScanning) {
-        await instance.stop();
-      }
-      instance.clear();
-    } catch {
-      // Ignore cleanup errors when stream was never active or already stopped.
-    }
-  };
-
-  const applyFocusMode = async (track: MediaStreamTrack, triggerSingleShot = false) => {
-    if (typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') {
-      return false;
-    }
-    try {
-      const caps = track.getCapabilities() as ExtendedTrackCapabilities;
-      const modes = caps.focusMode ?? [];
-      if (triggerSingleShot && modes.includes('single-shot')) {
-        await track.applyConstraints({ advanced: [{ focusMode: 'single-shot' } as ExtendedConstraintSet] });
-        if (modes.includes('continuous')) {
-          window.setTimeout(() => {
-            void track.applyConstraints({ advanced: [{ focusMode: 'continuous' } as ExtendedConstraintSet] }).catch(() => {});
-          }, 500);
+  const stopStream = () => {
+    const stream = streamRef.current;
+    streamRef.current = null;
+    if (stream) {
+      for (const track of stream.getTracks()) {
+        try {
+          track.stop();
+        } catch {
+          // Ignore track stop errors during unmount.
         }
-        return true;
       }
-      if (modes.includes('continuous')) {
-        await track.applyConstraints({ advanced: [{ focusMode: 'continuous' } as ExtendedConstraintSet] });
-        return true;
-      }
-      if (modes.includes('single-shot')) {
-        await track.applyConstraints({ advanced: [{ focusMode: 'single-shot' } as ExtendedConstraintSet] });
-        return true;
-      }
-    } catch {
-      // Browser/device ignored optional focus constraint.
     }
-    return false;
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
   };
 
-  const inspectTrackCapabilities = async (track: MediaStreamTrack) => {
-    if (typeof track.getCapabilities !== 'function') {
+  const getVideoTrack = (): MediaStreamTrack | null =>
+    streamRef.current?.getVideoTracks()[0] ?? null;
+
+  const applyFocusMode = async (track: MediaStreamTrack, singleShot = false) => {
+    if (typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') {
       return;
     }
     try {
       const caps = track.getCapabilities() as ExtendedTrackCapabilities;
       const modes = caps.focusMode ?? [];
-      setFocusSupported(modes.includes('continuous') || modes.includes('single-shot'));
+      if (singleShot && modes.includes('single-shot')) {
+        await track.applyConstraints({
+          advanced: [{ focusMode: 'single-shot' } as ExtendedConstraintSet],
+        });
+        if (modes.includes('continuous')) {
+          window.setTimeout(() => {
+            if (streamRef.current) {
+              void track
+                .applyConstraints({
+                  advanced: [{ focusMode: 'continuous' } as ExtendedConstraintSet],
+                })
+                .catch(() => {});
+            }
+          }, 450);
+        }
+        return;
+      }
+      if (modes.includes('continuous')) {
+        await track.applyConstraints({
+          advanced: [{ focusMode: 'continuous' } as ExtendedConstraintSet],
+        });
+      }
+    } catch {
+      // Optional camera constraint not supported on this device.
+    }
+  };
 
+  const inspectCapabilities = (track: MediaStreamTrack) => {
+    if (typeof track.getCapabilities !== 'function') {
+      setZoomRange(null);
+      setTorchSupported(false);
+      return;
+    }
+    try {
+      const caps = track.getCapabilities() as ExtendedTrackCapabilities;
       if (caps.zoom && caps.zoom.max > caps.zoom.min) {
         const min = caps.zoom.min;
         const max = Math.min(caps.zoom.max, 4);
@@ -156,52 +164,61 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
       } else {
         setZoomRange(null);
       }
-
       setTorchSupported(Boolean(caps.torch));
       setTorchOn(false);
-
-      // Immediately request continuous autofocus for crisp QR scanning.
-      await applyFocusMode(track, false);
+      void applyFocusMode(track, false);
     } catch {
-      // Non-fatal: scanner continues with defaults.
+      setZoomRange(null);
+      setTorchSupported(false);
     }
   };
 
-  const handleRefocus = async () => {
+  const handleDecoded = (rawText: string) => {
+    if (handledRef.current) return;
+    const parsed = parseKabanKoQrPayload(rawText);
+    if (!parsed) {
+      setError('Not a valid KabanKo QR code. Please scan a KabanKo Pay QR.');
+      return;
+    }
+    handledRef.current = true;
+    stopStream();
+    onScannedRef.current(parsed);
+  };
+
+  const handleRefocus = () => {
     setFocusPulse(true);
-    window.setTimeout(() => setFocusPulse(false), 650);
-    const track = getActiveVideoTrack(readerId);
+    window.setTimeout(() => setFocusPulse(false), 600);
+    const track = getVideoTrack();
     if (track) {
-      await applyFocusMode(track, true);
+      void applyFocusMode(track, true);
     }
   };
 
   const handleZoomChange = async (nextZoom: number) => {
     setZoomValue(nextZoom);
-    const track = getActiveVideoTrack(readerId);
+    const track = getVideoTrack();
     if (!track || typeof track.applyConstraints !== 'function') return;
     try {
-      await track.applyConstraints({ advanced: [{ zoom: nextZoom } as ExtendedConstraintSet] });
+      await track.applyConstraints({
+        advanced: [{ zoom: nextZoom } as ExtendedConstraintSet],
+      });
     } catch {
       // Ignore unsupported dynamic zoom update.
     }
   };
 
   const handleToggleTorch = async () => {
-    const track = getActiveVideoTrack(readerId);
+    const track = getVideoTrack();
     if (!track || typeof track.applyConstraints !== 'function') return;
     const next = !torchOn;
     try {
-      await track.applyConstraints({ advanced: [{ torch: next } as ExtendedConstraintSet] });
+      await track.applyConstraints({
+        advanced: [{ torch: next } as ExtendedConstraintSet],
+      });
       setTorchOn(next);
     } catch {
       setTorchSupported(false);
     }
-  };
-
-  const handleSwitchCamera = () => {
-    if (cameras.length <= 1) return;
-    setCameraIndex((prev) => (prev + 1) % cameras.length);
   };
 
   useEffect(() => {
@@ -210,9 +227,7 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
     handledRef.current = false;
     setError(null);
     setMode('camera');
-    setCameras([]);
-    setCameraIndex(0);
-    setFocusSupported(false);
+    setFacingMode('environment');
     setZoomRange(null);
     setTorchSupported(false);
     setTorchOn(false);
@@ -224,7 +239,7 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        void stopScanner();
+        stopStream();
         onCloseRef.current();
       }
     };
@@ -233,48 +248,24 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      void stopScanner();
+      stopStream();
     };
   }, [open]);
 
-  // Discover cameras once per modal open in camera mode
-  useEffect(() => {
-    if (!open || mode !== 'camera') return;
-    let cancelled = false;
-    void Html5Qrcode.getCameras()
-      .then((devices) => {
-        if (cancelled || devices.length === 0) return;
-        setCameras(devices);
-        setCameraIndex(pickPreferredCameraIndex(devices));
-      })
-      .catch(() => {
-        // Fallback to facingMode constraint if camera enumeration is restricted.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, mode]);
-
-  // Start / stop live camera stream whenever modal, mode, or selected camera changes
+  // Single clean getUserMedia stream + throttled native BarcodeDetector / jsQR loop.
   useEffect(() => {
     if (!open || mode !== 'camera') {
-      void stopScanner();
+      stopStream();
       return;
     }
 
     let cancelled = false;
-    const startCamera = async () => {
+    let scanTimer: number | null = null;
+    let inFlight = false;
+
+    const start = async () => {
       setError(null);
       setStarting(true);
-
-      await new Promise((resolve) => window.setTimeout(resolve, 40));
-      if (cancelled) return;
-
-      const element = document.getElementById(readerId);
-      if (!element) {
-        setStarting(false);
-        return;
-      }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setStarting(false);
@@ -283,80 +274,103 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
       }
 
       try {
-        await stopScanner();
-        const instance = new Html5Qrcode(readerId, {
-          verbose: false,
-          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: { ideal: facingMode },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
         });
-        scannerRef.current = instance;
 
-        const selectedDevice = cameras[cameraIndex];
-        const cameraConfig = selectedDevice
-          ? {
-              deviceId: { exact: selectedDevice.id },
-              width: { ideal: 1280 },
-              height: { ideal: 720 },
-            }
-          : {
-              facingMode: 'environment',
-              width: { ideal: 1280 },
-              height: { ideal: 720 },
-            };
-
-        await instance.start(
-          cameraConfig,
-          {
-            fps: 15,
-            qrbox: (viewfinderWidth, viewfinderHeight) => {
-              const size = Math.max(180, Math.min(260, Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.72)));
-              return { width: size, height: size };
-            },
-            videoConstraints: {
-              ...cameraConfig,
-              advanced: [{ focusMode: 'continuous' } as ExtendedConstraintSet],
-            },
-          },
-          (decodedText) => {
-            if (handledRef.current) return;
-            const parsed = parseKabanKoQrPayload(decodedText);
-            if (!parsed) {
-              setError('Not a valid KabanKo QR code. Please scan a KabanKo Pay QR.');
-              return;
-            }
-            handledRef.current = true;
-            void stopScanner().finally(() => {
-              onScannedRef.current(parsed);
-            });
-          },
-          () => {
-            // Frame had no QR code — ignore silently while scanning.
-          },
-        );
-
-        // Apply continuous autofocus + read hardware zoom/torch capabilities.
-        const track = getActiveVideoTrack(readerId);
-        if (track && !cancelled) {
-          await inspectTrackCapabilities(track);
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
         }
+
+        stopStream();
+        streamRef.current = stream;
+
+        const video = videoRef.current;
+        if (!video) {
+          stopStream();
+          return;
+        }
+        video.srcObject = stream;
+        await video.play();
+
+        const track = stream.getVideoTracks()[0];
+        if (track) {
+          inspectCapabilities(track);
+        }
+
+        setStarting(false);
+
+        const detector = getBarcodeDetector();
+        const canvas = canvasRef.current ?? document.createElement('canvas');
+        canvasRef.current = canvas;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        scanTimer = window.setInterval(() => {
+          if (cancelled || handledRef.current || inFlight) return;
+          const v = videoRef.current;
+          if (!v || v.readyState < 2 || v.videoWidth === 0 || v.videoHeight === 0) return;
+
+          inFlight = true;
+          void (async () => {
+            try {
+              // Fast path: hardware-accelerated native BarcodeDetector (Chrome / Edge / Android)
+              if (detector) {
+                const results = await detector.detect(v);
+                const hit = results.find((r) => typeof r.rawValue === 'string' && r.rawValue.trim());
+                if (hit?.rawValue && !cancelled) {
+                  handleDecoded(hit.rawValue);
+                  return;
+                }
+              }
+
+              // Reliable fallback: downscaled canvas frame + lightweight jsQR (Safari / Firefox)
+              if (ctx && !detector) {
+                const scale = Math.min(1, MAX_DECODE_DIM / Math.max(v.videoWidth, v.videoHeight));
+                const w = Math.max(1, Math.round(v.videoWidth * scale));
+                const h = Math.max(1, Math.round(v.videoHeight * scale));
+                if (canvas.width !== w || canvas.height !== h) {
+                  canvas.width = w;
+                  canvas.height = h;
+                }
+                ctx.drawImage(v, 0, 0, w, h);
+                const imageData = ctx.getImageData(0, 0, w, h);
+                const code = jsQR(imageData.data, w, h, { inversionAttempts: 'dontInvert' });
+                if (code?.data && !cancelled) {
+                  handleDecoded(code.data);
+                }
+              }
+            } catch {
+              // Ignore single-frame decode hiccups silently.
+            } finally {
+              inFlight = false;
+            }
+          })();
+        }, SCAN_INTERVAL_MS);
       } catch {
         if (!cancelled) {
-          setError(
-            'Could not access camera (permission denied or no webcam found). Try the Upload Image tab instead.',
-          );
-        }
-      } finally {
-        if (!cancelled) {
           setStarting(false);
+          setError(
+            'Could not access camera (permission denied or unavailable). Try the Upload Image tab instead.',
+          );
         }
       }
     };
 
-    void startCamera();
+    void start();
     return () => {
       cancelled = true;
-      void stopScanner();
+      if (scanTimer !== null) {
+        window.clearInterval(scanTimer);
+      }
+      stopStream();
     };
-  }, [open, mode, readerId, cameras, cameraIndex]);
+  }, [open, mode, facingMode]);
 
   if (!open) {
     return null;
@@ -370,26 +384,62 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
     setError(null);
     setScanningFile(true);
     try {
-      await stopScanner();
-      const reader = new Html5Qrcode(readerId);
-      const decodedText = await reader.scanFile(file, false);
-      reader.clear();
+      const bitmap = await createImageBitmap(file);
+      let decoded: string | null = null;
 
-      const parsed = parseKabanKoQrPayload(decodedText);
+      // Try native BarcodeDetector first
+      const detector = getBarcodeDetector();
+      if (detector) {
+        try {
+          const hits = await detector.detect(bitmap);
+          decoded = hits.find((h) => h.rawValue)?.rawValue ?? null;
+        } catch {
+          decoded = null;
+        }
+      }
+
+      // Fallback: jsQR on downscaled offscreen canvas
+      if (!decoded) {
+        const maxDim = 1024;
+        const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+        const w = Math.max(1, Math.round(bitmap.width * scale));
+        const h = Math.max(1, Math.round(bitmap.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (ctx) {
+          ctx.drawImage(bitmap, 0, 0, w, h);
+          const imageData = ctx.getImageData(0, 0, w, h);
+          const code = jsQR(imageData.data, w, h, { inversionAttempts: 'attemptBoth' });
+          decoded = code?.data ?? null;
+        }
+      }
+
+      bitmap.close?.();
+
+      if (!decoded) {
+        setError('Could not read a QR code from that image. Try a clearer screenshot or PNG.');
+        return;
+      }
+
+      const parsed = parseKabanKoQrPayload(decoded);
       if (!parsed) {
         setError('That image does not contain a valid KabanKo QR code.');
         return;
       }
+
+      stopStream();
       onScanned(parsed);
     } catch {
-      setError('Could not read a QR code from that image. Try a clearer screenshot or PNG.');
+      setError('Could not open that image. Please select a valid PNG or JPG screenshot.');
     } finally {
       setScanningFile(false);
     }
   };
 
   const handleClose = () => {
-    void stopScanner();
+    stopStream();
     onClose();
   };
 
@@ -418,7 +468,7 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
                 Scan KabanKo QR
               </h2>
               <p className="text-xs text-emerald-100/80">
-                Point your camera or upload a saved QR image.
+                Fast native QR scanning or saved image upload.
               </p>
             </div>
           </div>
@@ -488,13 +538,25 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
             </div>
           ) : null}
 
-          {/* Camera Container */}
+          {/* Direct lightweight video viewfinder */}
           <div className={mode === 'camera' ? 'space-y-2.5' : 'hidden'}>
             <div
-              onClick={() => void handleRefocus()}
-              className="relative min-h-[260px] cursor-pointer overflow-hidden rounded-2xl border border-emerald-200/70 bg-black/90"
+              onClick={handleRefocus}
+              className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-2xl border border-emerald-200/70 bg-black"
             >
-              <div id={readerId} className="w-full" />
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                autoPlay
+                className="h-full w-full object-cover"
+              />
+
+              {/* Crisp minimal corner-bracket scan reticle */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-3xl border-2 border-[#d9f970]/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.34)]"
+              />
 
               {focusPulse ? (
                 <span
@@ -506,34 +568,30 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
               {starting ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/75 text-xs font-semibold text-white">
                   <Loader2 className="h-6 w-6 animate-spin text-[#d9f970]" aria-hidden="true" />
-                  <span>Starting camera &amp; autofocus...</span>
+                  <span>Starting camera...</span>
                 </div>
               ) : null}
             </div>
 
-            {/* Camera Controls Row */}
+            {/* Camera controls */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => void handleRefocus()}
-                  title={focusSupported ? 'Tap to refocus lens' : 'Re-apply autofocus'}
+                  onClick={handleRefocus}
                   className="glass-pill inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-[11px] font-bold text-ink hover:border-brand"
                 >
                   <Focus className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
                   <span>Refocus</span>
                 </button>
-
-                {cameras.length > 1 ? (
-                  <button
-                    type="button"
-                    onClick={handleSwitchCamera}
-                    className="glass-pill inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-[11px] font-bold text-ink hover:border-brand"
-                  >
-                    <SwitchCamera className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                    <span>Switch lens</span>
-                  </button>
-                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))}
+                  className="glass-pill inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-[11px] font-bold text-ink hover:border-brand"
+                >
+                  <SwitchCamera className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                  <span>Flip</span>
+                </button>
               </div>
 
               {torchSupported ? (
@@ -577,8 +635,8 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
             ) : null}
 
             <p className="text-center text-[11px] leading-relaxed text-ink-muted">
-              Hold 15&ndash;25 cm away &middot; Tap preview to refocus &middot; If blurry, try{' '}
-              <strong>Switch lens</strong> or <strong>Upload Image</strong>.
+              Hold 15&ndash;25 cm away &middot; Tap preview to refocus &middot; Or use{' '}
+              <strong>Upload Image</strong> for saved screenshots.
             </p>
           </div>
 

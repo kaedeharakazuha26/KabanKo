@@ -15,6 +15,20 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.15.1] - 2026-12-29
+
+### Fixed
+- **QR Scanner crash, lag & double-start race condition (`ScanQrModal.tsx`):**
+  - Replaced `html5-qrcode` (~370 KB heavier, caused double-start race condition between `getCameras()` and `start()` that crashed mobile Chrome WebViews) with a direct single-stream `<video>` + `getUserMedia` loop.
+  - Uses hardware-accelerated native **`BarcodeDetector`** on Android/Chrome/Edge with a lightweight **`jsQR`** (`640px` max, `180ms` throttled) fallback for Safari/Firefox — both live camera and **Upload Image**.
+  - Kept clean **Refocus**, **Flip** camera, **Zoom slider**, and **Torch/Flash** controls with instant `track.stop()` cleanup.
+- **PWA installability & Android WebAPK reliability (`vite.config.ts`, `vercel.json`, `InstallAppCard.tsx`):**
+  - Added explicit `id: '/'`, changed `start_url` from `/dashboard` (which redirected logged-out users to `/login`) to `'/'`, added `prefer_related_applications: false` and `categories: ['finance']`.
+  - Excluded `registerSW.js` and `*.png` explicitly in `vercel.json` rewrites and added cache headers for `/registerSW.js`.
+  - Added guidance note in `InstallAppCard.tsx` reminding users to install from Chrome/Safari (not Messenger/Facebook in-app browsers) and allow ~10s on Android for WebAPK icon creation.
+
+---
+
 ## [1.15.0] - 2026-12-29
 
 ### Added

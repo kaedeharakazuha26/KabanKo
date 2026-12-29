@@ -19,6 +19,7 @@ export default defineConfig({
         'pwa-maskable-512x512.png',
       ],
       manifest: {
+        id: '/',
         name: 'KabanKo — Digital Banking Simulation',
         short_name: 'KabanKo',
         description: 'Your kaban, your rules. Filipino-inspired banking simulation with QR Pay.',
@@ -26,9 +27,11 @@ export default defineConfig({
         background_color: '#0c2e22',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/dashboard',
+        start_url: '/',
         scope: '/',
         lang: 'en-PH',
+        prefer_related_applications: false,
+        categories: ['finance'],
         icons: [
           {
             src: '/pwa-192x192.png',
