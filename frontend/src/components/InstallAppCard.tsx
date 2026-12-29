@@ -24,7 +24,7 @@ export function InstallAppCard({ variant = 'customer' }: InstallAppCardProps) {
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#0c2e22] text-[#d9f970] shadow-xs dark:bg-[#d9f970] dark:text-[#0c2e22]">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#181818] text-[#D8FF54] shadow-xs dark:bg-[#D8FF54] dark:text-[#181818]">
             <Smartphone className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>

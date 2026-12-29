@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
+  ArrowDownLeft,
   ArrowLeftRight,
   ArrowRight,
+  ArrowUpRight,
   Check,
   Copy,
   Eye,
@@ -13,13 +15,16 @@ import {
   QrCode,
   RefreshCw,
   ScanLine,
+  Send,
   Settings,
 } from 'lucide-react';
 import { ActivityDynamicsCard } from '../../components/ActivityDynamicsCard';
 import { BaryaAvatar } from '../../components/BaryaMascot';
 import { KabanKoCardDeck } from '../../components/KabanKoCardDeck';
+import { LimeDoodlePill, StampSticker, TornBadgeSticker } from '../../components/KabanKoStickers';
 import { MyQrModal } from '../../components/MyQrModal';
 import { ScanQrModal } from '../../components/ScanQrModal';
+import { SplitPesoAmount } from '../../components/SplitPesoAmount';
 import { UserAvatar } from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -35,35 +40,43 @@ import type {
 
 const DIRECTION_STYLES: Record<
   TransactionDirection,
-  { label: string; badgeClass: string; amountPrefix: '+' | '-' | ''; amountClass: string }
+  {
+    label: string;
+    iconBg: string;
+    amountPrefix: '+' | '-' | '';
+    amountClass: string;
+    badgeClass: string;
+  }
 > = {
   CASH_IN: {
     label: 'Cash In',
-    badgeClass: 'bg-brand-soft text-brand border-brand-border',
+    iconBg: 'bg-[#D8FF54] text-[#181818]',
     amountPrefix: '+',
-    amountClass: 'text-brand',
+    amountClass: 'text-[#181818] dark:text-[#D8FF54]',
+    badgeClass: 'bg-[#D8FF54]/45 text-[#181818] border-[#181818]/15 dark:bg-[#D8FF54]/20 dark:text-[#D8FF54] dark:border-[#D8FF54]/30',
   },
   INCOMING: {
     label: 'Incoming',
-    badgeClass: 'bg-teal-50 text-teal-800 border-teal-200',
+    iconBg: 'bg-[#C575F8] text-[#181818]',
     amountPrefix: '+',
-    amountClass: 'text-teal-700',
+    amountClass: 'text-[#7e22ce] dark:text-[#C575F8]',
+    badgeClass: 'bg-[#C575F8]/25 text-[#581c87] border-[#C575F8]/40 dark:text-[#e9c4ff]',
   },
   OUTGOING: {
     label: 'Outgoing',
-    badgeClass: 'bg-amber-50 text-amber-900 border-amber-200',
+    iconBg: 'bg-[#F44398] text-white',
     amountPrefix: '-',
     amountClass: 'text-ink',
+    badgeClass: 'bg-[#F44398]/15 text-[#9d174d] border-[#F44398]/30 dark:text-[#fda4af]',
   },
   REVERSAL: {
     label: 'Reversal',
-    badgeClass: 'bg-gold-soft text-amber-800 border-amber-200',
+    iconBg: 'bg-[#FF9B3D] text-[#181818]',
     amountPrefix: '',
-    amountClass: 'text-amber-800',
+    amountClass: 'text-[#b45309] dark:text-[#FF9B3D]',
+    badgeClass: 'bg-[#FF9B3D]/20 text-[#9a3412] border-[#FF9B3D]/35 dark:text-[#fdba74]',
   },
 };
-
-const RANGE_PILLS = ['1W', '1M', '3M', '1Y', 'ALL'] as const;
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -76,7 +89,6 @@ export function DashboardPage() {
   const [error, setError] = useState<ExtractedApiError | null>(null);
   const [copiedAccount, setCopiedAccount] = useState(false);
   const [balanceHidden, setBalanceHidden] = useState(false);
-  const [activeRange, setActiveRange] = useState<(typeof RANGE_PILLS)[number]>('1M');
   const [myQrOpen, setMyQrOpen] = useState(false);
   const [scanQrOpen, setScanQrOpen] = useState(false);
 
@@ -119,49 +131,22 @@ export function DashboardPage() {
     }
   };
 
-  // Build crisp Acre-style lime sparkline path from recent balance snapshots.
-  const sparkline = useMemo(() => {
-    const txs = dashboard?.recentTransactions ?? [];
-    const bal = Number(dashboard?.balance ?? 0);
-    let points: number[];
-    if (txs.length >= 2) {
-      points = [...txs].reverse().map((t) => Number(t.balanceAfter) || 0);
-    } else if (txs.length === 1) {
-      const prev = Math.max(0, bal - (Number(txs[0].amount) || 0));
-      points = [prev, prev * 1.02 + 10, bal * 0.96, bal];
-    } else {
-      points = [0, 2, 1.5, 4, 3.8, 5];
-    }
-    const min = Math.min(...points);
-    const max = Math.max(...points);
-    const span = Math.max(1, max - min);
-    const w = 320;
-    const h = 64;
-    const coords = points.map((v, idx) => {
-      const x = (idx / Math.max(1, points.length - 1)) * w;
-      const y = h - 8 - ((v - min) / span) * (h - 16);
-      return [x, y] as const;
-    });
-    const line = coords
-      .map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`)
-      .join(' ');
-    const area = `${line} L${w},${h} L0,${h} Z`;
-    const last = coords[coords.length - 1];
-    return { line, area, last, w, h };
-  }, [dashboard]);
-
   return (
     <div className="space-y-5">
-      {/* Compact Greeting Header */}
+      {/* Compact Neo-Brutalist Header */}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <UserAvatar
-            avatarId={user?.avatarId}
-            size="md"
-            alt={`${user?.fullName ?? 'Customer'} profile`}
-          />
+          <div className="rounded-full p-0.5 ring-2 ring-[#C575F8]">
+            <UserAvatar
+              avatarId={user?.avatarId}
+              size="md"
+              alt={`${user?.fullName ?? 'Customer'} profile`}
+            />
+          </div>
           <div>
-            <h1 className="text-xl font-black tracking-tight text-ink sm:text-2xl">Dashboard</h1>
+            <h1 className="text-xl font-black tracking-tight text-ink sm:text-2xl">
+              Dashboard
+            </h1>
             <p className="text-xs font-medium text-ink-muted">
               {user ? `Hi, ${user.firstName}!` : COPY.tagline}
             </p>
@@ -172,10 +157,10 @@ export function DashboardPage() {
           type="button"
           onClick={() => void loadDashboard()}
           disabled={loading}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border bg-white/90 px-3.5 text-xs font-bold text-ink shadow-xs transition-colors hover:bg-emerald-50 disabled:opacity-60"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-3.5 text-xs font-bold text-ink transition-colors hover:border-[#181818] hover:bg-[#D8FF54] hover:text-[#181818] disabled:opacity-60"
         >
           <RefreshCw
-            className={`h-3.5 w-3.5 text-brand ${loading ? 'animate-spin' : ''}`}
+            className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
             aria-hidden="true"
           />
           <span>Refresh</span>
@@ -207,257 +192,293 @@ export function DashboardPage() {
       ) : null}
 
       {loading && !dashboard ? (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2" aria-busy="true" aria-label="Loading dashboard">
-          <div className="h-96 animate-pulse rounded-3xl bg-[#0c2e22]/20" />
+        <div
+          className="grid grid-cols-1 gap-5 lg:grid-cols-2"
+          aria-busy="true"
+          aria-label="Loading dashboard"
+        >
+          <div className="h-[430px] animate-pulse rounded-[2rem] bg-[#F5F5F7] dark:bg-[#232323]" />
           <div className="space-y-4">
-            <div className="h-24 animate-pulse rounded-3xl bg-white/80" />
-            <div className="h-64 animate-pulse rounded-3xl bg-white/80" />
+            <div className="h-44 animate-pulse rounded-[2rem] bg-[#181818]/15 dark:bg-[#232323]" />
+            <div className="h-64 animate-pulse rounded-[2rem] bg-[#F5F5F7] dark:bg-[#232323]" />
           </div>
         </div>
       ) : null}
 
       {dashboard ? (
-        /* Responsive Acre Desktop Workspace:
-           - Desktop (lg+): crisp 2-column Bento layout (Hero+Card left | Actions+Contacts+Transactions right)
-           - Mobile: seamless stacked Acre phone flow */
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:items-start">
-          {/* LEFT COLUMN: Acre Deep Forest Balance Hero + Sparkline + Overlapping Brushed Card Deck */}
+        /* Neo-Brutalist Zine Bento Workspace */
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.12fr)] lg:items-start">
+          {/* LEFT COLUMN: Tilted Acid Lime Card + Split Balance + Quick Action Tiles + Lavender QR Banner */}
           <div className="space-y-4">
             <section
               aria-label="Account balance overview"
-              className="acre-forest-hero relative overflow-hidden rounded-[2rem] text-white shadow-xl shadow-emerald-950/20"
+              className="neo-card relative overflow-visible rounded-[2rem] p-5 sm:p-6"
             >
-              <span
-                aria-hidden="true"
-                className="hero-gloss pointer-events-none absolute inset-0"
-              />
-              <div className="relative z-10 p-5 pb-3 sm:p-6 sm:pb-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-bold tracking-widest text-emerald-200/85 uppercase">
-                        Available Balance
-                      </span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                          dashboard.accountStatus === 'ACTIVE'
-                            ? 'border-[#d9f970]/40 bg-[#d9f970]/15 text-[#e6fc9c]'
-                            : 'border-red-300/60 bg-red-950/60 text-red-100'
-                        }`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            dashboard.accountStatus === 'ACTIVE' ? 'bg-[#d9f970]' : 'bg-red-400'
-                          }`}
-                        />
-                        {dashboard.accountStatus}
-                      </span>
-                    </div>
-
-                    <p className="text-3xl font-black tracking-tight text-white tabular-nums sm:text-4xl">
-                      {balanceHidden ? '₱••••••' : formatPhp(dashboard.balance)}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    data-no-lift
-                    onClick={() => setBalanceHidden((prev) => !prev)}
-                    aria-label={balanceHidden ? 'Show balance' : 'Hide balance'}
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-emerald-100 transition-colors hover:bg-white/16 hover:text-white"
-                  >
-                    {balanceHidden ? (
-                      <EyeOff className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-
-                {/* Copyable PH mobile account pill + Primary CTAs */}
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleCopyAccount}
-                    aria-label={`Copy account number ${dashboard.accountNumber}`}
-                    className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full border border-white/18 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 tabular-nums"
-                  >
-                    <span>{dashboard.accountNumber}</span>
-                    {copiedAccount ? (
-                      <Check className="h-3.5 w-3.5 text-[#d9f970]" aria-hidden="true" />
-                    ) : (
-                      <Copy className="h-3 w-3 text-emerald-200" aria-hidden="true" />
-                    )}
-                  </button>
-
-                  <Link
-                    to="/cash-in"
-                    className="inline-flex min-h-[30px] items-center justify-center gap-1 rounded-full bg-[#d9f970] px-3.5 text-xs font-extrabold text-[#0c2e22] shadow-sm transition-all hover:bg-[#e7fc9b]"
-                  >
-                    <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Cash In</span>
-                  </Link>
-                  <Link
-                    to="/transfer"
-                    className="inline-flex min-h-[30px] items-center justify-center gap-1 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white transition-all hover:bg-white/20"
-                  >
-                    <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Transfer</span>
-                  </Link>
-                </div>
-              </div>
-
-              {/* Acre-style Lime Sparkline Trend */}
-              <div className="relative px-2">
-                <svg
-                  viewBox={`0 0 ${sparkline.w} ${sparkline.h}`}
-                  aria-hidden="true"
-                  className="h-14 w-full overflow-visible"
-                >
-                  <defs>
-                    <linearGradient id="acreSparkFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#d9f970" stopOpacity="0.28" />
-                      <stop offset="100%" stopColor="#d9f970" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <path d={sparkline.area} fill="url(#acreSparkFill)" />
-                  <path
-                    d={sparkline.line}
-                    fill="none"
-                    stroke="#d9f970"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="animate-sparkline-draw"
-                  />
-                  {sparkline.last ? (
-                    <circle
-                      cx={sparkline.last[0]}
-                      cy={sparkline.last[1]}
-                      r="3.5"
-                      fill="#d9f970"
-                      className="animate-barya-sparkle"
-                    />
-                  ) : null}
-                </svg>
-              </div>
-
-              {/* Acre-style Time Range Pills */}
-              <div className="flex items-center justify-between gap-1 px-5 pb-4 pt-1">
-                {RANGE_PILLS.map((range) => {
-                  const selected = activeRange === range;
-                  return (
-                    <button
-                      key={range}
-                      type="button"
-                      data-no-lift
-                      onClick={() => setActiveRange(range)}
-                      className={`rounded-full px-3 py-1 text-[10px] font-extrabold tracking-wide transition-all ${
-                        selected
-                          ? 'bg-[#d9f970] text-[#0c2e22] shadow-xs'
-                          : 'text-emerald-100/70 hover:text-white'
-                      }`}
-                    >
-                      {range}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Brushed Metallic Virtual Card Deck resting over the lower fold */}
-              <div className="px-4 pb-5 pt-1 sm:px-6">
+              {/* Tilted Virtual Card Deck */}
+              <div className="mb-6 px-1 pt-2 sm:px-2">
                 <KabanKoCardDeck
                   accountNumber={dashboard.accountNumber}
                   holderName={user?.fullName ?? 'KabanKo User'}
                   status={dashboard.accountStatus}
                 />
               </div>
+
+              {/* Unobstructed Hero Balance + Torn Badge Sticker */}
+              <div className="relative flex flex-wrap items-end justify-between gap-4 border-t border-border pt-5">
+                <div className="min-w-0 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-black tracking-[0.14em] text-ink-muted uppercase">
+                      Total Balance
+                    </span>
+                    <button
+                      type="button"
+                      data-no-lift
+                      onClick={() => setBalanceHidden((prev) => !prev)}
+                      aria-label={balanceHidden ? 'Show balance' : 'Hide balance'}
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-[#F5F5F7] hover:text-ink dark:hover:bg-white/10"
+                    >
+                      {balanceHidden ? (
+                        <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                    </button>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${
+                        dashboard.accountStatus === 'ACTIVE'
+                          ? 'bg-[#D8FF54] text-[#181818]'
+                          : 'bg-[#F44398] text-white'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          dashboard.accountStatus === 'ACTIVE' ? 'bg-[#181818]' : 'bg-white'
+                        }`}
+                      />
+                      {dashboard.accountStatus}
+                    </span>
+                  </div>
+
+                  <p className="text-[#181818] dark:text-white">
+                    <SplitPesoAmount
+                      value={dashboard.balance}
+                      hidden={balanceHidden}
+                      className="text-4xl sm:text-[2.75rem]"
+                      centsClassName="text-xl sm:text-2xl text-ink-muted"
+                    />
+                  </p>
+
+                  {/* Copyable PH Mobile / Account Pill */}
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={handleCopyAccount}
+                      aria-label={`Copy account number ${dashboard.accountNumber}`}
+                      className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full border border-border bg-[#F5F5F7] px-3 font-mono text-xs font-bold text-[#181818] transition-colors hover:border-[#181818] hover:bg-[#D8FF54] tabular-nums dark:bg-white/10 dark:text-white dark:hover:bg-[#D8FF54] dark:hover:text-[#181818]"
+                    >
+                      <span>{dashboard.accountNumber}</span>
+                      {copiedAccount ? (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-3 w-3 opacity-70" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <TornBadgeSticker
+                  lines={['SMALL BARYA', 'BIG', 'FREEDOM']}
+                  className="hidden sm:inline-flex"
+                />
+              </div>
+
+              {/* Rounded Quick Action Tiles (Top up, Send funds, My QR, Scan QR, Ledger, Settings) */}
+              <nav
+                aria-label="Quick banking actions"
+                className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-6"
+              >
+                <Link
+                  to="/cash-in"
+                  className="neo-tile group flex flex-col items-center gap-1.5 rounded-2xl p-2.5 text-center transition-all hover:-translate-y-0.5"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#D8FF54] text-[#181818] transition-transform duration-200 group-hover:scale-108">
+                    <PlusCircle className="h-4.5 w-4.5" aria-hidden="true" />
+                  </span>
+                  <span className="text-[11px] font-bold text-ink">Top up</span>
+                </Link>
+
+                <Link
+                  to="/transfer"
+                  className="neo-tile group flex flex-col items-center gap-1.5 rounded-2xl p-2.5 text-center transition-all hover:-translate-y-0.5"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#181818] text-white transition-transform duration-200 group-hover:scale-108 dark:bg-white dark:text-[#181818]">
+                    <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="text-[11px] font-bold text-ink">Send funds</span>
+                </Link>
+
+                <button
+                  type="button"
+                  data-no-lift
+                  onClick={() => setMyQrOpen(true)}
+                  className="neo-tile group flex flex-col items-center gap-1.5 rounded-2xl p-2.5 text-center transition-all hover:-translate-y-0.5"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#C575F8] text-[#181818] transition-transform duration-200 group-hover:scale-108">
+                    <QrCode className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="text-[11px] font-bold text-ink">My QR</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-no-lift
+                  onClick={() => setScanQrOpen(true)}
+                  className="neo-tile group flex flex-col items-center gap-1.5 rounded-2xl p-2.5 text-center transition-all hover:-translate-y-0.5"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F5F7] text-[#181818] ring-1 ring-border transition-transform duration-200 group-hover:scale-108 dark:bg-white/10 dark:text-white">
+                    <ScanLine className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="text-[11px] font-bold text-ink">Scan QR</span>
+                </button>
+
+                <Link
+                  to="/transactions"
+                  className="neo-tile group flex flex-col items-center gap-1.5 rounded-2xl p-2.5 text-center transition-all hover:-translate-y-0.5"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F5F7] text-[#181818] ring-1 ring-border transition-transform duration-200 group-hover:scale-108 dark:bg-white/10 dark:text-white">
+                    <History className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="text-[11px] font-bold text-ink">Ledger</span>
+                </Link>
+
+                <Link
+                  to="/settings"
+                  className="neo-tile group flex flex-col items-center gap-1.5 rounded-2xl p-2.5 text-center transition-all hover:-translate-y-0.5"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F5F7] text-[#181818] ring-1 ring-border transition-transform duration-200 group-hover:scale-108 dark:bg-white/10 dark:text-white">
+                    <Settings className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="text-[11px] font-bold text-ink">Settings</span>
+                </Link>
+              </nav>
             </section>
 
-            {/* Quick Action Circles (Top up / Send / My QR / Scan QR / Ledger / Settings) */}
-            <nav
-              aria-label="Quick banking actions"
-              className="card-soft-solid grid grid-cols-3 gap-1.5 rounded-3xl p-3 sm:grid-cols-6"
-            >
-              <Link
-                to="/cash-in"
-                className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-all hover:-translate-y-0.5"
-              >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#0c2e22] text-[#d9f970] shadow-sm transition-transform duration-200 group-hover:scale-108 dark:bg-[#d9f970] dark:text-[#0c2e22]">
-                  <PlusCircle className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span className="text-[11px] font-bold text-ink">Top up</span>
-              </Link>
-
-              <Link
-                to="/transfer"
-                className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-all hover:-translate-y-0.5"
-              >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink shadow-2xs ring-1 ring-border transition-transform duration-200 group-hover:scale-108">
-                  <ArrowLeftRight className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-                <span className="text-[11px] font-bold text-ink">Send funds</span>
-              </Link>
-
-              <button
-                type="button"
-                data-no-lift
-                onClick={() => setMyQrOpen(true)}
-                className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-all hover:-translate-y-0.5"
-              >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand-soft text-brand shadow-2xs ring-1 ring-brand-border transition-transform duration-200 group-hover:scale-108">
-                  <QrCode className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-                <span className="text-[11px] font-bold text-ink">My QR</span>
-              </button>
-
-              <button
-                type="button"
-                data-no-lift
-                onClick={() => setScanQrOpen(true)}
-                className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-all hover:-translate-y-0.5"
-              >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink shadow-2xs ring-1 ring-border transition-transform duration-200 group-hover:scale-108">
-                  <ScanLine className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-                <span className="text-[11px] font-bold text-ink">Scan QR</span>
-              </button>
-
-              <Link
-                to="/transactions"
-                className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-all hover:-translate-y-0.5"
-              >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink shadow-2xs ring-1 ring-border transition-transform duration-200 group-hover:scale-108">
-                  <History className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-                <span className="text-[11px] font-bold text-ink">Ledger</span>
-              </Link>
-
-              <Link
-                to="/settings"
-                className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-all hover:-translate-y-0.5"
-              >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink shadow-2xs ring-1 ring-border transition-transform duration-200 group-hover:scale-108">
-                  <Settings className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-                <span className="text-[11px] font-bold text-ink">Settings</span>
-              </Link>
-            </nav>
+            {/* Electric Lavender Barya QR Pay Banner */}
+            <section className="relative overflow-hidden rounded-[2rem] border-2 border-[#181818]/10 bg-[#C575F8] p-4 text-[#181818] shadow-sm sm:p-5">
+              <div className="flex items-center gap-3.5">
+                <div className="shrink-0">
+                  <BaryaAvatar size="md" ring="gold" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-black tracking-widest uppercase opacity-75">
+                    Barya Says · QR Pay
+                  </p>
+                  <p className="text-sm font-black tracking-tight sm:text-[15px]">
+                    Get paid in one quick scan — zero typing!
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setMyQrOpen(true)}
+                      className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-[#181818] px-3.5 text-xs font-extrabold text-[#D8FF54] transition-transform hover:scale-[1.02]"
+                    >
+                      <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Show My QR</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setScanQrOpen(true)}
+                      className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border-2 border-[#181818]/20 bg-[#FFFFFF] px-3.5 text-xs font-extrabold text-[#181818] transition-colors hover:bg-[#D8FF54]"
+                    >
+                      <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Scan Code</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
 
-          {/* RIGHT COLUMN: Send Again + Activity Dynamics + Recent Transactions */}
+          {/* RIGHT COLUMN: Action Card Stack + Send Again + Dark Donut Activity + Recent Transactions */}
           <div className="space-y-4">
+            {/* Signature Dribbble Action Card Stack (Charcoal container with Lime / White / Lavender cards) */}
+            <section
+              aria-label="Primary actions"
+              className="relative overflow-hidden rounded-[2rem] bg-[#181818] p-5 text-white shadow-lg"
+            >
+              <div className="mb-4 flex items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-2xl leading-[1.05] font-black tracking-tight sm:text-[1.7rem]">
+                    What do you want to do{' '}
+                    <span className="font-serif-accent text-[#C575F8]">today?</span>
+                  </h2>
+                </div>
+                <LimeDoodlePill label="INSTANT" className="hidden shrink-0 sm:inline-flex" />
+              </div>
+
+              <div className="space-y-2.5">
+                <Link
+                  to="/cash-in"
+                  className="group relative flex items-center justify-between gap-3 rounded-2xl bg-[#D8FF54] px-4 py-3.5 text-[#181818] transition-transform hover:-translate-y-0.5"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#181818] text-[#D8FF54]">
+                      <PlusCircle className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-black tracking-tight">Cash In</p>
+                      <p className="text-xs font-semibold text-[#181818]/70">
+                        Top up pesos straight into your kaban
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight
+                    className="h-4.5 w-4.5 shrink-0 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+
+                <Link
+                  to="/transfer"
+                  className="group relative flex items-center justify-between gap-3 rounded-2xl bg-[#FFFFFF] px-4 py-3.5 text-[#181818] transition-transform hover:-translate-y-0.5"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#181818] text-white">
+                      <Send className="h-4.5 w-4.5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-black tracking-tight">Send Money</p>
+                      <p className="text-xs font-semibold text-[#5C5C5C]">
+                        Transfer to friends &amp; family by PH mobile
+                      </p>
+                    </div>
+                  </div>
+                  <StampSticker
+                    lines={['PESO', 'MEETS', 'PEOPLE']}
+                    className="hidden sm:inline-flex"
+                  />
+                  <ArrowRight
+                    className="h-4.5 w-4.5 shrink-0 transition-transform group-hover:translate-x-0.5 sm:hidden"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            </section>
+
             {recentContacts.length > 0 ? (
-              <section aria-label="Recent contacts" className="card-soft-solid rounded-3xl px-4 py-3.5 sm:px-5">
+              <section
+                aria-label="Recent contacts"
+                className="neo-card rounded-[2rem] px-4 py-3.5 sm:px-5"
+              >
                 <div className="mb-2.5 flex items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-sm font-extrabold text-ink">Send Again</h2>
+                    <h2 className="text-sm font-black text-ink">Send Again</h2>
                     <p className="text-[11px] text-ink-muted">Tap a friend for instant transfer.</p>
                   </div>
                   <Link
                     to="/transfer"
-                    className="rounded-full bg-brand-soft px-3 py-1 text-[11px] font-bold text-brand transition-colors hover:bg-emerald-100"
+                    className="rounded-full bg-[#181818] px-3 py-1 text-[11px] font-bold text-[#D8FF54] transition-colors hover:opacity-90 dark:bg-[#D8FF54] dark:text-[#181818]"
                   >
                     New transfer
                   </Link>
@@ -470,7 +491,7 @@ export function DashboardPage() {
                       title={`Send to ${contact.fullName} (${contact.accountNumber})`}
                       className="btn-hover-soft relative flex min-w-[66px] shrink-0 flex-col items-center gap-1 text-center"
                     >
-                      <span className="relative rounded-full p-0.5 ring-2 ring-[#72cc8a]/70">
+                      <span className="relative rounded-full p-0.5 ring-2 ring-[#C575F8]">
                         <UserAvatar
                           avatarId={contact.avatarId}
                           size="md"
@@ -478,7 +499,7 @@ export function DashboardPage() {
                         />
                         <span
                           aria-hidden="true"
-                          className="absolute right-0 bottom-0 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#0c2e22] text-[9px] font-black text-[#d9f970] ring-2 ring-white dark:bg-[#d9f970] dark:text-[#0c2e22] dark:ring-[#151515]"
+                          className="absolute right-0 bottom-0 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#181818] text-[9px] font-black text-[#D8FF54] ring-2 ring-white dark:bg-[#D8FF54] dark:text-[#181818] dark:ring-[#232323]"
                         >
                           ✓
                         </span>
@@ -501,16 +522,16 @@ export function DashboardPage() {
 
             <section
               aria-label="Recent transactions"
-              className="card-soft-solid overflow-hidden rounded-3xl"
+              className="neo-card overflow-hidden rounded-[2rem]"
             >
               <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5">
                 <div>
-                  <h2 className="text-base font-extrabold text-ink">Recent Transactions</h2>
+                  <h2 className="text-base font-black text-ink">Recent Transactions</h2>
                   <p className="text-[11px] text-ink-muted">Latest 5 completed movements.</p>
                 </div>
                 <Link
                   to="/transactions"
-                  className="inline-flex min-h-[32px] items-center gap-1 rounded-full bg-brand-soft px-3 text-[11px] font-bold text-brand transition-colors hover:bg-emerald-100"
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-full bg-[#F5F5F7] px-3 text-[11px] font-bold text-ink transition-colors hover:bg-[#D8FF54] hover:text-[#181818] dark:bg-white/10"
                 >
                   <span>View all</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -520,13 +541,13 @@ export function DashboardPage() {
               {dashboard.recentTransactions.length === 0 ? (
                 <div className="flex flex-col items-center justify-center px-6 py-9 text-center">
                   <BaryaAvatar size="lg" ring="mint" />
-                  <p className="mt-3 text-sm font-bold text-ink">{COPY.emptyActivity}</p>
+                  <p className="mt-3 text-sm font-black text-ink">{COPY.emptyActivity}</p>
                   <p className="mt-1 text-xs text-ink-muted">
                     Make a simulated cash-in or send a transfer to wake up your ledger.
                   </p>
                   <Link
                     to="/cash-in"
-                    className="btn-kabanko-gradient mt-4 inline-flex min-h-[38px] items-center gap-2 rounded-full px-5 text-xs font-bold transition-all"
+                    className="btn-kabanko-gradient mt-4 inline-flex min-h-[38px] items-center gap-2 rounded-full px-5 text-xs font-extrabold transition-all"
                   >
                     <PlusCircle className="h-4 w-4" aria-hidden="true" />
                     <span>Add Funds</span>
@@ -536,38 +557,51 @@ export function DashboardPage() {
                 <ul className="divide-y divide-border">
                   {dashboard.recentTransactions.slice(0, 5).map((tx) => {
                     const style = DIRECTION_STYLES[tx.direction] ?? DIRECTION_STYLES.CASH_IN;
+                    const isOut = tx.direction === 'OUTGOING';
                     return (
                       <li
                         key={tx.referenceNumber}
-                        className="flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-emerald-50/35 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                        className="flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-[#F5F5F7]/70 dark:hover:bg-white/5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
                       >
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span
-                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${style.badgeClass}`}
-                            >
-                              {style.label}
-                            </span>
-                            <span className="font-mono text-[11px] font-medium text-ink-muted tabular-nums">
-                              {tx.referenceNumber}
-                            </span>
-                          </div>
-
-                          <p className="truncate text-sm font-bold text-ink">
-                            {tx.counterpartyName}
-                            {tx.counterpartyAccountNumber ? (
-                              <span className="ml-1.5 font-mono text-[11px] font-medium text-ink-muted tabular-nums">
-                                {tx.counterpartyAccountNumber}
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span
+                            aria-hidden="true"
+                            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${style.iconBg}`}
+                          >
+                            {isOut ? (
+                              <ArrowUpRight className="h-4 w-4" />
+                            ) : (
+                              <ArrowDownLeft className="h-4 w-4" />
+                            )}
+                          </span>
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${style.badgeClass}`}
+                              >
+                                {style.label}
                               </span>
-                            ) : null}
-                          </p>
+                              <span className="font-mono text-[11px] font-medium text-ink-muted tabular-nums">
+                                {tx.referenceNumber}
+                              </span>
+                            </div>
 
-                          <p className="text-[11px] text-ink-muted">
-                            {formatManilaDateTime(tx.createdAt)}
-                          </p>
+                            <p className="truncate text-sm font-bold text-ink">
+                              {tx.counterpartyName}
+                              {tx.counterpartyAccountNumber ? (
+                                <span className="ml-1.5 font-mono text-[11px] font-medium text-ink-muted tabular-nums">
+                                  {tx.counterpartyAccountNumber}
+                                </span>
+                              ) : null}
+                            </p>
+
+                            <p className="text-[11px] text-ink-muted">
+                              {formatManilaDateTime(tx.createdAt)}
+                            </p>
+                          </div>
                         </div>
 
-                        <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-end sm:justify-center">
+                        <div className="flex items-baseline justify-between gap-2 pl-12 sm:flex-col sm:items-end sm:justify-center sm:pl-0">
                           <p className={`text-sm font-black tabular-nums ${style.amountClass}`}>
                             {style.amountPrefix}
                             {formatPhp(tx.amount)}

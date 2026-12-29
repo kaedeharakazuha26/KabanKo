@@ -100,28 +100,27 @@ export function MyQrModal({ open, accountNumber, holderName, onClose }: MyQrModa
     const ctx = card.getContext('2d');
     if (!ctx) return;
 
-    // Deep forest header gradient card background
+    // Deep charcoal card background for v2.0 downloadable QR card
     const bg = ctx.createLinearGradient(0, 0, width, height);
-    bg.addColorStop(0, '#0c2e22');
-    bg.addColorStop(0.6, '#144330');
-    bg.addColorStop(1, '#091f17');
+    bg.addColorStop(0, '#181818');
+    bg.addColorStop(1, '#232323');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
 
-    // Subtle lime corner glow
+    // Subtle lime & lavender corner glows
     const glow = ctx.createRadialGradient(width * 0.85, 90, 20, width * 0.85, 90, 260);
-    glow.addColorStop(0, 'rgba(217, 249, 112, 0.25)');
-    glow.addColorStop(1, 'rgba(217, 249, 112, 0)');
+    glow.addColorStop(0, 'rgba(216, 255, 84, 0.25)');
+    glow.addColorStop(1, 'rgba(216, 255, 84, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, width, height);
 
     // Brand heading
-    ctx.fillStyle = '#d9f970';
+    ctx.fillStyle = '#D8FF54';
     ctx.font = 'bold 28px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('KabanKo QR Pay', width / 2, 74);
 
-    ctx.fillStyle = 'rgba(232, 255, 242, 0.85)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
     ctx.font = '600 18px "Segoe UI", system-ui, sans-serif';
     ctx.fillText('Scan to send funds instantly', width / 2, 108);
 
@@ -143,7 +142,7 @@ export function MyQrModal({ open, accountNumber, holderName, onClose }: MyQrModa
     ctx.font = '800 34px "Segoe UI", system-ui, sans-serif';
     ctx.fillText(holderName, width / 2, 740);
 
-    ctx.fillStyle = '#d9f970';
+    ctx.fillStyle = '#D8FF54';
     ctx.font = 'bold 30px Consolas, monospace';
     ctx.fillText(accountNumber, width / 2, 790);
 
@@ -184,16 +183,16 @@ export function MyQrModal({ open, accountNumber, holderName, onClose }: MyQrModa
         className="glass-popover animate-modal-enter relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-3xl"
       >
         {/* Header */}
-        <div className="acre-forest-hero flex items-start justify-between gap-3 px-5 py-4 text-white">
+        <div className="flex items-start justify-between gap-3 bg-[#181818] px-5 py-4 text-white">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#d9f970]/20 text-[#d9f970] ring-1 ring-[#d9f970]/35">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#D8FF54] text-[#181818]">
               <QrCode className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h2 id={titleId} className="text-lg font-extrabold tracking-tight">
+              <h2 id={titleId} className="text-lg font-black tracking-tight">
                 My KabanKo QR
               </h2>
-              <p className="text-xs text-emerald-100/80">
+              <p className="text-xs text-white/70">
                 Let friends scan to send you funds instantly.
               </p>
             </div>
@@ -204,7 +203,7 @@ export function MyQrModal({ open, accountNumber, holderName, onClose }: MyQrModa
             data-no-lift
             onClick={onClose}
             aria-label="Close QR dialog"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-emerald-100 hover:bg-white/15 hover:text-white"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/15 hover:text-white"
           >
             <X className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
@@ -212,16 +211,16 @@ export function MyQrModal({ open, accountNumber, holderName, onClose }: MyQrModa
 
         {/* Body */}
         <div className="space-y-4 overflow-y-auto p-5">
-          {/* QR Card Preview */}
-          <div className="flex flex-col items-center rounded-3xl border border-emerald-200/75 bg-white p-5 text-center shadow-sm dark:border-white/15 dark:bg-white">
-            <div ref={qrWrapperRef} className="rounded-2xl bg-white p-2">
+          {/* QR Card Preview (ALWAYS pure white quiet zone in light & dark modes) */}
+          <div className="qr-pure-white flex flex-col items-center rounded-3xl border border-border p-5 text-center shadow-sm">
+            <div ref={qrWrapperRef} className="qr-pure-white rounded-2xl p-2">
               <QRCodeCanvas
                 value={qrUrl}
                 size={212}
                 level="H"
                 marginSize={2}
                 bgColor="#ffffff"
-                fgColor="#0c2e22"
+                fgColor="#181818"
                 imageSettings={{
                   src: kabankoLogoMark,
                   height: 40,
@@ -231,17 +230,17 @@ export function MyQrModal({ open, accountNumber, holderName, onClose }: MyQrModa
               />
             </div>
 
-            <p className="mt-3 text-base font-extrabold text-[#0c2e22]">{holderName}</p>
-            <p className="mt-0.5 font-mono text-sm font-bold text-[#1f6b36] tabular-nums">
+            <p className="mt-3 text-base font-black text-[#181818]">{holderName}</p>
+            <p className="mt-0.5 font-mono text-sm font-bold text-[#7e22ce] tabular-nums">
               {accountNumber}
             </p>
             {includeRequest && amountCheck.valid && amountCheck.normalizedAmount ? (
-              <p className="mt-2 inline-flex rounded-full bg-[#e8f8ed] px-3 py-1 text-xs font-extrabold text-[#0c2e22] tabular-nums">
+              <p className="mt-2 inline-flex rounded-full bg-[#D8FF54] px-3 py-1 text-xs font-black text-[#181818] tabular-nums">
                 Requested: {formatPhp(amountCheck.normalizedAmount)}
               </p>
             ) : null}
             {includeRequest && noteInput.trim() ? (
-              <p className="mt-1 max-w-[260px] truncate text-xs text-[#4b5e54]">
+              <p className="mt-1 max-w-[260px] truncate text-xs text-[#5C5C5C]">
                 &ldquo;{noteInput.trim()}&rdquo;
               </p>
             ) : null}

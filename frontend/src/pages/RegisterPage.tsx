@@ -189,7 +189,7 @@ export function RegisterPage() {
       eyebrow="Open your own vault"
       heroHeading={
         <>
-          Join <span className="text-kabanko-gradient">{COPY.mascotName}&apos;s</span> club!
+          Join <span className="font-serif-accent text-[#D8FF54]">{COPY.mascotName}&apos;s</span> club!
         </>
       }
       heroSubtitle="Use your email and Philippine mobile number as your KabanKo account, starting at ₱0.00."
@@ -213,8 +213,8 @@ export function RegisterPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-amber-50/70 p-5">
-            <p className="text-xs font-bold tracking-wider text-brand-deep uppercase">
+          <div className="rounded-2xl border-2 border-[#181818]/15 bg-[#D8FF54]/30 p-5 dark:border-[#D8FF54]/30 dark:bg-[#D8FF54]/10">
+            <p className="text-xs font-black tracking-wider text-ink uppercase">
               Mobile / Account number
             </p>
             <div className="mt-1.5 flex items-center justify-between gap-3">
@@ -225,7 +225,7 @@ export function RegisterPage() {
                 <button
                   type="button"
                   onClick={handleCopyAccount}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-bold text-brand shadow-xs transition-colors hover:bg-emerald-50"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-border bg-surface-elevated px-3 text-xs font-bold text-ink shadow-xs transition-colors hover:bg-[#D8FF54] hover:text-[#181818]"
                 >
                   {copiedAccount ? (
                     <>
@@ -242,13 +242,13 @@ export function RegisterPage() {
               ) : null}
             </div>
 
-            <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-emerald-200/80 pt-4 text-sm">
+            <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
               <div>
-                <dt className="text-xs font-medium text-brand-deep">Account holder</dt>
+                <dt className="text-xs font-medium text-ink-muted">Account holder</dt>
                 <dd className="mt-0.5 font-semibold text-ink">{createdAuth.user.fullName}</dd>
               </div>
               <div className="text-right">
-                <dt className="text-xs font-medium text-brand-deep">Starting balance</dt>
+                <dt className="text-xs font-medium text-ink-muted">Starting balance</dt>
                 <dd className="mt-0.5 font-bold text-ink tabular-nums">
                   {formatPhp(createdAuth.user.balance ?? 0)}
                 </dd>
@@ -258,7 +258,7 @@ export function RegisterPage() {
 
           <Link
             to="/dashboard"
-            className="btn-kabanko-gradient inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-white transition-all"
+            className="btn-kabanko-gradient inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-black transition-all"
           >
             <span>Go to dashboard</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -267,7 +267,7 @@ export function RegisterPage() {
       ) : (
         <>
           <header className="space-y-1.5">
-            <span className="inline-block rounded-full bg-gold-soft px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-amber-800 uppercase">
+            <span className="inline-block rounded-full bg-[#C575F8] px-2.5 py-0.5 text-[10px] font-black tracking-widest text-[#181818] uppercase">
               New account
             </span>
             <h1 className="text-2xl font-black tracking-tight text-ink">
@@ -557,7 +557,7 @@ export function RegisterPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-kabanko-gradient inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-white transition-all active:scale-[0.99] disabled:opacity-60"
+              className="btn-kabanko-gradient inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-black transition-all active:scale-[0.99] disabled:opacity-60"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
               <span>{submitting ? 'Creating account...' : 'Create account'}</span>
@@ -565,11 +565,11 @@ export function RegisterPage() {
             </button>
           </form>
 
-          <footer className="mt-5 border-t border-emerald-100 pt-4 text-sm text-ink-muted">
+          <footer className="mt-5 border-t border-border pt-4 text-sm text-ink-muted">
             Already have a vault?{' '}
             <Link
               to="/login"
-              className="font-bold text-brand underline-offset-4 hover:underline"
+              className="font-extrabold text-ink underline decoration-[#C575F8] decoration-2 underline-offset-4 hover:text-[#7e22ce] dark:text-white dark:hover:text-[#D8FF54]"
             >
               Sign in
             </Link>

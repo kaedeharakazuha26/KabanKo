@@ -15,6 +15,21 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [2.0.0] - 2026-12-29
+
+### Added & Changed
+- **Complete Neo-Brutalist Zine Rebrand (100% original KabanKo identity, desktop + mobile):**
+  - Adopted bold high-contrast palette: Acid Lime (`#D8FF54`), Electric Lavender (`#C575F8`), Deep Charcoal (`#181818`), Elevated Dark (`#232323`), Pure White (`#FFFFFF`), Cool Tile Gray (`#F5F5F7`), and category accents (`#F44398`, `#FF9B3D`, `#5CA9FB`).
+  - Paired **`Inter Tight`** geometric grotesque headings/body with **`Instrument Serif`** italic emphasis words (`today?`, `Barya!`, `club!`, `vault.`).
+  - Created reusable pure-CSS/SVG sticker & typography components: `KabanKoStickers.tsx` (`ZineTapeSticker`, `TornBadgeSticker`, `StampSticker`, `LimeDoodlePill`, `SmileySticker`) and `SplitPesoAmount.tsx` (bold whole pesos + smaller raised centavos).
+  - **Customer Dashboard (`DashboardPage.tsx`):** Rebuilt into a Neo-Brutalist Bento layout with the tilted Acid Lime `KabanKoCardDeck`, unobstructed split hero balance, rounded quick-action tiles, Electric Lavender **Barya QR Pay** banner, Charcoal **"What do you want to do *today?*"** action stack, **Send Again** contacts, and **Recent Transactions**.
+  - **Activity Chart (`ActivityDynamicsCard.tsx`):** Rebuilt on `#181818` Charcoal with a thick multi-segment Donut Chart (`Cash In`, `Received`, `Sent Out`, `Reversals`), centered total + inflow share pill, borderless colored-circle breakdown rows, and a **Bars** view toggle.
+  - **Admin Portal & Modals:** Re-styled `AdminDashboardPage.tsx` (Acid Lime System Balance KPI card, `#D8FF54` + `#F44398` stacked volume chart, Charcoal Volume Mix donut), `AdminLayout.tsx`, `AdminSettingsPage.tsx`, `CustomerLayout.tsx`, `AuthShell.tsx`, `Logo.tsx`, `MyQrModal.tsx` (`.qr-pure-white` quiet zone for dark-mode scanning), `ScanQrModal.tsx`, `TransactionFlowStage.tsx`, `InstallAppCard.tsx`, `OfflineBanner.tsx`, and `SiteOpenIntro.tsx`.
+  - Fixed button text contrast on active `btn-kabanko-gradient` pills/buttons across `ReportProblemSection.tsx`, `SecurityPage.tsx`, `AdminReportsPage.tsx`, `AdminTransactionsPage.tsx`, and `AdminUsersPage.tsx` (dark `#181818` ink on `#D8FF54` Acid Lime).
+  - Updated PWA manifest `theme_color` and `background_color` to `#181818`.
+
+---
+
 ## [1.15.1] - 2026-12-29
 
 ### Fixed

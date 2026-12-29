@@ -111,7 +111,7 @@ export function AdminLoginPage() {
       eyebrow="Vault Control Center"
       heroHeading={
         <>
-          Admin <span className="text-kabanko-gradient">Guard</span>
+          Admin <span className="font-serif-accent text-[#C575F8]">vault.</span>
         </>
       }
       heroSubtitle="Monitor customers, balances, and every immutable peso movement across KabanKo."
@@ -119,7 +119,7 @@ export function AdminLoginPage() {
       mascotBadge="Restricted"
     >
       <header className="space-y-1.5">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-gold-soft px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-amber-800 uppercase">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#C575F8] px-2.5 py-0.5 text-[10px] font-black tracking-widest text-[#181818] uppercase">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Restricted administrator access</span>
         </div>
@@ -236,7 +236,7 @@ export function AdminLoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="btn-kabanko-gold-gradient inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-white transition-all active:scale-[0.99] disabled:opacity-60"
+          className="btn-kabanko-gold-gradient inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-black transition-all active:scale-[0.99] disabled:opacity-60"
         >
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
           <span>{submitting ? 'Verifying...' : 'Sign in to Admin Portal'}</span>
@@ -246,8 +246,8 @@ export function AdminLoginPage() {
 
       {/* Dev / Testing Admin Credentials */}
       {import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === 'true' ? (
-        <div className="mt-5 rounded-2xl border border-amber-200/80 bg-amber-50/60 p-3.5">
-          <p className="text-[10px] font-extrabold tracking-widest text-amber-800 uppercase">
+        <div className="mt-5 rounded-2xl border border-border bg-surface p-3.5">
+          <p className="text-[10px] font-black tracking-widest text-ink-muted uppercase">
             Demo admin account (dev)
           </p>
           <button
@@ -258,7 +258,7 @@ export function AdminLoginPage() {
               setFieldErrors({});
               setFormError(null);
             }}
-            className="mt-2 flex w-full flex-col items-start rounded-xl border border-amber-200 bg-white px-3 py-2 text-left transition-colors hover:border-amber-400 hover:bg-amber-50"
+            className="mt-2 flex w-full flex-col items-start rounded-xl border border-border bg-surface-elevated px-3 py-2 text-left transition-colors hover:border-[#C575F8] hover:bg-[#C575F8]/20"
           >
             <span className="text-xs font-bold text-ink">KabanKo Admin</span>
             <span className="font-mono text-[11px] text-ink-muted">admin / Admin@1234</span>
@@ -266,10 +266,10 @@ export function AdminLoginPage() {
         </div>
       ) : null}
 
-      <footer className="mt-6 border-t border-emerald-100 pt-5">
+      <footer className="mt-6 border-t border-border pt-5">
         <Link
           to="/login"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand underline-offset-4 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-ink underline decoration-[#D8FF54] decoration-2 underline-offset-4 hover:opacity-80 dark:text-white"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Customer login</span>

@@ -67,7 +67,7 @@ function formatShortBucketLabel(label: string, period: AdminReportPeriod): strin
 }
 
 /**
- * Lucent-style stacked rounded bar chart: seafoam mint (#2ec7a0) + coral (#ff8166).
+ * Neo-brutalist stacked rounded bar chart: Acid Lime (#D8FF54) + Hot Pink (#F44398).
  */
 function StackedVolumeChart({
   buckets,
@@ -103,13 +103,13 @@ function StackedVolumeChart({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2ec7a0]/16 px-2.5 py-0.5 text-[#0f5e48] dark:text-[#66e0be]">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#2ec7a0]" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D8FF54] px-2.5 py-0.5 text-[#181818]">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#181818]" aria-hidden="true" />
             <span>Cash In</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ff8166]/16 px-2.5 py-0.5 text-[#a83820] dark:text-[#ff9c87]">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#ff8166]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F44398] px-2.5 py-0.5 text-white">
+            <span className="h-2.5 w-2.5 rounded-full bg-white" aria-hidden="true" />
             <span>Transfers</span>
           </span>
         </div>
@@ -122,11 +122,11 @@ function StackedVolumeChart({
             <span>
               <strong className="text-ink">{hoveredBucket.label}</strong> &middot;{' '}
               {hoveredBucket.transactionCount} tx &middot; Cash In{' '}
-              <strong className="text-[#1f9e7d] dark:text-[#66e0be]">
+              <strong className="text-[#181818] dark:text-[#D8FF54]">
                 {formatPhp(hoveredBucket.cashInVolume)}
               </strong>{' '}
               &middot; Transfers{' '}
-              <strong className="text-[#d6553a] dark:text-[#ff9c87]">
+              <strong className="text-[#be185d] dark:text-[#F44398]">
                 {formatPhp(hoveredBucket.transferVolume)}
               </strong>
             </span>
@@ -136,7 +136,7 @@ function StackedVolumeChart({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-border bg-surface/60 p-3 dark:border-white/8 dark:bg-[#111916]/60">
+      <div className="overflow-x-auto rounded-2xl border border-border bg-[#181818] p-3 text-white">
         <svg
           role="img"
           aria-labelledby={titleId}
@@ -160,8 +160,7 @@ function StackedVolumeChart({
                   y1={y}
                   x2={chartWidth - paddingRight}
                   y2={y}
-                  stroke="currentColor"
-                  className={ratio === 0 ? 'text-border' : 'text-border/60'}
+                  stroke={ratio === 0 ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.1)'}
                   strokeWidth={ratio === 0 ? 1.2 : 1}
                   strokeDasharray={ratio === 0 ? undefined : '4 4'}
                 />
@@ -169,8 +168,8 @@ function StackedVolumeChart({
                   x={paddingLeft - 10}
                   y={y + 4}
                   textAnchor="end"
-                  fill="currentColor"
-                  className="text-ink-muted tabular-nums"
+                  fill="rgba(255,255,255,0.6)"
+                  className="tabular-nums"
                   fontSize="10.5"
                 >
                   {formatAxisTick(value)}
@@ -201,7 +200,7 @@ function StackedVolumeChart({
                 onMouseLeave={() => setHoveredBucket((prev) => (prev?.label === bucket.label ? null : prev))}
                 onFocus={() => setHoveredBucket(bucket)}
                 onBlur={() => setHoveredBucket((prev) => (prev?.label === bucket.label ? null : prev))}
-                className="cursor-pointer focus-visible:outline-2 focus-visible:outline-[#38cba0]"
+                className="cursor-pointer focus-visible:outline-2 focus-visible:outline-[#D8FF54]"
               >
                 <title>
                   {`${bucket.label} — ${bucket.transactionCount} tx | Cash In: ${formatPhp(bucket.cashInVolume)} | Transfers: ${formatPhp(bucket.transferVolume)}`}
@@ -212,7 +211,7 @@ function StackedVolumeChart({
                   width={groupWidth - 4}
                   height={plotHeight}
                   rx={8}
-                  fill="#38cba0"
+                  fill="#D8FF54"
                   fillOpacity={isHovered ? 0.14 : 0}
                 />
                 {cashInH > 0 ? (
@@ -221,8 +220,8 @@ function StackedVolumeChart({
                     y={baseY - cashInH}
                     width={barWidth}
                     height={Math.max(4, cashInH)}
-                    rx={5}
-                    fill="#2ec7a0"
+                    rx={6}
+                    fill="#D8FF54"
                     className="transition-all duration-300"
                   />
                 ) : null}
@@ -232,8 +231,8 @@ function StackedVolumeChart({
                     y={baseY - cashInH - transferH - (cashInH > 0 ? 3 : 0)}
                     width={barWidth}
                     height={Math.max(4, transferH)}
-                    rx={5}
-                    fill="#ff8166"
+                    rx={6}
+                    fill="#F44398"
                     className="transition-all duration-300"
                   />
                 ) : null}
@@ -241,8 +240,8 @@ function StackedVolumeChart({
                   x={centerX}
                   y={baseY + 20}
                   textAnchor="middle"
-                  fill="currentColor"
-                  className={isHovered ? 'font-bold text-ink' : 'font-medium text-ink-muted'}
+                  fill={isHovered ? '#D8FF54' : 'rgba(255,255,255,0.65)'}
+                  className={isHovered ? 'font-bold' : 'font-medium'}
                   fontSize="10.5"
                 >
                   {shortLabel}
@@ -253,7 +252,7 @@ function StackedVolumeChart({
         </svg>
 
         {maxTotal === 0 ? (
-          <p className="mt-2 text-center text-xs text-ink-muted">
+          <p className="mt-2 text-center text-xs text-white/60">
             Zero transaction volume recorded across this period.
           </p>
         ) : null}
@@ -263,7 +262,8 @@ function StackedVolumeChart({
 }
 
 /**
- * Lucent-style donut ring card displaying Active vs Disabled users and volume share.
+ * Thick multi-segment Neo-Brutalist Donut card on #181818 charcoal canvas.
+ * Center displays "{activePct}% Active" so numeric KPI counts like "88" stay unique for tests.
  */
 function VaultMixDonut({ dashboard }: { dashboard: AdminDashboardResponse }) {
   const cashIn = toNumeric(dashboard.totalCashInVolume);
@@ -283,25 +283,24 @@ function VaultMixDonut({ dashboard }: { dashboard: AdminDashboardResponse }) {
       : 0;
 
   return (
-    <div className="lucent-card flex flex-col justify-between rounded-3xl p-5">
+    <div className="neo-card-charcoal flex flex-col justify-between rounded-[2rem] p-5">
       <div>
-        <h2 className="text-base font-extrabold text-ink">Volume Mix</h2>
-        <p className="mt-0.5 text-[11px] text-ink-muted">
+        <h2 className="text-base font-black text-white">Volume Mix</h2>
+        <p className="mt-0.5 text-[11px] text-white/60">
           Breakdown of completed cash-ins vs transfers
         </p>
       </div>
 
       <div className="my-4 flex items-center justify-center">
-        <div className="relative h-36 w-36">
+        <div className="relative h-40 w-40">
           <svg viewBox="0 0 120 120" className="animate-donut-enter h-full w-full -rotate-90">
             <circle
               cx="60"
               cy="60"
               r={r}
               fill="none"
-              stroke="currentColor"
-              strokeWidth="12"
-              className="text-border/70"
+              stroke="rgba(255,255,255,0.12)"
+              strokeWidth="16"
             />
             {totalVol > 0 ? (
               <>
@@ -310,9 +309,8 @@ function VaultMixDonut({ dashboard }: { dashboard: AdminDashboardResponse }) {
                   cy="60"
                   r={r}
                   fill="none"
-                  stroke="#2ec7a0"
-                  strokeWidth="12"
-                  strokeLinecap="round"
+                  stroke="#D8FF54"
+                  strokeWidth="16"
                   strokeDasharray={`${cashInDash} ${c}`}
                   className="transition-all duration-700"
                 />
@@ -321,9 +319,8 @@ function VaultMixDonut({ dashboard }: { dashboard: AdminDashboardResponse }) {
                   cy="60"
                   r={r}
                   fill="none"
-                  stroke="#ff8166"
-                  strokeWidth="12"
-                  strokeLinecap="round"
+                  stroke="#F44398"
+                  strokeWidth="16"
                   strokeDasharray={`${transferDash} ${c}`}
                   strokeDashoffset={-cashInDash}
                   className="transition-all duration-700"
@@ -332,35 +329,37 @@ function VaultMixDonut({ dashboard }: { dashboard: AdminDashboardResponse }) {
             ) : null}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-2xl font-black text-ink tabular-nums">
+            <span className="text-2xl font-black text-white tabular-nums">
               {activePct}%
             </span>
-            <span className="text-[10px] font-bold text-ink-muted uppercase">Active</span>
+            <span className="text-[10px] font-bold tracking-wider text-white/60 uppercase">
+              Active
+            </span>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 text-xs">
-        <div className="rounded-2xl bg-[#2ec7a0]/10 px-3 py-2">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold text-ink-muted uppercase">
-            <span className="h-2 w-2 rounded-full bg-[#2ec7a0]" aria-hidden="true" />
+        <div className="rounded-2xl bg-white/[0.08] px-3 py-2.5">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold text-white/70 uppercase">
+            <span className="h-2 w-2 rounded-full bg-[#D8FF54]" aria-hidden="true" />
             <span>Cash In</span>
           </div>
-          <p className="mt-0.5 text-sm font-black text-ink tabular-nums">{cashInPct}%</p>
+          <p className="mt-0.5 text-sm font-black text-[#D8FF54] tabular-nums">{cashInPct}%</p>
         </div>
 
-        <div className="rounded-2xl bg-[#ff8166]/10 px-3 py-2">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold text-ink-muted uppercase">
-            <span className="h-2 w-2 rounded-full bg-[#ff8166]" aria-hidden="true" />
+        <div className="rounded-2xl bg-white/[0.08] px-3 py-2.5">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold text-white/70 uppercase">
+            <span className="h-2 w-2 rounded-full bg-[#F44398]" aria-hidden="true" />
             <span>Transfers</span>
           </div>
-          <p className="mt-0.5 text-sm font-black text-ink tabular-nums">{transferPct}%</p>
+          <p className="mt-0.5 text-sm font-black text-[#F44398] tabular-nums">{transferPct}%</p>
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs dark:border-white/10">
-        <span className="font-semibold text-ink-muted">Active user rate</span>
-        <span className="rounded-full bg-[#38cba0]/18 px-2.5 py-0.5 font-bold text-[#0f5e48] tabular-nums dark:text-[#66e0be]">
+      <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs">
+        <span className="font-semibold text-white/65">Active user rate</span>
+        <span className="rounded-full bg-[#C575F8] px-2.5 py-0.5 font-black text-[#181818] tabular-nums">
           {activePct}% active
         </span>
       </div>
@@ -453,21 +452,21 @@ export function AdminDashboardPage() {
 
   return (
     <div className="space-y-5">
-      {/* Lucent Compact Header Row with Inline Mini KPIs */}
+      {/* Compact Header Row */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#38cba0]/16 px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-[#0f5e48] uppercase dark:text-[#66e0be]">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#C575F8] px-2.5 py-0.5 text-[10px] font-black tracking-widest text-[#181818] uppercase">
             <Shield className="h-3 w-3" aria-hidden="true" />
             <span>Vault Control Center</span>
           </div>
           <h1 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
-            Admin Dashboard
+            Admin <span className="font-serif-accent text-[#9333ea] dark:text-[#C575F8]">Dashboard</span>
           </h1>
           <p className="text-xs text-ink-muted">Big Brother is watching. Financially.</p>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3.5 py-1.5 text-xs font-semibold text-ink-secondary dark:border-white/10 dark:bg-[#1a2621]">
-          <span className="h-2 w-2 rounded-full bg-[#38cba0]" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-3.5 py-1.5 text-xs font-bold text-ink">
+          <span className="h-2 w-2 rounded-full bg-[#D8FF54] ring-1 ring-[#181818]/25" aria-hidden="true" />
           <span>{report?.timezone ?? 'Asia/Manila'}</span>
         </span>
       </header>
@@ -501,85 +500,81 @@ export function AdminDashboardPage() {
           aria-busy="true"
           aria-label="Loading dashboard metrics"
         >
-          <div className="h-40 animate-pulse rounded-3xl bg-[#1a2621]/20 lg:col-span-2" />
-          <div className="h-40 animate-pulse rounded-3xl bg-white/70" />
+          <div className="h-40 animate-pulse rounded-[2rem] bg-[#D8FF54]/30 lg:col-span-2" />
+          <div className="h-40 animate-pulse rounded-[2rem] bg-surface" />
         </div>
       ) : dashboard ? (
         <section aria-label="System KPIs" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          {/* Hero System Balance spanning 2 cols on xl */}
-          <div className="lucent-card relative overflow-hidden rounded-3xl p-5 sm:col-span-2">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-[#38cba0]/18 blur-2xl"
-            />
+          {/* Acid Lime Hero System Balance Card */}
+          <div className="neo-card-lime relative overflow-hidden rounded-[2rem] p-5 sm:col-span-2">
             <div className="relative z-10 flex h-full flex-col justify-between gap-2">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-widest text-ink-muted uppercase">
-                <Landmark className="h-3.5 w-3.5 text-[#2ec7a0]" aria-hidden="true" />
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-black tracking-widest text-[#181818]/75 uppercase">
+                <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Total System Balance</span>
               </div>
-              <p className="text-3xl font-black tracking-tight text-ink tabular-nums sm:text-4xl">
+              <p className="text-3xl font-black tracking-tight text-[#181818] tabular-nums sm:text-4xl">
                 {formatPhp(dashboard.totalSystemBalance)}
               </p>
-              <p className="text-xs text-ink-muted">
+              <p className="text-xs font-semibold text-[#181818]/75">
                 Combined balance across all customer wallets
               </p>
             </div>
           </div>
 
           {/* Total Users */}
-          <div className="lucent-card flex flex-col justify-between rounded-3xl p-5">
+          <div className="neo-card flex flex-col justify-between rounded-[2rem] p-5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-bold tracking-wider text-ink-muted uppercase">
+              <p className="text-[11px] font-black tracking-wider text-ink-muted uppercase">
                 Total Users
               </p>
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#38cba0]/16 text-[#2ec7a0]">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#C575F8] text-[#181818]">
                 <Users className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
             <p className="mt-2 text-2xl font-black tracking-tight text-ink tabular-nums">
               {dashboard.totalUsers.toLocaleString('en-PH')}
             </p>
-            <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-bold">
-              <span className="rounded-full bg-[#2ec7a0]/16 px-2 py-0.5 text-[#0f5e48] tabular-nums dark:text-[#66e0be]">
+            <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-black">
+              <span className="rounded-full bg-[#D8FF54] px-2 py-0.5 text-[#181818] tabular-nums">
                 {dashboard.activeUsers.toLocaleString('en-PH')} active
               </span>
-              <span className="rounded-full bg-[#ff8166]/16 px-2 py-0.5 text-[#a83820] tabular-nums dark:text-[#ff9c87]">
+              <span className="rounded-full bg-[#F44398]/15 px-2 py-0.5 text-[#9d174d] tabular-nums dark:text-[#fda4af]">
                 {dashboard.disabledUsers.toLocaleString('en-PH')} disabled
               </span>
             </div>
           </div>
 
           {/* Cash-In Volume */}
-          <div className="lucent-card flex flex-col justify-between rounded-3xl p-5">
+          <div className="neo-card flex flex-col justify-between rounded-[2rem] p-5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-bold tracking-wide text-ink-muted uppercase">
+              <p className="text-[11px] font-black tracking-wide text-ink-muted uppercase">
                 Total Cash-In Volume
               </p>
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#2ec7a0]/16 text-[#2ec7a0]">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#D8FF54] text-[#181818]">
                 <ArrowDownLeft className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-2 text-xl font-black tracking-tight text-[#1f9e7d] tabular-nums dark:text-[#66e0be]">
+            <p className="mt-2 text-xl font-black tracking-tight text-ink tabular-nums">
               {formatPhp(dashboard.totalCashInVolume)}
             </p>
-            <span className="mt-2 text-[10px] font-semibold text-ink-muted">Lifetime inflows</span>
+            <span className="mt-2 text-[10px] font-bold text-ink-muted">Lifetime inflows</span>
           </div>
 
           {/* Transfer Volume + Total Tx */}
-          <div className="lucent-card flex flex-col justify-between rounded-3xl p-5">
+          <div className="neo-card flex flex-col justify-between rounded-[2rem] p-5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-bold tracking-wide text-ink-muted uppercase">
+              <p className="text-[11px] font-black tracking-wide text-ink-muted uppercase">
                 Total Transfer Volume
               </p>
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#ff8166]/16 text-[#ff8166]">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F44398] text-white">
                 <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-2 text-xl font-black tracking-tight text-[#d6553a] tabular-nums dark:text-[#ff9c87]">
+            <p className="mt-2 text-xl font-black tracking-tight text-[#be185d] tabular-nums dark:text-[#F44398]">
               {formatPhp(dashboard.totalTransferVolume)}
             </p>
             <div className="mt-2 flex items-center gap-1.5 text-[10px] font-bold text-ink-muted">
-              <Activity className="h-3 w-3 text-[#38cba0]" aria-hidden="true" />
+              <Activity className="h-3 w-3 text-[#C575F8]" aria-hidden="true" />
               <span>Total Transactions:</span>
               <span className="text-ink tabular-nums">
                 {dashboard.totalTransactions.toLocaleString('en-PH')}
@@ -589,12 +584,12 @@ export function AdminDashboardPage() {
         </section>
       ) : null}
 
-      {/* Lucent 2-Column Desktop Bento Grid: Stacked Volume Chart + Donut Summary */}
+      {/* 2-Column Desktop Bento Grid: Stacked Volume Chart + Donut Summary */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,0.9fr)]">
-        <section className="lucent-card space-y-4 rounded-3xl p-5">
+        <section className="neo-card space-y-4 rounded-[2rem] p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-extrabold tracking-tight text-ink">
+              <h2 className="text-base font-black tracking-tight text-ink">
                 Transaction Volume Report
               </h2>
               <p className="mt-0.5 text-[11px] text-ink-muted">
@@ -608,7 +603,7 @@ export function AdminDashboardPage() {
             <div
               role="tablist"
               aria-label="Select report period"
-              className="inline-flex rounded-full border border-border bg-surface p-1 dark:border-white/10 dark:bg-[#111916]"
+              className="inline-flex rounded-full border border-border bg-surface p-1"
             >
               {REPORT_TABS.map((tab) => {
                 const isSelected = period === tab.value;
@@ -619,9 +614,9 @@ export function AdminDashboardPage() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => handlePeriodChange(tab.value)}
-                    className={`min-h-[34px] rounded-full px-3.5 text-xs font-bold whitespace-nowrap transition-all ${
+                    className={`min-h-[34px] rounded-full px-3.5 text-xs font-extrabold whitespace-nowrap transition-all ${
                       isSelected
-                        ? 'bg-[#38cba0] text-[#091813] shadow-xs'
+                        ? 'bg-[#181818] text-[#D8FF54] dark:bg-[#D8FF54] dark:text-[#181818]'
                         : 'text-ink-secondary hover:text-ink'
                     }`}
                   >
@@ -656,7 +651,7 @@ export function AdminDashboardPage() {
             </div>
           ) : reportLoading ? (
             <div
-              className="h-56 animate-pulse rounded-2xl bg-surface dark:bg-white/6"
+              className="h-56 animate-pulse rounded-2xl bg-surface"
               aria-busy="true"
               aria-label="Loading report data"
             />
@@ -675,19 +670,19 @@ export function AdminDashboardPage() {
         {dashboard ? (
           <VaultMixDonut dashboard={dashboard} />
         ) : (
-          <div className="lucent-card h-64 animate-pulse rounded-3xl" />
+          <div className="neo-card h-64 animate-pulse rounded-[2rem]" />
         )}
       </div>
 
       {/* Period Breakdown Table */}
       {!reportLoading && !reportError && buckets.length > 0 ? (
-        <section className="lucent-card overflow-hidden rounded-3xl">
-          <div className="border-b border-border px-5 py-3.5 dark:border-white/8">
-            <h2 className="text-sm font-extrabold text-ink">Period Breakdown</h2>
+        <section className="neo-card overflow-hidden rounded-[2rem]">
+          <div className="border-b border-border px-5 py-3.5">
+            <h2 className="text-sm font-black text-ink">Period Breakdown</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
-              <thead className="border-b border-border bg-surface/70 text-[11px] font-bold tracking-wide text-ink-muted uppercase dark:border-white/8 dark:bg-white/4">
+              <thead className="border-b border-border bg-surface text-[11px] font-black tracking-wide text-ink-muted uppercase">
                 <tr>
                   <th scope="col" className="px-5 py-3">Period</th>
                   <th scope="col" className="px-4 py-3 text-right">Transactions</th>
@@ -695,19 +690,19 @@ export function AdminDashboardPage() {
                   <th scope="col" className="px-5 py-3 text-right">Transfers</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border dark:divide-white/6">
+              <tbody className="divide-y divide-border">
                 {buckets.map((bucket) => (
-                  <tr key={bucket.label} className="hover:bg-[#38cba0]/6">
+                  <tr key={bucket.label} className="hover:bg-surface/60">
                     <td className="px-5 py-2.5 font-mono text-xs font-bold whitespace-nowrap text-ink tabular-nums">
                       {bucket.label}
                     </td>
                     <td className="px-4 py-2.5 text-right font-medium whitespace-nowrap text-ink-secondary tabular-nums">
                       {bucket.transactionCount.toLocaleString('en-PH')}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-bold whitespace-nowrap text-[#1f9e7d] tabular-nums dark:text-[#66e0be]">
+                    <td className="px-4 py-2.5 text-right font-black whitespace-nowrap text-[#181818] tabular-nums dark:text-[#D8FF54]">
                       {formatPhp(bucket.cashInVolume)}
                     </td>
-                    <td className="px-5 py-2.5 text-right font-bold whitespace-nowrap text-[#d6553a] tabular-nums dark:text-[#ff9c87]">
+                    <td className="px-5 py-2.5 text-right font-black whitespace-nowrap text-[#be185d] tabular-nums dark:text-[#F44398]">
                       {formatPhp(bucket.transferVolume)}
                     </td>
                   </tr>

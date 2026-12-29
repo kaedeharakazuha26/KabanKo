@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Lock, Wifi } from 'lucide-react';
-import kabankoLogoMark from '../assets/kabanko-logo-mark.png';
+import { SmileySticker, ZineTapeSticker } from './KabanKoStickers';
 
 interface KabanKoCardDeckProps {
   accountNumber: string;
@@ -8,7 +8,7 @@ interface KabanKoCardDeckProps {
   status: 'ACTIVE' | 'DISABLED';
 }
 
-type CardSkinId = 'graphite' | 'evergreen' | 'pearl';
+type CardSkinId = 'lime' | 'lavender' | 'obsidian';
 
 const CARD_SKINS: {
   id: CardSkinId;
@@ -17,40 +17,45 @@ const CARD_SKINS: {
   textClass: string;
   mutedClass: string;
   chipBorder: string;
+  badgeBg: string;
   tagLabel: string;
 }[] = [
   {
-    id: 'graphite',
-    label: 'Graphite',
-    cardClass: 'acre-card-graphite',
-    textClass: 'text-white',
-    mutedClass: 'text-white/65',
-    chipBorder: 'border-amber-200/40',
-    tagLabel: 'DEBIT',
+    id: 'lime',
+    label: 'Acid Lime',
+    cardClass: 'neo-debit-lime',
+    textClass: 'text-[#181818]',
+    mutedClass: 'text-[#181818]/70',
+    chipBorder: 'border-[#181818]/25',
+    badgeBg: 'bg-[#181818] text-[#D8FF54]',
+    tagLabel: 'KABAN CARD',
   },
   {
-    id: 'evergreen',
-    label: 'Evergreen',
-    cardClass: 'acre-card-evergreen',
-    textClass: 'text-white',
-    mutedClass: 'text-emerald-100/70',
-    chipBorder: 'border-amber-200/40',
-    tagLabel: 'VAULT',
+    id: 'lavender',
+    label: 'Lavender',
+    cardClass: 'neo-debit-lavender',
+    textClass: 'text-[#181818]',
+    mutedClass: 'text-[#181818]/70',
+    chipBorder: 'border-[#181818]/25',
+    badgeBg: 'bg-[#181818] text-[#C575F8]',
+    tagLabel: 'VAULT PASS',
   },
   {
-    id: 'pearl',
-    label: 'Pearl',
-    cardClass: 'acre-card-pearl',
-    textClass: 'text-[#111916]',
-    mutedClass: 'text-[#111916]/60',
-    chipBorder: 'border-[#111916]/20',
+    id: 'obsidian',
+    label: 'Obsidian',
+    cardClass: 'neo-debit-obsidian ring-1 ring-white/15',
+    textClass: 'text-[#FFFFFF]',
+    mutedClass: 'text-[#9E9EA7]',
+    chipBorder: 'border-white/25',
+    badgeBg: 'bg-[#D8FF54] text-[#181818]',
     tagLabel: 'VIRTUAL',
   },
 ];
 
 /**
- * Brushed metallic virtual KabanKo debit card carousel inspired by the Acre reference videos.
- * Displays real PH mobile last-4 digits, EMV chip, contactless icon, and frosted overlay if disabled.
+ * Iconic tilted KabanKo Neo-Brutalist Debit Card carousel (100% original KabanKo identity).
+ * Default Acid Lime (#D8FF54) with purple zine tape corner sticker, silver EMV chip,
+ * PH mobile last-4 digits, and switchable Lavender / Obsidian skins.
  */
 export function KabanKoCardDeck({
   accountNumber,
@@ -67,120 +72,105 @@ export function KabanKoCardDeck({
   };
 
   return (
-    <div className="space-y-2.5">
-      <div className="group relative mx-auto w-full max-w-[360px] perspective-[1000px]">
-        {/* Subtle stacked card peeking beneath */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-4 -bottom-2 h-8 rounded-2xl bg-[#0c2e22]/85 shadow-md transition-transform duration-300 group-hover:translate-y-0.5"
+    <div className="space-y-3 pt-3">
+      <div className="group relative mx-auto w-full max-w-[360px] px-1 pt-2 pb-1">
+        {/* Playful original KabanKo tape & smiley stickers (clear of card numerals!) */}
+        <ZineTapeSticker
+          label="YOUR KABAN"
+          sublabel="YOUR RULES"
+          className="absolute -top-2 -left-1 z-20 transition-transform duration-300 group-hover:-rotate-3"
         />
+        <SmileySticker className="absolute -top-3 right-1 z-20 h-9 w-9 transition-transform duration-300 group-hover:rotate-6" />
 
-        {/* Active Brushed Metallic Card */}
+        {/* Active Tilted Neo-Brutalist Card */}
         <div
           key={skin.id}
-          className={`${skin.cardClass} ${skin.textClass} animate-card-swap relative z-10 flex aspect-[1.66/1] flex-col justify-between overflow-hidden rounded-2xl p-4 shadow-2xl shadow-black/30 ring-1 ring-white/15 transition-transform duration-300 group-hover:-translate-y-1 sm:p-5`}
+          className={`${skin.cardClass} ${skin.textClass} animate-card-swap relative z-10 flex aspect-[1.68/1] -rotate-[2.5deg] flex-col justify-between overflow-hidden rounded-[22px] p-5 shadow-[0_20px_38px_-16px_rgba(24,24,24,0.34)] transition-transform duration-300 group-hover:rotate-0 group-hover:-translate-y-1`}
         >
-          {/* Brushed light sheen */}
-          <span
-            aria-hidden="true"
-            className="acre-card-sheen pointer-events-none absolute inset-0 opacity-60"
-          />
-
-          {/* Frosted overlay when account is DISABLED */}
           {isDisabled ? (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5 bg-white/30 text-white backdrop-blur-md">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-[11px] font-bold tracking-wide">
-                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Frozen</span>
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5 bg-black/65 text-white backdrop-blur-xs">
+              <Lock className="h-5 w-5 text-[#D8FF54]" aria-hidden="true" />
+              <span className="text-xs font-extrabold tracking-widest uppercase">
+                Card Frozen
               </span>
             </div>
           ) : null}
 
-          {/* Top Row: Brand + Type */}
-          <div className="relative z-10 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <img
-                src={kabankoLogoMark}
-                alt=""
-                aria-hidden="true"
-                className="h-5 w-5 object-contain"
-              />
-              <span className="text-sm font-black tracking-tight">KabanKo</span>
-            </div>
-            <span className={`text-[10px] font-extrabold tracking-[0.18em] ${skin.mutedClass}`}>
-              {skin.tagLabel}
-            </span>
-          </div>
-
-          {/* Middle Row: Gold EMV Chip + Contactless + Live Balance */}
-          <div className="relative z-10 flex items-center justify-between gap-3">
+          {/* Top Row: EMV Chip + Bold KABANKO Wordmark + Contactless */}
+          <div className="flex items-center justify-between gap-2 pt-3">
             <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className={`acre-emv-chip inline-block h-7 w-9 rounded-md border ${skin.chipBorder} shadow-inner`}
-              />
-              <Wifi
-                className={`h-4 w-4 rotate-90 ${skin.mutedClass}`}
-                aria-hidden="true"
-              />
+                className={`acre-emv-chip inline-flex h-7 w-10 items-center justify-center rounded-md border shadow-inner ${skin.chipBorder}`}
+              >
+                <span className="h-3.5 w-6 rounded-xs border border-[#181818]/25" />
+              </span>
+              <span className="text-2xl font-black tracking-[-0.04em] uppercase sm:text-[1.7rem]">
+                KABAN<span className="font-serif-accent lowercase font-normal text-[1.12em]">ko</span>
+              </span>
             </div>
-
-            <div className="text-right">
-              <p className={`text-[9px] font-bold tracking-wider uppercase ${skin.mutedClass}`}>
-                {skin.label}
-              </p>
-              <p className={`text-[10px] font-semibold ${skin.mutedClass}`}>
-                PHP Wallet
-              </p>
-            </div>
+            <Wifi className={`h-4.5 w-4.5 rotate-90 ${skin.mutedClass}`} aria-hidden="true" />
           </div>
 
-          {/* Bottom Row: Masked Last 4 + Holder + Overlapping Brand Circles */}
-          <div className="relative z-10 flex items-end justify-between gap-2">
+          {/* Middle Tagline */}
+          <div className="flex items-center justify-between">
+            <p className={`text-[9px] leading-tight font-extrabold tracking-[0.14em] uppercase ${skin.mutedClass}`}>
+              Your kaban,<br />your rules.
+            </p>
+            <span className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-black ${skin.badgeBg}`}>
+              ₱
+            </span>
+          </div>
+
+          {/* Bottom Row: Masked PH Mobile + Holder + Badge */}
+          <div className="flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-mono text-xs font-bold tracking-[0.14em] tabular-nums">
-                •• {last4}
+              <p className="font-mono text-xs font-extrabold tracking-[0.14em] tabular-nums">
+                &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; {last4}
               </p>
-              <p className={`mt-0.5 truncate text-[10px] font-semibold uppercase ${skin.mutedClass}`}>
+              <p className={`mt-0.5 truncate text-[10px] font-bold tracking-wider uppercase ${skin.mutedClass}`}>
                 {holderName}
               </p>
             </div>
-            <div className="flex shrink-0 items-center" aria-hidden="true">
-              <span className="h-5 w-5 rounded-full bg-[#ef4444]/90" />
-              <span className="-ml-2 h-5 w-5 rounded-full bg-[#f59e0b]/90" />
-            </div>
+            <span className="text-[11px] font-black tracking-[0.12em] uppercase">
+              {skin.tagLabel}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Subtle Card Style Switcher Dots + Arrows */}
-      <div className="flex items-center justify-center gap-2">
+      {/* Minimal Skin Switcher */}
+      <div className="flex items-center justify-center gap-2 pt-1">
         <button
           type="button"
           data-no-lift
           onClick={() => step(-1)}
-          aria-label="Previous card style"
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-emerald-50 hover:text-ink"
+          aria-label="Previous card skin"
+          className="neo-tile inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors"
         >
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
 
-        <div className="flex items-center gap-1.5" role="tablist" aria-label="Card styles">
-          {CARD_SKINS.map((option, idx) => {
+        <div className="flex items-center gap-1.5" role="tablist" aria-label="Card skin">
+          {CARD_SKINS.map((item, idx) => {
             const active = idx === skinIndex;
+            const swatch =
+              item.id === 'lime'
+                ? 'bg-[#D8FF54]'
+                : item.id === 'lavender'
+                  ? 'bg-[#C575F8]'
+                  : 'bg-[#181818] dark:bg-white';
             return (
               <button
-                key={option.id}
+                key={item.id}
                 type="button"
-                role="tab"
                 data-no-lift
+                role="tab"
                 aria-selected={active}
-                aria-label={`${option.label} card style`}
+                aria-label={`${item.label} card skin`}
                 onClick={() => setSkinIndex(idx)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  active
-                    ? 'w-5 bg-[#0c2e22] dark:bg-[#d9f970]'
-                    : 'w-1.5 bg-ink-subtle/40 hover:bg-ink-subtle'
+                className={`h-2.5 rounded-full border border-black/15 transition-all dark:border-white/25 ${swatch} ${
+                  active ? 'w-7' : 'w-2.5 opacity-55 hover:opacity-100'
                 }`}
               />
             );
@@ -191,8 +181,8 @@ export function KabanKoCardDeck({
           type="button"
           data-no-lift
           onClick={() => step(1)}
-          aria-label="Next card style"
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-emerald-50 hover:text-ink"
+          aria-label="Next card skin"
+          className="neo-tile inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors"
         >
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

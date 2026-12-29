@@ -30,9 +30,9 @@ export function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-x-4 top-3 z-[90] mx-auto flex w-fit max-w-md items-center gap-2 rounded-full border border-amber-300/70 bg-[#0c2e22]/95 px-4 py-2 text-xs font-bold text-[#f7f7f5] shadow-lg backdrop-blur-md"
+      className="fixed inset-x-4 top-3 z-[90] mx-auto flex w-fit max-w-md items-center gap-2 rounded-full border border-[#D8FF54]/40 bg-[#181818] px-4 py-2 text-xs font-bold text-white shadow-lg"
     >
-      <WifiOff className="h-3.5 w-3.5 shrink-0 text-[#f1dc59]" aria-hidden="true" />
+      <WifiOff className="h-3.5 w-3.5 shrink-0 text-[#D8FF54]" aria-hidden="true" />
       <span>You&rsquo;re offline &mdash; reconnect to check live balances or send funds.</span>
     </div>
   );

@@ -114,25 +114,25 @@ export function CustomerLayout() {
             </div>
           </nav>
 
-          {/* Footer: Share Card, Theme Toggle, Profile & Logout */}
-          <div className="space-y-2.5 border-t border-black/6 p-3 dark:border-white/10">
+          {/* Brand Footer: Share Card, Profile with Lavender Ring & Logout */}
+          <div className="space-y-2.5 border-t border-border p-3">
             {user?.accountNumber ? (
-              <div className="rounded-2xl border border-white/75 bg-white/55 p-2.5 backdrop-blur-md dark:border-white/10 dark:bg-white/6">
-                <p className="text-[10px] font-extrabold tracking-wider text-brand uppercase">
+              <div className="rounded-2xl bg-[#D8FF54] p-2.5 text-[#181818]">
+                <p className="text-[10px] font-black tracking-wider uppercase">
                   Share your kaban
                 </p>
-                <div className="mt-1.5 flex items-center justify-between gap-2 rounded-xl border border-black/6 bg-white/80 px-2.5 py-1 dark:border-white/10 dark:bg-black/30">
-                  <span className="truncate font-mono text-xs font-bold text-ink tabular-nums">
+                <div className="mt-1.5 flex items-center justify-between gap-2 rounded-xl bg-[#181818] px-2.5 py-1 text-white">
+                  <span className="truncate font-mono text-xs font-bold tabular-nums">
                     {user.accountNumber}
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyAccountNumber}
                     aria-label="Copy sidebar account number"
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-brand transition-colors hover:bg-emerald-500/15"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#D8FF54] transition-colors hover:bg-white/10"
                   >
                     {copiedAccount ? (
-                      <Check className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     ) : (
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
@@ -143,7 +143,7 @@ export function CustomerLayout() {
 
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="relative shrink-0">
+                <div className="relative shrink-0 rounded-full ring-2 ring-[#C575F8]">
                   <UserAvatar
                     avatarId={user?.avatarId}
                     size="sm"
@@ -151,15 +151,15 @@ export function CustomerLayout() {
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-[#38cba0] ring-2 ring-white dark:ring-[#121c18]"
+                    className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-[#D8FF54] ring-2 ring-white dark:ring-[#1f1f1f]"
                   />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-ink">
+                  <p className="truncate text-sm font-extrabold text-ink">
                     {user?.fullName ?? 'Customer'}
                   </p>
-                  <p className="text-[10px] font-medium text-ink-muted">
-                    <span className="font-mono font-semibold text-brand tabular-nums">
+                  <p className="text-[10px] font-semibold text-ink-muted">
+                    <span className="font-mono font-bold text-[#9333ea] tabular-nums dark:text-[#C575F8]">
                       {APP_VERSION_LABEL}
                     </span>
                   </p>
@@ -172,7 +172,7 @@ export function CustomerLayout() {
                   onClick={handleLogout}
                   aria-label="Sign out"
                   title="Sign out"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/75 bg-white/65 text-ink-secondary transition-colors hover:bg-white hover:text-brand dark:border-white/12 dark:bg-white/8"
+                  className="neo-tile inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -226,8 +226,8 @@ export function CustomerLayout() {
                 className={({ isActive }) =>
                   `flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold transition-all duration-200 ${
                     isActive
-                      ? 'glass-nav-pill-active font-bold'
-                      : 'text-ink-muted hover:text-ink'
+                      ? 'bg-[#D8FF54] font-black text-[#181818]'
+                      : 'text-[#9E9EA7] hover:text-white'
                   }`
                 }
               >

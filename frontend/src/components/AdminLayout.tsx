@@ -166,7 +166,7 @@ export function AdminLayout() {
           {/* Brand Logo */}
           <div className="flex flex-col px-4 pt-4 pb-3">
             <Logo showTagline size="sm" badge="gold" />
-            <div className="mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#38cba0]/40 bg-[#38cba0]/14 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-[#0f5e48] uppercase dark:text-[#66e0be]">
+            <div className="mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#C575F8] px-2.5 py-0.5 text-[10px] font-black tracking-wider text-[#181818] uppercase">
               <Shield className="h-3 w-3" aria-hidden="true" />
               <span>Vault Admin</span>
             </div>
@@ -206,7 +206,7 @@ export function AdminLayout() {
                 {to === '/admin/reports' && openReportsCount > 0 ? (
                   <span
                     aria-label={`${openReportsCount} open reports`}
-                    className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-[#ff8166] px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-white tabular-nums"
+                    className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-[#F44398] px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-white tabular-nums"
                   >
                     {openReportsCount > 99 ? '99+' : openReportsCount}
                   </span>
@@ -220,7 +220,7 @@ export function AdminLayout() {
             <div className="rounded-2xl border border-white/75 bg-white/55 px-3 py-2 text-[11px] font-semibold backdrop-blur-md dark:border-white/10 dark:bg-white/6">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-ink">
-                  <span className="h-2 w-2 rounded-full bg-[#38cba0]" aria-hidden="true" />
+                  <span className="h-2 w-2 rounded-full bg-[#D8FF54] ring-1 ring-[#181818]/20" aria-hidden="true" />
                   Asia/Manila
                 </span>
                 <span className="font-mono text-[10px] font-bold text-brand tabular-nums">
@@ -240,7 +240,7 @@ export function AdminLayout() {
                     />
                     <span
                       aria-hidden="true"
-                      className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-[#38cba0] ring-2 ring-white dark:ring-[#121c18]"
+                      className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-[#D8FF54] ring-2 ring-white dark:ring-[#181818]"
                     />
                   </div>
                   <div className="min-w-0">
@@ -253,7 +253,7 @@ export function AdminLayout() {
                   onClick={handleLogout}
                   aria-label="Sign out"
                   title="Sign out"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/75 bg-white/65 text-ink-secondary transition-colors hover:border-[#ff8166]/45 hover:text-[#d64527] dark:border-white/12 dark:bg-white/8"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface-elevated text-ink-secondary transition-colors hover:border-[#F44398] hover:text-[#F44398]"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -269,7 +269,7 @@ export function AdminLayout() {
         <header className="admin-topbar sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-2.5 sm:px-6 md:static md:justify-end md:px-8 md:pt-4 md:pb-0">
           <div className="flex min-w-0 items-center gap-2 md:hidden">
             <Logo size="sm" badge="gold" />
-            <span className="shrink-0 rounded-full border border-[#38cba0]/40 bg-[#38cba0]/14 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#0f5e48] uppercase dark:text-[#66e0be]">
+            <span className="shrink-0 rounded-full bg-[#C575F8] px-2 py-0.5 text-[10px] font-black tracking-wide text-[#181818] uppercase">
               Admin
             </span>
           </div>
@@ -294,13 +294,13 @@ export function AdminLayout() {
                 }
                 aria-expanded={bellOpen}
                 aria-haspopup="true"
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/75 bg-white/70 text-ink-secondary backdrop-blur-md transition-colors hover:border-[#38cba0]/50 hover:text-ink dark:border-white/12 dark:bg-white/8"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated text-ink transition-colors hover:border-[#181818] hover:bg-[#D8FF54] hover:text-[#181818]"
               >
                 <Bell className="h-4 w-4" aria-hidden="true" />
                 {unreadCount > 0 ? (
                   <span
                     data-testid="notification-badge"
-                    className="absolute -top-0.5 -right-0.5 inline-flex min-w-[17px] items-center justify-center rounded-full bg-[#ff8166] px-1 py-0.5 text-[9px] font-extrabold leading-none text-white ring-2 ring-white dark:ring-[#111916] tabular-nums"
+                    className="absolute -top-0.5 -right-0.5 inline-flex min-w-[17px] items-center justify-center rounded-full bg-[#C575F8] px-1 py-0.5 text-[9px] font-black leading-none text-[#181818] ring-2 ring-white dark:ring-[#181818] tabular-nums"
                   >
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
@@ -324,7 +324,7 @@ export function AdminLayout() {
                       type="button"
                       onClick={() => void handleMarkAllRead()}
                       disabled={unreadCount === 0 || markingAll}
-                      className="inline-flex min-h-[30px] items-center gap-1 rounded-full bg-[#38cba0]/20 px-3 text-[11px] font-bold text-[#0f5e48] transition-colors hover:bg-[#38cba0]/35 disabled:opacity-50 dark:text-[#66e0be]"
+                      className="inline-flex min-h-[30px] items-center gap-1 rounded-full bg-[#D8FF54] px-3 text-[11px] font-extrabold text-[#181818] transition-opacity hover:opacity-90 disabled:opacity-50"
                     >
                       <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Mark all read</span>
@@ -345,15 +345,15 @@ export function AdminLayout() {
                               type="button"
                               onClick={() => void handleNotificationClick(item)}
                               data-no-lift="true"
-                              className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-[#38cba0]/12 ${
-                                item.read ? 'bg-transparent' : 'bg-[#38cba0]/10'
+                              className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface ${
+                                item.read ? 'bg-transparent' : 'bg-[#D8FF54]/15 dark:bg-[#D8FF54]/10'
                               }`}
                             >
                               <span
-                                className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                                className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
                                   isReport
-                                    ? 'bg-[#ff8166]/20 text-[#ff8166]'
-                                    : 'bg-[#38cba0]/20 text-[#2ec7a0]'
+                                    ? 'bg-[#F44398] text-white'
+                                    : 'bg-[#C575F8] text-[#181818]'
                                 }`}
                               >
                                 {isReport ? (
@@ -370,7 +370,7 @@ export function AdminLayout() {
                                   {!item.read ? (
                                     <span
                                       aria-label="Unread"
-                                      className="h-2 w-2 shrink-0 rounded-full bg-[#ff8166]"
+                                      className="h-2 w-2 shrink-0 rounded-full bg-[#F44398]"
                                     />
                                   ) : null}
                                 </div>
@@ -396,7 +396,7 @@ export function AdminLayout() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/75 bg-white/70 px-3 text-xs font-bold text-ink backdrop-blur-md transition-colors hover:border-[#ff8166]/45 hover:text-[#d64527] dark:border-white/12 dark:bg-white/8 md:hidden"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-3 text-xs font-bold text-ink transition-colors hover:border-[#F44398] hover:text-[#F44398] md:hidden"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Sign out</span>
@@ -426,15 +426,15 @@ export function AdminLayout() {
                 className={({ isActive }) =>
                   `relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold transition-all duration-200 ${
                     isActive
-                      ? 'glass-admin-pill-active font-bold'
-                      : 'text-ink-muted hover:text-ink'
+                      ? 'bg-[#D8FF54] font-black text-[#181818]'
+                      : 'text-[#9E9EA7] hover:text-white'
                   }`
                 }
               >
                 <span className="relative">
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {to === '/admin/reports' && openReportsCount > 0 ? (
-                    <span className="absolute -top-1.5 -right-2 inline-flex min-w-[15px] items-center justify-center rounded-full bg-[#ff8166] px-1 text-[9px] font-extrabold leading-tight text-white tabular-nums">
+                    <span className="absolute -top-1.5 -right-2 inline-flex min-w-[15px] items-center justify-center rounded-full bg-[#F44398] px-1 text-[9px] font-black leading-tight text-white tabular-nums">
                       {openReportsCount > 99 ? '99+' : openReportsCount}
                     </span>
                   ) : null}

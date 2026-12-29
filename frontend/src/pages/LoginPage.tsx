@@ -70,14 +70,15 @@ export function LoginPage() {
       eyebrow="Welcome to your kaban"
       heroHeading={
         <>
-          Hi, I&apos;m <span className="text-kabanko-gradient">{COPY.mascotName}!</span>
+          Hi, I&apos;m{' '}
+          <span className="font-serif-accent text-[#C575F8]">{COPY.mascotName}!</span>
         </>
       }
       heroSubtitle="A pocket-sized peso guardian who keeps your imaginary wealth cozy, locked, and properly audited."
       activeTab="login"
     >
       <header className="space-y-1.5">
-        <span className="inline-block rounded-full bg-brand-soft px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-brand uppercase">
+        <span className="inline-block rounded-full bg-[#D8FF54] px-2.5 py-0.5 text-[10px] font-black tracking-widest text-[#181818] uppercase">
           Nice to see you
         </span>
         <h1 className="text-2xl font-black tracking-tight text-ink">Sign in</h1>
@@ -111,7 +112,7 @@ export function LoginPage() {
           </label>
           <div className="relative mt-1.5">
             <Mail
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-teal"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
               aria-hidden="true"
             />
             <input
@@ -130,7 +131,7 @@ export function LoginPage() {
               aria-invalid={Boolean(fieldErrors.username)}
               aria-describedby={fieldErrors.username ? 'login-username-error' : undefined}
               placeholder="juan@kabanko.ph or 09171234567"
-              className="block min-h-[48px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
+              className="block min-h-[48px] w-full rounded-2xl border border-border bg-surface py-2 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-[#181818] focus:bg-surface-elevated dark:focus:border-[#D8FF54]"
             />
           </div>
           {fieldErrors.username ? (
@@ -149,7 +150,7 @@ export function LoginPage() {
           </label>
           <div className="relative mt-1.5">
             <Lock
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-teal"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
               aria-hidden="true"
             />
             <input
@@ -167,13 +168,13 @@ export function LoginPage() {
               aria-invalid={Boolean(fieldErrors.password)}
               aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
               placeholder="Enter your password"
-              className="block min-h-[48px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 py-2 pl-10 pr-12 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white"
+              className="block min-h-[48px] w-full rounded-2xl border border-border bg-surface py-2 pl-10 pr-12 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-[#181818] focus:bg-surface-elevated dark:focus:border-[#D8FF54]"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-emerald-100/70 hover:text-ink"
+              className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-black/5 hover:text-ink dark:hover:bg-white/10"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -192,7 +193,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="btn-kabanko-gradient inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-white transition-all active:scale-[0.99] disabled:opacity-60"
+          className="btn-kabanko-gradient inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-black transition-all active:scale-[0.99] disabled:opacity-60"
         >
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
           <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
@@ -202,8 +203,8 @@ export function LoginPage() {
 
       {/* Dev / Testing Demo Credentials */}
       {import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === 'true' ? (
-        <div className="mt-5 rounded-2xl border border-emerald-200/75 bg-emerald-50/55 p-3.5">
-          <p className="text-[10px] font-extrabold tracking-widest text-brand uppercase">
+        <div className="mt-5 rounded-2xl border border-border bg-surface p-3.5">
+          <p className="text-[10px] font-black tracking-widest text-ink-muted uppercase">
             Demo test accounts (dev)
           </p>
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -215,11 +216,11 @@ export function LoginPage() {
                 setFieldErrors({});
                 setFormError(null);
               }}
-              className="flex flex-col items-start rounded-xl border border-emerald-200 bg-white px-3 py-2 text-left transition-colors hover:border-brand hover:bg-emerald-50"
+              className="flex flex-col items-start rounded-xl border border-border bg-surface-elevated px-3 py-2 text-left transition-colors hover:border-[#181818] hover:bg-[#D8FF54]/35 dark:hover:border-[#D8FF54]"
             >
               <span className="text-xs font-bold text-ink">Juan Dela Cruz</span>
               <span className="truncate font-mono text-[10px] text-ink-muted">juan@kabanko.ph</span>
-              <span className="font-mono text-[10px] text-brand tabular-nums">09171001001 · Juan@1234</span>
+              <span className="font-mono text-[10px] font-bold text-brand tabular-nums">09171001001 · Juan@1234</span>
             </button>
             <button
               type="button"
@@ -229,22 +230,22 @@ export function LoginPage() {
                 setFieldErrors({});
                 setFormError(null);
               }}
-              className="flex flex-col items-start rounded-xl border border-emerald-200 bg-white px-3 py-2 text-left transition-colors hover:border-brand hover:bg-emerald-50"
+              className="flex flex-col items-start rounded-xl border border-border bg-surface-elevated px-3 py-2 text-left transition-colors hover:border-[#181818] hover:bg-[#C575F8]/25 dark:hover:border-[#C575F8]"
             >
               <span className="text-xs font-bold text-ink">Maria Santos</span>
               <span className="truncate font-mono text-[10px] text-ink-muted">maria@kabanko.ph</span>
-              <span className="font-mono text-[10px] text-brand tabular-nums">09172002002 · Maria@1234</span>
+              <span className="font-mono text-[10px] font-bold text-brand tabular-nums">09172002002 · Maria@1234</span>
             </button>
           </div>
         </div>
       ) : null}
 
-      <footer className="mt-5 border-t border-emerald-100 pt-4 text-center text-sm">
+      <footer className="mt-5 border-t border-border pt-4 text-center text-sm">
         <p className="text-ink-muted">
           New to {COPY.appName}?{' '}
           <Link
             to="/register"
-            className="font-bold text-brand underline-offset-4 hover:underline"
+            className="font-extrabold text-ink underline decoration-[#C575F8] decoration-2 underline-offset-4 hover:text-[#7e22ce] dark:text-white dark:hover:text-[#D8FF54]"
           >
             Create an account
           </Link>

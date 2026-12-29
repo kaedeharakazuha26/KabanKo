@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { TrendingUp, Sparkles } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, PieChart, BarChart3, RotateCcw } from 'lucide-react';
 import { formatPhp } from '../lib/format';
 import type { TransactionHistoryItemDto } from '../types/api';
 
@@ -10,13 +10,13 @@ interface ActivityDynamicsCardProps {
   totalTransferredOut: string | number;
 }
 
-interface ChartPoint {
+interface Slice {
   key: string;
   label: string;
   amount: number;
-  amountText: string;
-  kind: 'in' | 'out';
-  ref: string;
+  color: string;
+  textDark?: boolean;
+  icon: 'in' | 'recv' | 'out' | 'rev';
 }
 
 function formatCompactPeso(value: number): string {
@@ -30,9 +30,10 @@ function formatCompactPeso(value: number): string {
 }
 
 /**
- * Signature bright-mint striped card inspired by the fintech reference reel:
- * interactive animated bar tracker with diagonal hatch bars, active dark pill bar,
- * floating dark tooltip badge, and smooth spring entrance animation.
+ * Signature Deep Charcoal Neo-Brutalist Activity & Flow card:
+ * thick multi-segment Donut Chart (Acid Lime, Lavender, Hot Pink, Tangerine)
+ * with centered bold peso total + borderless colored-circle category rows
+ * and an interactive Bars toggle.
  */
 export function ActivityDynamicsCard({
   transactions,
@@ -40,46 +41,104 @@ export function ActivityDynamicsCard({
   totalReceivedIn,
   totalTransferredOut,
 }: ActivityDynamicsCardProps) {
-  const [mode, setMode] = useState<'bars' | 'summary'>('bars');
+  const [mode, setMode] = useState<'donut' | 'bars'>('donut');
 
-  const points = useMemo<ChartPoint[]>(() => {
-    if (transactions.length === 0) {
-      const cashInVal = Number(totalCashIn) || 0;
-      const recvVal = Number(totalReceivedIn) || 0;
-      const outVal = Number(totalTransferredOut) || 0;
-      return [
-        {
-          key: 'dep',
-          label: 'Deposits',
-          amount: cashInVal,
-          amountText: formatPhp(totalCashIn),
-          kind: 'in',
-          ref: 'Lifetime',
-        },
-        {
-          key: 'recv',
-          label: 'Received',
-          amount: recvVal,
-          amountText: formatPhp(totalReceivedIn),
-          kind: 'in',
-          ref: 'Lifetime',
-        },
-        {
-          key: 'out',
-          label: 'Sent',
-          amount: outVal,
-          amountText: formatPhp(totalTransferredOut),
-          kind: 'out',
-          ref: 'Lifetime',
-        },
-      ];
+  const reversalSum = useMemo(
+    () =>
+      transactions
+        .filter((tx) => tx.direction === 'REVERSAL')
+        .reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0),
+    [transactions],
+  );
+
+  const slices = useMemo<Slice[]>(() => {
+    const items: Slice[] = [
+      {
+        key: 'cash-in',
+        label: 'Cash In',
+        amount: Math.max(0, Number(totalCashIn) || 0),
+        color: '#D8FF54',
+        textDark: true,
+        icon: 'in',
+      },
+      {
+        key: 'received',
+        label: 'Received',
+        amount: Math.max(0, Number(totalReceivedIn) || 0),
+        color: '#C575F8',
+        textDark: true,
+        icon: 'recv',
+      },
+      {
+        key: 'sent',
+        label: 'Sent Out',
+        amount: Math.max(0, Number(totalTransferredOut) || 0),
+        color: '#F44398',
+        textDark: false,
+        icon: 'out',
+      },
+    ];
+    if (reversalSum > 0) {
+      items.push({
+        key: 'reversals',
+        label: 'Reversals',
+        amount: reversalSum,
+        color: '#FF9B3D',
+        textDark: true,
+        icon: 'rev',
+      });
     }
+    return items;
+  }, [totalCashIn, totalReceivedIn, totalTransferredOut, reversalSum]);
 
+  const totalVolume = slices.reduce((sum, s) => sum + s.amount, 0);
+  const netIn = (Number(totalCashIn) || 0) + (Number(totalReceivedIn) || 0);
+  const inShare = totalVolume > 0 ? Math.round((netIn / totalVolume) * 100) : 100;
+
+  // Build SVG Donut stroke-dasharray geometry
+  const radius = 62;
+  const circumference = 2 * Math.PI * radius;
+  const donutSegments = useMemo(() => {
+    if (totalVolume <= 0) return [];
+    let offset = 0;
+    return slices
+      .filter((s) => s.amount > 0)
+      .map((s) => {
+        const fraction = s.amount / totalVolume;
+        const length = Math.max(4, fraction * circumference);
+        const seg = {
+          ...s,
+          pct: Math.round(fraction * 100),
+          dashArray: `${length} ${circumference - length}`,
+          dashOffset: -offset,
+        };
+        offset += length;
+        return seg;
+      });
+  }, [slices, totalVolume, circumference]);
+
+  const barPoints = useMemo(() => {
+    if (transactions.length === 0) {
+      return slices.map((s) => ({
+        key: s.key,
+        label: s.label.split(' ')[0],
+        amount: s.amount,
+        amountText: formatCompactPeso(s.amount),
+        color: s.color,
+      }));
+    }
     return [...transactions]
       .slice(0, 5)
       .reverse()
       .map((tx, idx) => {
-        const isIn = tx.direction === 'CASH_IN' || tx.direction === 'INCOMING';
+        const color =
+          tx.direction === 'CASH_IN'
+            ? '#D8FF54'
+            : tx.direction === 'INCOMING'
+              ? '#C575F8'
+              : tx.direction === 'REVERSAL'
+                ? '#FF9B3D'
+                : '#F44398';
         const shortName =
           tx.direction === 'CASH_IN'
             ? 'Top up'
@@ -89,125 +148,183 @@ export function ActivityDynamicsCard({
           label: shortName.slice(0, 8),
           amount: Number(tx.amount) || 0,
           amountText: formatCompactPeso(Number(tx.amount) || 0),
-          kind: isIn ? 'in' : 'out',
-          ref: tx.referenceNumber.slice(-6),
+          color,
         };
       });
-  }, [transactions, totalCashIn, totalReceivedIn, totalTransferredOut]);
+  }, [transactions, slices]);
 
-  const maxAmount = Math.max(1, ...points.map((p) => p.amount));
-  const defaultActiveIndex = Math.max(
-    0,
-    points.reduce(
-      (bestIdx, item, idx, arr) => (item.amount > arr[bestIdx].amount ? idx : bestIdx),
-      0,
-    ),
-  );
-  const [selectedIndex, setSelectedIndex] = useState<number>(defaultActiveIndex);
-  const activeIdx = selectedIndex < points.length ? selectedIndex : defaultActiveIndex;
-  const activePoint = points[activeIdx];
-
-  const netCashIn = (Number(totalCashIn) || 0) + (Number(totalReceivedIn) || 0);
-  const netOut = Number(totalTransferredOut) || 0;
-  const inShare = netCashIn + netOut > 0 ? Math.round((netCashIn / (netCashIn + netOut)) * 100) : 100;
+  const maxBar = Math.max(1, ...barPoints.map((b) => b.amount));
+  const [activeBarIdx, setActiveBarIdx] = useState(0);
+  const safeBarIdx = activeBarIdx < barPoints.length ? activeBarIdx : 0;
 
   return (
     <section
       aria-label="Activity dynamics"
-      className="mint-dynamics-card relative overflow-hidden rounded-3xl p-4 text-[#0b2319] shadow-md shadow-emerald-900/10 sm:p-5"
+      className="relative overflow-hidden rounded-[2rem] bg-[#181818] p-5 text-white shadow-lg"
     >
-      {/* Subtle diagonal hatch lines background pattern */}
-      <span
-        aria-hidden="true"
-        className="mint-hatch-overlay pointer-events-none absolute inset-0 opacity-30"
-      />
-
-      <div className="relative z-10 flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-1.5">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0d1412] text-[#7bf0a4]">
-              <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-            <h2 className="text-sm font-black tracking-tight text-[#0b2319]">Activity Dynamics</h2>
-          </div>
-          <p className="mt-1 text-[11px] font-semibold text-[#11422c]">
-            Tap any bar to inspect recent movement
+          <h2 className="text-base font-black tracking-tight text-white">Your Flow</h2>
+          <p className="mt-0.5 text-[11px] font-medium text-white/60">
+            Lifetime peso breakdown across categories
           </p>
         </div>
 
         <div
           role="group"
           aria-label="Chart view"
-          className="inline-flex rounded-full bg-[#0d1412]/10 p-0.5 text-[10px] font-bold"
+          className="inline-flex rounded-full bg-white/10 p-0.5 text-[10px] font-extrabold"
         >
+          <button
+            type="button"
+            onClick={() => setMode('donut')}
+            aria-pressed={mode === 'donut'}
+            data-no-lift
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition-all ${
+              mode === 'donut'
+                ? 'bg-[#D8FF54] text-[#181818]'
+                : 'text-white/70 hover:text-white'
+            }`}
+          >
+            <PieChart className="h-3 w-3" aria-hidden="true" />
+            <span>Donut</span>
+          </button>
           <button
             type="button"
             onClick={() => setMode('bars')}
             aria-pressed={mode === 'bars'}
             data-no-lift
-            className={`rounded-full px-2.5 py-1 transition-all ${
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition-all ${
               mode === 'bars'
-                ? 'bg-[#0d1412] text-[#8ef5b0] shadow-xs'
-                : 'text-[#0b2319]/80 hover:text-[#0b2319]'
+                ? 'bg-[#D8FF54] text-[#181818]'
+                : 'text-white/70 hover:text-white'
             }`}
           >
-            Bars
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('summary')}
-            aria-pressed={mode === 'summary'}
-            data-no-lift
-            className={`rounded-full px-2.5 py-1 transition-all ${
-              mode === 'summary'
-                ? 'bg-[#0d1412] text-[#8ef5b0] shadow-xs'
-                : 'text-[#0b2319]/80 hover:text-[#0b2319]'
-            }`}
-          >
-            Ratio
+            <BarChart3 className="h-3 w-3" aria-hidden="true" />
+            <span>Bars</span>
           </button>
         </div>
       </div>
 
-      {mode === 'bars' ? (
-        <div className="relative z-10 mt-4">
-          {/* Interactive Bar Chart (matches reel's striped inactive + glossy dark active bar + dark tooltip pill) */}
+      {mode === 'donut' ? (
+        <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+          {/* Thick Multi-Segment Neo-Brutalist Donut */}
+          <div className="relative h-40 w-40 shrink-0">
+            <svg
+              viewBox="0 0 160 160"
+              className="h-full w-full -rotate-90"
+              aria-hidden="true"
+            >
+              <circle
+                cx="80"
+                cy="80"
+                r={radius}
+                fill="none"
+                stroke="rgba(255,255,255,0.1)"
+                strokeWidth="17"
+              />
+              {donutSegments.map((seg) => (
+                <circle
+                  key={seg.key}
+                  cx="80"
+                  cy="80"
+                  r={radius}
+                  fill="none"
+                  stroke={seg.color}
+                  strokeWidth="17"
+                  strokeDasharray={seg.dashArray}
+                  strokeDashoffset={seg.dashOffset}
+                  className="transition-all duration-500"
+                />
+              ))}
+            </svg>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
+              <span className="text-[9.5px] font-bold tracking-wider text-white/55 uppercase">
+                Total
+              </span>
+              <span className="mt-0.5 text-[12.5px] leading-tight font-black text-white tabular-nums">
+                {formatCompactPeso(totalVolume)}
+              </span>
+              <span className="mt-1 rounded-full bg-[#D8FF54] px-2 py-0.5 text-[9px] font-black text-[#181818] tabular-nums">
+                ▲ {inShare}% in
+              </span>
+            </div>
+          </div>
+
+          {/* Borderless Category Breakdown Rows (note: avoid literal "Total Cash In" strings) */}
+          <ul className="w-full min-w-0 flex-1 space-y-2.5">
+            {slices.map((slice) => {
+              const pct = totalVolume > 0 ? Math.round((slice.amount / totalVolume) * 100) : 0;
+              return (
+                <li
+                  key={slice.key}
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.06] px-3 py-2"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      style={{ backgroundColor: slice.color }}
+                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                        slice.textDark ? 'text-[#181818]' : 'text-white'
+                      }`}
+                    >
+                      {slice.icon === 'out' ? (
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      ) : slice.icon === 'rev' ? (
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <ArrowDownLeft className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </span>
+                    <span className="truncate text-xs font-extrabold text-white">
+                      {slice.label}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-xs font-black text-white tabular-nums">
+                      {formatPhp(slice.amount)}
+                    </span>
+                    <span className="w-8 text-right text-[10px] font-bold text-white/55 tabular-nums">
+                      {pct}%
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : (
+        <div className="mt-4">
           <div className="flex h-36 items-end justify-between gap-2.5 pt-8 pb-1 sm:gap-4">
-            {points.map((point, idx) => {
-              const isSelected = idx === activeIdx;
-              const pct = Math.max(20, Math.round((point.amount / maxAmount) * 100));
+            {barPoints.map((point, idx) => {
+              const selected = idx === safeBarIdx;
+              const pct = Math.max(18, Math.round((point.amount / maxBar) * 100));
               return (
                 <button
                   key={point.key}
                   type="button"
                   data-no-lift
-                  onClick={() => setSelectedIndex(idx)}
-                  onMouseEnter={() => setSelectedIndex(idx)}
+                  onClick={() => setActiveBarIdx(idx)}
+                  onMouseEnter={() => setActiveBarIdx(idx)}
                   aria-label={`${point.label}: ${point.amountText}`}
-                  aria-pressed={isSelected}
-                  className="group relative flex h-full flex-1 flex-col items-center justify-end focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d1412]"
+                  aria-pressed={selected}
+                  className="group relative flex h-full flex-1 flex-col items-center justify-end focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8FF54]"
                 >
-                  {/* Floating Obsidian Tooltip Pill */}
-                  {isSelected ? (
-                    <span className="animate-tooltip-pop pointer-events-none absolute -top-7 left-1/2 z-20 -translate-x-1/2 rounded-full bg-[#0d1412] px-2.5 py-0.5 font-mono text-[10px] font-bold whitespace-nowrap text-white shadow-md tabular-nums">
+                  {selected ? (
+                    <span className="animate-tooltip-pop pointer-events-none absolute -top-7 left-1/2 z-20 -translate-x-1/2 rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-black whitespace-nowrap text-[#181818] shadow-md tabular-nums">
                       {point.amountText}
                     </span>
                   ) : null}
-
                   <span
                     style={{
                       height: `${pct}%`,
+                      backgroundColor: selected ? point.color : 'rgba(255,255,255,0.16)',
                       animationDelay: `${idx * 65}ms`,
                     }}
-                    className={`animate-bar-rise w-full max-w-[44px] rounded-t-2xl rounded-b-lg transition-all duration-300 ${
-                      isSelected
-                        ? 'bg-[#171717] shadow-lg shadow-black/25 ring-2 ring-white/40'
-                        : 'mint-bar-striped bg-white/30 group-hover:bg-[#171717]/25'
-                    }`}
+                    className="animate-bar-rise w-full max-w-[44px] rounded-t-2xl rounded-b-lg transition-all duration-300"
                   />
                   <span
                     className={`mt-1.5 max-w-full truncate text-[10px] font-bold ${
-                      isSelected ? 'text-[#0b2319]' : 'text-[#144730]/80'
+                      selected ? 'text-[#D8FF54]' : 'text-white/55'
                     }`}
                   >
                     {point.label}
@@ -215,50 +332,6 @@ export function ActivityDynamicsCard({
                 </button>
               );
             })}
-          </div>
-
-          {activePoint ? (
-            <div className="mt-2.5 flex items-center justify-between gap-2 rounded-2xl bg-[#0d1412]/8 px-3 py-2 text-[11px] font-semibold text-[#0b2319]">
-              <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="h-3 w-3 text-[#065f46]" aria-hidden="true" />
-                <span>
-                  {activePoint.kind === 'in' ? 'Inflow' : 'Outflow'} · {activePoint.label}
-                </span>
-              </span>
-              <span className="font-mono font-bold tabular-nums">{activePoint.ref}</span>
-            </div>
-          ) : null}
-        </div>
-      ) : (
-        <div className="relative z-10 mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-white/70 p-3.5 backdrop-blur-xs">
-            <p className="text-[10px] font-extrabold tracking-wider text-[#144730] uppercase">
-              Inflow Share
-            </p>
-            <p className="mt-1 text-2xl font-black tracking-tight text-[#0d1412] tabular-nums">
-              {inShare}%
-            </p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#0d1412]/12">
-              <div
-                style={{ width: `${inShare}%` }}
-                className="h-full rounded-full bg-[#0d1412] transition-all duration-500"
-              />
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-white/70 p-3.5 backdrop-blur-xs">
-            <p className="text-[10px] font-extrabold tracking-wider text-[#144730] uppercase">
-              Outflow Share
-            </p>
-            <p className="mt-1 text-2xl font-black tracking-tight text-[#0d1412] tabular-nums">
-              {100 - inShare}%
-            </p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#0d1412]/12">
-              <div
-                style={{ width: `${100 - inShare}%` }}
-                className="h-full rounded-full bg-[#047857] transition-all duration-500"
-              />
-            </div>
           </div>
         </div>
       )}
