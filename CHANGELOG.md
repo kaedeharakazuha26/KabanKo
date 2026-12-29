@@ -15,6 +15,18 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.15.0] - 2026-12-29
+
+### Added
+- **Installable Progressive Web App (PWA):**
+  - Added `vite-plugin-pwa` with Web App Manifest (`standalone` display, `#0c2e22` theme/background, shortcuts for **Cash In**, **Transfer**, and **Scan QR**) and auto-updating Workbox service worker.
+  - **Banking-safe caching:** Caches only static UI shell assets and Google Fonts — `/api/**` and `*.onrender.com` requests are explicitly **`NetworkOnly`** (balances, transactions, and JWTs are never cached).
+  - Generated crisp app icons (`pwa-192x192.png`, `pwa-512x512.png`, `pwa-maskable-512x512.png`, `apple-touch-icon.png`) from the official KabanKo logo mark on deep-forest `#0c2e22`.
+  - Added `usePwaInstall.ts` hook, **`InstallAppCard.tsx`** inside Customer & Admin Settings (one-tap native prompt on Android/Chrome/Edge, iOS Safari Home Screen guide, Installed badge), and **`OfflineBanner.tsx`** floating notice.
+  - Updated `frontend/index.html` with iOS/Android PWA meta tags and `frontend/vercel.json` with no-cache headers for `/sw.js` and `/manifest.webmanifest`.
+
+---
+
 ## [1.14.1] - 2026-12-29
 
 ### Fixed

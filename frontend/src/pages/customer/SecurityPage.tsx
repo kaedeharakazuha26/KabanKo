@@ -17,6 +17,7 @@ import {
   UserCog,
   type LucideIcon,
 } from 'lucide-react';
+import { InstallAppCard } from '../../components/InstallAppCard';
 import { ReportProblemSection } from '../../components/ReportProblemSection';
 import { AVATAR_OPTIONS, UserAvatar } from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
@@ -338,6 +339,9 @@ export function SecurityPage() {
               </div>
             </div>
           </section>
+
+          {/* Install PWA App Card */}
+          <InstallAppCard variant="customer" />
 
           {/* Profile Picture Picker Card */}
           <section aria-label="Profile picture" className="card-soft-solid rounded-3xl p-6">

@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Sun,
 } from 'lucide-react';
+import { InstallAppCard } from '../../components/InstallAppCard';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
@@ -236,6 +237,9 @@ export function AdminSettingsPage() {
           </div>
         </div>
       </section>
+
+      {/* Install PWA App Card */}
+      <InstallAppCard variant="admin" />
 
       {/* Account Info & Change Admin Password */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
