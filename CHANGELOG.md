@@ -15,6 +15,20 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [2.0.1] - 2026-12-29
+
+### Added & Changed
+- **Matching v2.0 Brand Logo & PWA Icons:** Replaced the legacy green bank mark with a crisp geometric Acid Lime (`#D8FF54`) + Electric Lavender (`#C575F8`) + Deep Charcoal (`#181818`) `K` + vault pediment + `₱` coin emblem across `kabanko-logo-mark.png`, `favicon.png`, `pwa-192x192.png`, `pwa-512x512.png`, `pwa-maskable-512x512.png`, and `apple-touch-icon.png`.
+- **Login Dark Mode Logo Contrast Fix (`AuthShell.tsx`):** Removed the white pill behind the logo that caused `"Kaban"` to disappear in dark mode; renders crisp `inverted` `KabanKo` directly on the `#181818` header in both light and dark modes.
+- **Trimmed Redundant Dashboard Menus (`DashboardPage.tsx`):** Simplified Quick Actions to a sleek single-row 4-tile bar (`Top up`, `Send funds`, `Ledger`, `Settings`), kept `My QR` and `Scan QR` once inside the Electric Lavender QR Pay banner, and hid the duplicate Action Hub stack on mobile where the bottom dock already offers instant Cash In & Transfer access.
+- **Avatar Ring Fix (`DashboardPage.tsx`, `CustomerLayout.tsx`, `TransferPage.tsx`):** Fixed elliptical outer lavender rings around `UserAvatar` by centering wrappers with `inline-flex items-center justify-center`.
+- **Redesigned Cash In, Transfer & Transactions Pages:**
+  - `CashInPage.tsx`: Charcoal hero header with `SplitPesoAmount` live balance & *After Top Up* preview, tactile preset amount cards with Acid Lime active state, oversized bold peso input, and neo-brutalist receipt.
+  - `TransferPage.tsx`: Charcoal header + Acid Lime active step pills, rounded `Scan QR` / `My QR` pills, lavender-ringed recent contacts, Electric Lavender verified recipient card, quick-pick chips, and Hot Pink outgoing receipt badge.
+  - `TransactionsPage.tsx`: Charcoal ledger header with record & timezone pills, rounded pill filter tabs, circular colored direction icon rows matching the Dashboard, and pill pagination.
+
+---
+
 ## [2.0.0] - 2026-12-29
 
 ### Added & Changed
