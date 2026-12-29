@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertCircle,
   ChevronLeft,
@@ -141,11 +142,11 @@ function UserDetailModal({
     return null;
   }
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         aria-hidden="true"
-        className="fixed inset-0 bg-slate-900/65"
+        className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs"
         onClick={onClose}
       />
 
@@ -336,7 +337,8 @@ function UserDetailModal({
           ) : null}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
