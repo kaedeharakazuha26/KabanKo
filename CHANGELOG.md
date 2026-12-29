@@ -15,6 +15,17 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.14.1] - 2026-12-29
+
+### Fixed
+- **QR scanner camera autofocus & lens controls (`ScanQrModal.tsx`):**
+  - Requests HD camera resolution (`1280×720`) and **continuous autofocus** (`focusMode: 'continuous'`) instead of default low-res constraints.
+  - Selects the **primary rear lens** via `Html5Qrcode.getCameras()` (avoiding fixed-focus ultra-wide/macro lenses on multi-camera phones).
+  - Enabled native hardware-accelerated `BarcodeDetector` (`useBarCodeDetectorIfSupported: true`) and responsive `qrbox` sizing at `15 fps`.
+  - Added **Tap-to-Refocus / Refocus button** (with animated reticle pulse), **Switch lens** button, **hardware Zoom slider**, and **Torch/Flash toggle** (when supported by the device camera).
+
+---
+
 ## [1.14.0] - 2026-12-29
 
 ### Added

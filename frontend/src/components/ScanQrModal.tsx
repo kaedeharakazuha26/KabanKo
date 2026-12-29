@@ -1,7 +1,19 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Html5Qrcode } from 'html5-qrcode';
-import { AlertCircle, Camera, ImageUp, Loader2, ScanLine, X } from 'lucide-react';
+import { Html5Qrcode, type CameraDevice } from 'html5-qrcode';
+import {
+  AlertCircle,
+  Camera,
+  Flashlight,
+  FlashlightOff,
+  Focus,
+  ImageUp,
+  Loader2,
+  ScanLine,
+  SwitchCamera,
+  X,
+  ZoomIn,
+} from 'lucide-react';
 import { parseKabanKoQrPayload, type KabanKoQrPayload } from '../lib/qr';
 
 export interface ScanQrModalProps {
@@ -11,6 +23,46 @@ export interface ScanQrModalProps {
 }
 
 type ScanMode = 'camera' | 'upload';
+
+interface ExtendedTrackCapabilities extends MediaTrackCapabilities {
+  focusMode?: string[];
+  zoom?: { min: number; max: number; step?: number };
+  torch?: boolean;
+}
+
+interface ExtendedConstraintSet extends MediaTrackConstraintSet {
+  focusMode?: 'none' | 'manual' | 'single-shot' | 'continuous';
+  zoom?: number;
+  torch?: boolean;
+}
+
+function getActiveVideoTrack(readerId: string): MediaStreamTrack | null {
+  const video = document.querySelector<HTMLVideoElement>(`#${readerId} video`);
+  const stream = video?.srcObject;
+  if (!(stream instanceof MediaStream)) {
+    return null;
+  }
+  return stream.getVideoTracks()[0] ?? null;
+}
+
+function pickPreferredCameraIndex(cameras: CameraDevice[]): number {
+  if (cameras.length <= 1) return 0;
+  // Prefer primary rear camera and skip fixed-focus ultra-wide / macro lenses when labeled.
+  const primaryBack = cameras.findIndex((cam) => {
+    const label = cam.label.toLowerCase();
+    const isBack = label.includes('back') || label.includes('rear') || label.includes('environment');
+    const isSecondary =
+      label.includes('ultra') || label.includes('wide') || label.includes('macro') || label.includes('0.5');
+    return isBack && !isSecondary;
+  });
+  if (primaryBack >= 0) return primaryBack;
+
+  const anyBack = cameras.findIndex((cam) => {
+    const label = cam.label.toLowerCase();
+    return label.includes('back') || label.includes('rear') || label.includes('environment');
+  });
+  return anyBack >= 0 ? anyBack : 0;
+}
 
 export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
   const titleId = useId();
@@ -26,6 +78,16 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
   const [starting, setStarting] = useState(false);
   const [scanningFile, setScanningFile] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Camera enhancements: lens selection, refocus pulse, zoom, torch
+  const [cameras, setCameras] = useState<CameraDevice[]>([]);
+  const [cameraIndex, setCameraIndex] = useState<number>(0);
+  const [focusSupported, setFocusSupported] = useState(false);
+  const [focusPulse, setFocusPulse] = useState(false);
+  const [zoomRange, setZoomRange] = useState<{ min: number; max: number; step: number } | null>(null);
+  const [zoomValue, setZoomValue] = useState(1);
+  const [torchSupported, setTorchSupported] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
 
   useEffect(() => {
     onScannedRef.current = onScanned;
@@ -46,12 +108,114 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
     }
   };
 
+  const applyFocusMode = async (track: MediaStreamTrack, triggerSingleShot = false) => {
+    if (typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') {
+      return false;
+    }
+    try {
+      const caps = track.getCapabilities() as ExtendedTrackCapabilities;
+      const modes = caps.focusMode ?? [];
+      if (triggerSingleShot && modes.includes('single-shot')) {
+        await track.applyConstraints({ advanced: [{ focusMode: 'single-shot' } as ExtendedConstraintSet] });
+        if (modes.includes('continuous')) {
+          window.setTimeout(() => {
+            void track.applyConstraints({ advanced: [{ focusMode: 'continuous' } as ExtendedConstraintSet] }).catch(() => {});
+          }, 500);
+        }
+        return true;
+      }
+      if (modes.includes('continuous')) {
+        await track.applyConstraints({ advanced: [{ focusMode: 'continuous' } as ExtendedConstraintSet] });
+        return true;
+      }
+      if (modes.includes('single-shot')) {
+        await track.applyConstraints({ advanced: [{ focusMode: 'single-shot' } as ExtendedConstraintSet] });
+        return true;
+      }
+    } catch {
+      // Browser/device ignored optional focus constraint.
+    }
+    return false;
+  };
+
+  const inspectTrackCapabilities = async (track: MediaStreamTrack) => {
+    if (typeof track.getCapabilities !== 'function') {
+      return;
+    }
+    try {
+      const caps = track.getCapabilities() as ExtendedTrackCapabilities;
+      const modes = caps.focusMode ?? [];
+      setFocusSupported(modes.includes('continuous') || modes.includes('single-shot'));
+
+      if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+        const min = caps.zoom.min;
+        const max = Math.min(caps.zoom.max, 4);
+        const step = caps.zoom.step ?? 0.1;
+        setZoomRange({ min, max, step });
+        setZoomValue(min);
+      } else {
+        setZoomRange(null);
+      }
+
+      setTorchSupported(Boolean(caps.torch));
+      setTorchOn(false);
+
+      // Immediately request continuous autofocus for crisp QR scanning.
+      await applyFocusMode(track, false);
+    } catch {
+      // Non-fatal: scanner continues with defaults.
+    }
+  };
+
+  const handleRefocus = async () => {
+    setFocusPulse(true);
+    window.setTimeout(() => setFocusPulse(false), 650);
+    const track = getActiveVideoTrack(readerId);
+    if (track) {
+      await applyFocusMode(track, true);
+    }
+  };
+
+  const handleZoomChange = async (nextZoom: number) => {
+    setZoomValue(nextZoom);
+    const track = getActiveVideoTrack(readerId);
+    if (!track || typeof track.applyConstraints !== 'function') return;
+    try {
+      await track.applyConstraints({ advanced: [{ zoom: nextZoom } as ExtendedConstraintSet] });
+    } catch {
+      // Ignore unsupported dynamic zoom update.
+    }
+  };
+
+  const handleToggleTorch = async () => {
+    const track = getActiveVideoTrack(readerId);
+    if (!track || typeof track.applyConstraints !== 'function') return;
+    const next = !torchOn;
+    try {
+      await track.applyConstraints({ advanced: [{ torch: next } as ExtendedConstraintSet] });
+      setTorchOn(next);
+    } catch {
+      setTorchSupported(false);
+    }
+  };
+
+  const handleSwitchCamera = () => {
+    if (cameras.length <= 1) return;
+    setCameraIndex((prev) => (prev + 1) % cameras.length);
+  };
+
   useEffect(() => {
     if (!open) return;
 
     handledRef.current = false;
     setError(null);
     setMode('camera');
+    setCameras([]);
+    setCameraIndex(0);
+    setFocusSupported(false);
+    setZoomRange(null);
+    setTorchSupported(false);
+    setTorchOn(false);
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -73,7 +237,25 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
     };
   }, [open]);
 
-  // Start / stop live camera stream whenever modal is open in camera mode
+  // Discover cameras once per modal open in camera mode
+  useEffect(() => {
+    if (!open || mode !== 'camera') return;
+    let cancelled = false;
+    void Html5Qrcode.getCameras()
+      .then((devices) => {
+        if (cancelled || devices.length === 0) return;
+        setCameras(devices);
+        setCameraIndex(pickPreferredCameraIndex(devices));
+      })
+      .catch(() => {
+        // Fallback to facingMode constraint if camera enumeration is restricted.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, mode]);
+
+  // Start / stop live camera stream whenever modal, mode, or selected camera changes
   useEffect(() => {
     if (!open || mode !== 'camera') {
       void stopScanner();
@@ -85,7 +267,6 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
       setError(null);
       setStarting(true);
 
-      // Give React one paint cycle to mount the reader container div.
       await new Promise((resolve) => window.setTimeout(resolve, 40));
       if (cancelled) return;
 
@@ -102,11 +283,39 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
       }
 
       try {
-        const instance = new Html5Qrcode(readerId);
+        await stopScanner();
+        const instance = new Html5Qrcode(readerId, {
+          verbose: false,
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+        });
         scannerRef.current = instance;
+
+        const selectedDevice = cameras[cameraIndex];
+        const cameraConfig = selectedDevice
+          ? {
+              deviceId: { exact: selectedDevice.id },
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            }
+          : {
+              facingMode: 'environment',
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            };
+
         await instance.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 220, height: 220 } },
+          cameraConfig,
+          {
+            fps: 15,
+            qrbox: (viewfinderWidth, viewfinderHeight) => {
+              const size = Math.max(180, Math.min(260, Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.72)));
+              return { width: size, height: size };
+            },
+            videoConstraints: {
+              ...cameraConfig,
+              advanced: [{ focusMode: 'continuous' } as ExtendedConstraintSet],
+            },
+          },
           (decodedText) => {
             if (handledRef.current) return;
             const parsed = parseKabanKoQrPayload(decodedText);
@@ -123,6 +332,12 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
             // Frame had no QR code — ignore silently while scanning.
           },
         );
+
+        // Apply continuous autofocus + read hardware zoom/torch capabilities.
+        const track = getActiveVideoTrack(readerId);
+        if (track && !cancelled) {
+          await inspectTrackCapabilities(track);
+        }
       } catch {
         if (!cancelled) {
           setError(
@@ -141,7 +356,7 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
       cancelled = true;
       void stopScanner();
     };
-  }, [open, mode, readerId]);
+  }, [open, mode, readerId, cameras, cameraIndex]);
 
   if (!open) {
     return null;
@@ -220,7 +435,7 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
         </div>
 
         {/* Body */}
-        <div className="space-y-4 overflow-y-auto p-5">
+        <div className="space-y-3.5 overflow-y-auto p-5">
           {/* Mode Tabs */}
           <div
             role="tablist"
@@ -273,21 +488,98 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
             </div>
           ) : null}
 
-          {/* Camera Container (always mounted so Html5Qrcode scanFile can also attach cleanly) */}
-          <div
-            className={
-              mode === 'camera'
-                ? 'relative min-h-[260px] overflow-hidden rounded-2xl border border-emerald-200/70 bg-black/90'
-                : 'hidden'
-            }
-          >
-            <div id={readerId} className="w-full" />
-            {starting ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/75 text-xs font-semibold text-white">
-                <Loader2 className="h-6 w-6 animate-spin text-[#d9f970]" aria-hidden="true" />
-                <span>Starting camera...</span>
+          {/* Camera Container */}
+          <div className={mode === 'camera' ? 'space-y-2.5' : 'hidden'}>
+            <div
+              onClick={() => void handleRefocus()}
+              className="relative min-h-[260px] cursor-pointer overflow-hidden rounded-2xl border border-emerald-200/70 bg-black/90"
+            >
+              <div id={readerId} className="w-full" />
+
+              {focusPulse ? (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-2xl border-2 border-[#d9f970]"
+                />
+              ) : null}
+
+              {starting ? (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/75 text-xs font-semibold text-white">
+                  <Loader2 className="h-6 w-6 animate-spin text-[#d9f970]" aria-hidden="true" />
+                  <span>Starting camera &amp; autofocus...</span>
+                </div>
+              ) : null}
+            </div>
+
+            {/* Camera Controls Row */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void handleRefocus()}
+                  title={focusSupported ? 'Tap to refocus lens' : 'Re-apply autofocus'}
+                  className="glass-pill inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-[11px] font-bold text-ink hover:border-brand"
+                >
+                  <Focus className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                  <span>Refocus</span>
+                </button>
+
+                {cameras.length > 1 ? (
+                  <button
+                    type="button"
+                    onClick={handleSwitchCamera}
+                    className="glass-pill inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-[11px] font-bold text-ink hover:border-brand"
+                  >
+                    <SwitchCamera className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                    <span>Switch lens</span>
+                  </button>
+                ) : null}
               </div>
+
+              {torchSupported ? (
+                <button
+                  type="button"
+                  onClick={() => void handleToggleTorch()}
+                  aria-pressed={torchOn}
+                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 text-[11px] font-bold transition-colors ${
+                    torchOn
+                      ? 'border-amber-300 bg-amber-100 text-amber-900'
+                      : 'glass-pill text-ink hover:border-brand'
+                  }`}
+                >
+                  {torchOn ? (
+                    <FlashlightOff className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Flashlight className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>{torchOn ? 'Flash Off' : 'Flash'}</span>
+                </button>
+              ) : null}
+            </div>
+
+            {zoomRange ? (
+              <label className="glass-pill flex items-center gap-2.5 rounded-2xl px-3 py-2 text-[11px] font-bold text-ink-secondary">
+                <ZoomIn className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                <span className="shrink-0">Zoom</span>
+                <input
+                  type="range"
+                  min={zoomRange.min}
+                  max={zoomRange.max}
+                  step={zoomRange.step}
+                  value={zoomValue}
+                  onChange={(e) => void handleZoomChange(Number(e.target.value))}
+                  className="h-1.5 flex-1 accent-[#1f6b36]"
+                />
+                <span className="w-9 text-right font-mono tabular-nums">
+                  {zoomValue.toFixed(1)}x
+                </span>
+              </label>
             ) : null}
+
+            <p className="text-center text-[11px] leading-relaxed text-ink-muted">
+              Hold 15&ndash;25 cm away &middot; Tap preview to refocus &middot; If blurry, try{' '}
+              <strong>Switch lens</strong> or <strong>Upload Image</strong>.
+            </p>
           </div>
 
           {mode === 'upload' ? (
