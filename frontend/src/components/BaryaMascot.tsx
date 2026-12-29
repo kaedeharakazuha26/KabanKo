@@ -155,16 +155,18 @@ export function BaryaSaysCard({ message, variant = 'customer' }: BaryaSaysCardPr
     <div
       className={`group rounded-2xl border p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
         variant === 'admin'
-          ? 'border-amber-200/80 bg-gradient-to-br from-amber-50/90 via-white to-emerald-50/70'
-          : 'border-emerald-200/75 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60'
+          ? 'border-[#C575F8]/35 bg-[#C575F8]/14 dark:border-[#C575F8]/30 dark:bg-[#2a2a2a]'
+          : 'border-border bg-[#F5F5F7] dark:border-white/10 dark:bg-[#2a2a2a]'
       }`}
     >
       <div className="flex items-start gap-2.5">
         <BaryaAvatar size="sm" ring={variant === 'admin' ? 'gold' : 'mint'} />
         <div className="min-w-0">
           <p
-            className={`text-[10px] font-extrabold tracking-wider uppercase ${
-              variant === 'admin' ? 'text-amber-800' : 'text-brand'
+            className={`text-[10px] font-black tracking-wider uppercase ${
+              variant === 'admin'
+                ? 'text-[#7e22ce] dark:text-[#C575F8]'
+                : 'text-[#181818] dark:text-[#D8FF54]'
             }`}
           >
             {COPY.mascotName} says

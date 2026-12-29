@@ -58,17 +58,17 @@ export function TransactionFlowStage({
   return (
     <div
       aria-live="polite"
-      className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-b from-surface to-white px-4 py-7 text-center dark:border-white/10 dark:from-[#0f1714] dark:to-[#141f1b] sm:px-6"
+      className="relative overflow-hidden rounded-[2rem] border border-border bg-surface px-4 py-7 text-center sm:px-6"
     >
-      {/* Soft radial glow morphing from warm amber/coral (processing) to lush green (success) */}
+      {/* Soft radial glow morphing from lavender (processing) to acid lime (success) */}
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute top-1/2 left-1/2 h-52 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-all duration-700 ${
-          isSuccess ? 'bg-[#38cba0]/30 dark:bg-[#38cba0]/22' : 'bg-[#ff8166]/28 dark:bg-[#ff8166]/20'
+          isSuccess ? 'bg-[#D8FF54]/45 dark:bg-[#D8FF54]/22' : 'bg-[#C575F8]/35 dark:bg-[#C575F8]/22'
         }`}
       />
 
-      {/* Flying Gold Peso Coins (inspired by Acre Transfer video) */}
+      {/* Flying Lime Peso Coins */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         {COIN_BURST.map((coin, idx) => (
           <span
@@ -80,20 +80,20 @@ export function TransactionFlowStage({
             }}
             className={`${coin.size} ${
               isSuccess ? 'animate-coin-settle' : 'animate-coin-orbit'
-            } absolute inline-flex items-center justify-center rounded-full bg-[#f1dc59] font-black text-[#0a0a0a] shadow-md ring-2 ring-white/70`}
+            } absolute inline-flex items-center justify-center rounded-full border border-[#181818]/20 bg-[#D8FF54] font-black text-[#181818] shadow-md`}
           >
             ₱
           </span>
         ))}
       </div>
 
-      {/* Central Glassy Morphing Card (inspired by Glassy Payment Checkout V2) */}
+      {/* Central Morphing Card */}
       <div className="relative z-10 mx-auto w-full max-w-[248px]">
         <div
-          className={`relative overflow-hidden rounded-2xl p-4 text-left text-white shadow-2xl transition-all duration-700 ${
+          className={`relative overflow-hidden rounded-2xl p-4 text-left shadow-2xl transition-all duration-700 ${
             isSuccess
-              ? 'animate-card-settle bg-gradient-to-br from-[#1b6d4e] via-[#0f4531] to-[#0a2d20] shadow-[#2ec7a0]/30 ring-1 ring-[#a4e3b1]/45'
-              : 'animate-card-float bg-gradient-to-br from-[#f97352] via-[#ea5839] to-[#c2412c] shadow-[#ff8166]/35 ring-1 ring-white/30'
+              ? 'animate-card-settle bg-[#D8FF54] text-[#181818] ring-2 ring-[#181818]/15'
+              : 'animate-card-float bg-[#181818] text-white ring-1 ring-white/15'
           }`}
         >
           {/* Animated Glass Shimmer Sweep */}
@@ -112,13 +112,13 @@ export function TransactionFlowStage({
               />
               <span className="text-xs font-black tracking-tight">KabanKo</span>
             </div>
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/18 backdrop-blur-xs">
+            <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${isSuccess ? 'bg-[#181818]' : 'bg-[#C575F8]/25'}`}>
               {isSuccess ? (
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 text-[#d9f970]"
+                  className="h-3.5 w-3.5 text-[#D8FF54]"
                 >
                   <path
                     d="M5 13l4 4L19 7"
@@ -130,23 +130,23 @@ export function TransactionFlowStage({
                   />
                 </svg>
               ) : isTransfer ? (
-                <ShieldCheck className="h-3.5 w-3.5 animate-pulse text-white" aria-hidden="true" />
+                <ShieldCheck className="h-3.5 w-3.5 animate-pulse text-[#C575F8]" aria-hidden="true" />
               ) : (
-                <Wallet className="h-3.5 w-3.5 animate-pulse text-white" aria-hidden="true" />
+                <Wallet className="h-3.5 w-3.5 animate-pulse text-[#D8FF54]" aria-hidden="true" />
               )}
             </span>
           </div>
 
           <div className="relative z-10 mt-5 flex items-end justify-between gap-2">
             <div>
-              <p className="text-[9px] font-bold tracking-widest text-white/75 uppercase">
+              <p className={`text-[9px] font-bold tracking-widest uppercase ${isSuccess ? 'text-[#181818]/65' : 'text-white/65'}`}>
                 {isTransfer ? 'Transfer Amount' : 'Deposit Amount'}
               </p>
               <p className="mt-0.5 text-lg font-black tracking-tight tabular-nums">
                 {formatPhp(amount)}
               </p>
             </div>
-            <span className="font-mono text-[11px] font-bold text-white/80 tabular-nums">
+            <span className={`font-mono text-[11px] font-bold tabular-nums ${isSuccess ? 'text-[#181818]/75' : 'text-white/75'}`}>
               •• {accountLast4}
             </span>
           </div>
@@ -159,12 +159,12 @@ export function TransactionFlowStage({
         <p className="text-xs text-ink-muted">{subtext}</p>
       </div>
 
-      {/* 3-Step Animated Progress Track (matches Acre Transfer footer) */}
+      {/* 3-Step Animated Progress Track */}
       <div className="relative z-10 mx-auto mt-5 max-w-xs">
-        <div className="h-1.5 overflow-hidden rounded-full bg-border dark:bg-white/10">
+        <div className="h-1.5 overflow-hidden rounded-full bg-border">
           <div
             className={`h-full rounded-full transition-all duration-700 ${
-              isSuccess ? 'w-full bg-[#2ec7a0]' : 'animate-progress-indeterminate w-2/3 bg-[#ff8166]'
+              isSuccess ? 'w-full bg-[#181818] dark:bg-[#D8FF54]' : 'animate-progress-indeterminate w-2/3 bg-[#C575F8]'
             }`}
           />
         </div>

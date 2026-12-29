@@ -384,7 +384,7 @@ export function ReportProblemSection() {
             <button
               type="button"
               onClick={handleEscalateClick}
-              className="btn-kabanko-gradient inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-bold text-white"
+              className="btn-kabanko-gradient inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-black"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Escalate to Admin</span>
@@ -576,7 +576,7 @@ export function ReportProblemSection() {
           <button
             type="submit"
             disabled={submitting}
-            className="btn-kabanko-gradient inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-bold text-white disabled:opacity-60 sm:w-auto"
+            className="btn-kabanko-gradient inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-black disabled:opacity-60 sm:w-auto"
           >
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

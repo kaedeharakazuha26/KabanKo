@@ -33,15 +33,15 @@ export function Logo({
       <div className="min-w-0">
         <div
           className={`font-black leading-tight tracking-tight ${sizing.wordmark} ${
-            inverted ? 'text-white' : 'text-brand-deep'
+            inverted ? 'text-white' : 'text-[#181818] dark:text-white'
           }`}
         >
-          Kaban<span className={inverted ? 'text-accent-bright' : 'text-emerald-500'}>Ko</span>
+          Kaban<span className={inverted ? 'text-[#D8FF54]' : 'text-[#9333ea] dark:text-[#C575F8]'}>Ko</span>
         </div>
         {showTagline ? (
           <p
             className={`font-semibold tracking-wider uppercase leading-snug ${sizing.tagline} ${
-              inverted ? 'text-emerald-100' : 'text-ink-muted'
+              inverted ? 'text-white/65' : 'text-ink-muted'
             }`}
           >
             {COPY.tagline}

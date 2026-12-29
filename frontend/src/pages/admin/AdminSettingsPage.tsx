@@ -28,11 +28,11 @@ import type {
 const EVENT_BADGES: Record<SecurityEventType, { label: string; className: string }> = {
   REGISTER: {
     label: 'Register',
-    className: 'border-[#38cba0]/40 bg-[#38cba0]/15 text-[#0f5e48] dark:text-[#66e0be]',
+    className: 'border-[#C575F8]/40 bg-[#C575F8]/20 text-[#581c87] dark:text-[#e9c4ff]',
   },
   LOGIN_SUCCESS: {
     label: 'Login Success',
-    className: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-200',
+    className: 'border-[#181818]/15 bg-[#D8FF54]/45 text-[#181818] dark:border-[#D8FF54]/30 dark:bg-[#D8FF54]/20 dark:text-[#D8FF54]',
   },
   LOGIN_FAILED: {
     label: 'Login Failed',
@@ -48,7 +48,7 @@ const EVENT_BADGES: Record<SecurityEventType, { label: string; className: string
   },
   ACCOUNT_ACTIVATED: {
     label: 'Account Activated',
-    className: 'border-[#38cba0]/40 bg-[#38cba0]/15 text-[#0f5e48] dark:text-[#66e0be]',
+    className: 'border-[#181818]/15 bg-[#D8FF54]/45 text-[#181818] dark:border-[#D8FF54]/30 dark:bg-[#D8FF54]/20 dark:text-[#D8FF54]',
   },
   ACCOUNT_DEACTIVATED: {
     label: 'Account Deactivated',
@@ -172,7 +172,7 @@ export function AdminSettingsPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-[#38cba0]/40 bg-[#38cba0]/14 px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-[#0f5e48] uppercase dark:text-[#66e0be]">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-[#C575F8] px-2.5 py-0.5 text-[10px] font-black tracking-widest text-[#181818] uppercase">
             <Shield className="h-3 w-3" aria-hidden="true" />
             <span>Admin Security</span>
           </p>
@@ -246,12 +246,12 @@ export function AdminSettingsPage() {
         <section aria-label="Admin account summary" className="lucent-card rounded-3xl p-6">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#38cba0]/20 text-[#0f5e48] dark:text-[#66e0be]">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#D8FF54] text-[#181818]">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <h2 className="text-lg font-bold text-ink">Admin Account</h2>
             </div>
-            <span className="inline-flex rounded-full border border-[#38cba0]/40 bg-[#38cba0]/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#0f5e48] dark:text-[#66e0be]">
+            <span className="inline-flex rounded-full bg-[#D8FF54] px-2.5 py-0.5 text-[11px] font-black tracking-wide text-[#181818]">
               {status}
             </span>
           </div>
@@ -277,7 +277,7 @@ export function AdminSettingsPage() {
             </dl>
           ) : null}
 
-          <p className="mt-4 rounded-2xl border border-[#38cba0]/25 bg-[#38cba0]/10 px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
+          <p className="mt-4 rounded-2xl border border-[#C575F8]/35 bg-[#C575F8]/12 px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
             Updating the admin password automatically revokes all other active admin sessions while
             keeping this browser signed in.
           </p>
@@ -474,7 +474,7 @@ export function AdminSettingsPage() {
       <section aria-label="Security activity logs" className="lucent-card rounded-3xl p-6">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#38cba0]/18 text-[#0f5e48] dark:text-[#66e0be]">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#C575F8] text-[#181818]">
               <Shield className="h-4.5 w-4.5" aria-hidden="true" />
             </span>
             <div>

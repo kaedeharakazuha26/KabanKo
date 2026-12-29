@@ -458,16 +458,16 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
         className="glass-popover animate-modal-enter relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-3xl"
       >
         {/* Header */}
-        <div className="acre-forest-hero flex items-start justify-between gap-3 px-5 py-4 text-white">
+        <div className="flex items-start justify-between gap-3 bg-[#181818] px-5 py-4 text-white">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#d9f970]/20 text-[#d9f970] ring-1 ring-[#d9f970]/35">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#D8FF54] text-[#181818]">
               <ScanLine className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h2 id={titleId} className="text-lg font-extrabold tracking-tight">
+              <h2 id={titleId} className="text-lg font-black tracking-tight">
                 Scan KabanKo QR
               </h2>
-              <p className="text-xs text-emerald-100/80">
+              <p className="text-xs text-white/70">
                 Fast native QR scanning or saved image upload.
               </p>
             </div>
@@ -478,7 +478,7 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
             data-no-lift
             onClick={handleClose}
             aria-label="Close scanner dialog"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-emerald-100 hover:bg-white/15 hover:text-white"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/15 hover:text-white"
           >
             <X className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
@@ -500,9 +500,9 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
                 setError(null);
                 setMode('camera');
               }}
-              className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold transition-all ${
                 mode === 'camera'
-                  ? 'bg-[#0c2e22] text-[#d9f970] shadow-xs dark:bg-[#d9f970] dark:text-[#0c2e22]'
+                  ? 'bg-[#181818] text-[#D8FF54] shadow-xs dark:bg-[#D8FF54] dark:text-[#181818]'
                   : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -517,9 +517,9 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
                 setError(null);
                 setMode('upload');
               }}
-              className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold transition-all ${
                 mode === 'upload'
-                  ? 'bg-[#0c2e22] text-[#d9f970] shadow-xs dark:bg-[#d9f970] dark:text-[#0c2e22]'
+                  ? 'bg-[#181818] text-[#D8FF54] shadow-xs dark:bg-[#D8FF54] dark:text-[#181818]'
                   : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -555,19 +555,19 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
               {/* Crisp minimal corner-bracket scan reticle */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-3xl border-2 border-[#d9f970]/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.34)]"
+                className="pointer-events-none absolute top-1/2 left-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-3xl border-2 border-[#D8FF54]/90 shadow-[0_0_0_9999px_rgba(0,0,0,0.34)]"
               />
 
               {focusPulse ? (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-2xl border-2 border-[#d9f970]"
+                  className="pointer-events-none absolute top-1/2 left-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-2xl border-2 border-[#D8FF54]"
                 />
               ) : null}
 
               {starting ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/75 text-xs font-semibold text-white">
-                  <Loader2 className="h-6 w-6 animate-spin text-[#d9f970]" aria-hidden="true" />
+                  <Loader2 className="h-6 w-6 animate-spin text-[#D8FF54]" aria-hidden="true" />
                   <span>Starting camera...</span>
                 </div>
               ) : null}
@@ -642,7 +642,7 @@ export function ScanQrModal({ open, onScanned, onClose }: ScanQrModalProps) {
 
           {mode === 'upload' ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-brand-border bg-brand-soft/45 px-6 py-10 text-center">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0c2e22] text-[#d9f970] shadow-sm dark:bg-[#d9f970] dark:text-[#0c2e22]">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#181818] text-[#D8FF54] shadow-sm dark:bg-[#D8FF54] dark:text-[#181818]">
                 {scanningFile ? (
                   <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
                 ) : (

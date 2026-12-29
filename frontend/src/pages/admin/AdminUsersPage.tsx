@@ -571,7 +571,7 @@ export function AdminUsersPage() {
                 onClick={() => handleStatusTabChange(tab.value)}
                 className={`min-h-[38px] flex-1 rounded-full px-4 text-sm font-bold whitespace-nowrap transition-all sm:flex-none ${
                   isSelected
-                    ? 'btn-kabanko-gradient text-white shadow-xs'
+                    ? 'btn-kabanko-gradient font-black shadow-xs'
                     : 'text-ink-secondary hover:bg-emerald-100/60 hover:text-brand'
                 }`}
               >

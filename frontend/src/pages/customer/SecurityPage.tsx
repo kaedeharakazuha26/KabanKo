@@ -277,7 +277,7 @@ export function SecurityPage() {
               onClick={() => handleTabChange(tab.id)}
               className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold whitespace-nowrap transition-all sm:min-h-[42px] sm:flex-initial sm:gap-2 sm:px-4 sm:text-sm ${
                 isSelected
-                  ? 'btn-kabanko-gradient text-white shadow-xs'
+                  ? 'btn-kabanko-gradient font-black shadow-xs'
                   : 'text-ink-secondary hover:bg-emerald-50/80 hover:text-ink'
               }`}
             >
@@ -329,7 +329,7 @@ export function SecurityPage() {
                   aria-pressed={theme === 'dark'}
                   className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all ${
                     theme === 'dark'
-                      ? 'btn-kabanko-gradient text-white shadow-xs'
+                      ? 'btn-kabanko-gradient font-black shadow-xs'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
