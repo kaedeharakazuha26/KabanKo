@@ -282,9 +282,9 @@ html.dark .glass-pill {
 }
 
 html.dark .glass-popover {
-  background-color: #222222;
+  background-color: #1e1e1e;
   border: 1.5px solid #3a3a3a;
-  box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.78);
+  box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.85);
 }
 
 /* Primary Action Cards & Hero Surfaces */

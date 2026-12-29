@@ -311,7 +311,7 @@ export function AdminLayout() {
                 <div
                   role="region"
                   aria-label="Admin notifications"
-                  className="glass-popover animate-modal-enter absolute right-0 z-50 mt-2 w-[min(92vw,350px)] overflow-hidden rounded-3xl"
+                  className="glass-popover animate-modal-enter fixed inset-x-3 top-14 z-50 w-auto overflow-hidden rounded-3xl md:absolute md:inset-x-auto md:top-auto md:right-0 md:mt-2 md:w-[350px]"
                 >
                   <div className="flex items-center justify-between gap-2 border-b border-black/8 px-4 py-3 dark:border-white/10">
                     <div>
