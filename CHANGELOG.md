@@ -15,6 +15,13 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.13.3] - 2026-12-29
+
+### Removed
+- **Sidebar collapse toggle & collapsed state:** Removed the floating chevron collapse/expand button, `collapsed` state, `localStorage` keys, and collapsed-rail tooltips from both `CustomerLayout.tsx` and `AdminLayout.tsx`. Both desktop sidebars now stay cleanly expanded (`w-[248px]`).
+
+---
+
 ## [1.13.2] - 2026-12-29
 
 ### Fixed
