@@ -15,6 +15,14 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.13.1] - 2026-12-29
+
+### Fixed
+- **Admin notification popover layout bug:** Replaced `.glass-sidebar` (whose unlayered `position: relative` overrode Tailwind's `absolute`) on the notification bell dropdown with a dedicated `.glass-popover` class so the menu floats cleanly over the page instead of stretching the top bar.
+- **Removed desktop Admin top navbar bar:** Dropped the full-width translucent bar and `Vault Control Center` label on desktop (`AdminLayout.tsx`) while keeping the floating **Notification Bell** and **Theme Toggle** buttons right-aligned above the workspace (compact bar preserved on mobile).
+
+---
+
 ## [1.13.0] - 2026-12-29
 
 ### Added
