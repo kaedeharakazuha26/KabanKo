@@ -9,6 +9,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminReportsPage } from './pages/admin/AdminReportsPage';
+import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 import { AdminTransactionsPage } from './pages/admin/AdminTransactionsPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
@@ -61,6 +62,7 @@ export function AppRoutes() {
           <Route path="/admin/users" element={<AdminUsersPage />} />
           <Route path="/admin/transactions" element={<AdminTransactionsPage />} />
           <Route path="/admin/reports" element={<AdminReportsPage />} />
+          <Route path="/admin/settings" element={<AdminSettingsPage />} />
         </Route>
       </Route>
 

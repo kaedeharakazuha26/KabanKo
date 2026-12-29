@@ -600,7 +600,7 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.app").value("KabanKo"))
-                .andExpect(jsonPath("$.version").value("1.12.0"));
+                .andExpect(jsonPath("$.version").value("1.13.0"));
 
         // CORS preflight allowed for configured origin
         mockMvc.perform(options("/api/auth/login")
@@ -712,6 +712,71 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.wittyMessage").value("Nice try. That's not your password."));
+    }
+
+    @Test
+    void adminSecurity_changesAdminPassword_revokesOldToken_andRecordsLogs() throws Exception {
+        String customerToken = registerCustomer("Carlo", "Customer", "carlo.cust@example.com", "CustPass1!");
+        mockMvc.perform(put("/api/admin/security/password")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + customerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "currentPassword": "CustPass1!", "newPassword": "NewCustPass2!" }
+                                """))
+                .andExpect(status().isForbidden());
+
+        String oldAdminToken = loginAs("admin", "Admin@1234");
+        String freshToken = null;
+        try {
+            // Wrong current password rejected
+            mockMvc.perform(put("/api/admin/security/password")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + oldAdminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    { "currentPassword": "WrongPassword!", "newPassword": "NewAdmin@5678" }
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.message").value("Current password is incorrect."));
+
+            // Valid change rotates tokenVersion and returns fresh JWT
+            MvcResult changeResult = mockMvc.perform(put("/api/admin/security/password")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + oldAdminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    { "currentPassword": "Admin@1234", "newPassword": "NewAdmin@5678" }
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.user.role").value("ADMIN"))
+                    .andExpect(jsonPath("$.message").value("Password updated successfully."))
+                    .andReturn();
+
+            freshToken = objectMapper.readTree(changeResult.getResponse().getContentAsString())
+                    .get("token").asText();
+
+            // Old admin token must now be rejected
+            mockMvc.perform(get("/api/admin/dashboard")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + oldAdminToken))
+                    .andExpect(status().isUnauthorized());
+
+            // Fresh admin token stays authenticated and logs show PASSWORD_CHANGED
+            mockMvc.perform(get("/api/admin/security/logs")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + freshToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[0].eventType").value("PASSWORD_CHANGED"));
+
+            // New password works for login
+            freshToken = loginAs("admin", "NewAdmin@5678");
+        } finally {
+            // Restore seeded password so sibling tests remain unaffected
+            if (freshToken != null) {
+                mockMvc.perform(put("/api/admin/security/password")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + freshToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "currentPassword": "NewAdmin@5678", "newPassword": "Admin@1234" }
+                                """));
+            }
+        }
     }
 
     private String registerCustomer(String firstName, String lastName, String email, String password) throws Exception {

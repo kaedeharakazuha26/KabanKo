@@ -1086,4 +1086,91 @@ describe('Task 7: Frontend Administrator Portal', () => {
       expect(within(updatedTable).getByText('TXN-20261221-REV777')).toBeInTheDocument();
     });
   });
+
+  it('adminSettingsPage_changesAdminPassword_updatesStoredToken_andRefreshesLogs', async () => {
+    const user = userEvent.setup();
+    let changed = false;
+
+    vi.spyOn(api, 'get').mockImplementation(async (url) => {
+      if (url === '/auth/me') {
+        return { data: makeAdmin() };
+      }
+      const chrome = handleAdminChromeGet(url);
+      if (chrome) return chrome;
+      if (url === '/admin/security/logs') {
+        return {
+          data: changed
+            ? [
+                {
+                  id: 2,
+                  eventType: 'PASSWORD_CHANGED',
+                  ipAddress: '127.0.0.1',
+                  details: 'Password changed and previous sessions revoked',
+                  createdAt: '2026-12-29T01:00:00Z',
+                },
+                {
+                  id: 1,
+                  eventType: 'LOGIN_SUCCESS',
+                  ipAddress: '127.0.0.1',
+                  details: 'Login successful',
+                  createdAt: '2026-12-29T00:50:00Z',
+                },
+              ]
+            : [
+                {
+                  id: 1,
+                  eventType: 'LOGIN_SUCCESS',
+                  ipAddress: '127.0.0.1',
+                  details: 'Login successful',
+                  createdAt: '2026-12-29T00:50:00Z',
+                },
+              ],
+        };
+      }
+      throw new Error(`Unexpected GET ${url}`);
+    });
+
+    const putSpy = vi.spyOn(api, 'put').mockImplementationOnce(async () => {
+      changed = true;
+      return {
+        data: {
+          token: 'admin-jwt-refreshed',
+          tokenType: 'Bearer',
+          user: makeAdmin(),
+          message: 'Password updated successfully.',
+          wittyMessage: 'Fresh lock on the vault. Old keys officially retired.',
+        },
+      };
+    });
+
+    renderAdminApp(['/admin/settings']);
+
+    expect(await screen.findByRole('heading', { name: /^settings$/i })).toBeInTheDocument();
+    expect(await screen.findByText('Login successful')).toBeInTheDocument();
+
+    // Validation: mismatch check
+    await user.type(screen.getByLabelText(/^current password$/i), 'OldAdmin@123');
+    await user.type(screen.getByLabelText(/^new password$/i), 'NewAdmin@456');
+    await user.type(screen.getByLabelText(/^confirm new password$/i), 'Different@789');
+    await user.click(screen.getByRole('button', { name: /update password/i }));
+
+    expect(await screen.findByText(/passwords do not match/i)).toBeInTheDocument();
+    expect(putSpy).not.toHaveBeenCalled();
+
+    // Valid submit
+    const confirmInput = screen.getByLabelText(/^confirm new password$/i);
+    await user.clear(confirmInput);
+    await user.type(confirmInput, 'NewAdmin@456');
+    await user.click(screen.getByRole('button', { name: /update password/i }));
+
+    await waitFor(() => {
+      expect(putSpy).toHaveBeenCalledWith('/admin/security/password', {
+        currentPassword: 'OldAdmin@123',
+        newPassword: 'NewAdmin@456',
+      });
+    });
+
+    expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBe('admin-jwt-refreshed');
+    expect(await screen.findByText('Password Changed')).toBeInTheDocument();
+  });
 });
