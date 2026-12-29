@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   ReceiptText,
+  Settings,
   Shield,
   Users,
 } from 'lucide-react';
@@ -35,6 +36,7 @@ const ADMIN_NAV_ITEMS = [
   { to: '/admin/users', label: 'Users', icon: Users, end: false },
   { to: '/admin/transactions', label: 'Transactions', icon: ReceiptText, end: false },
   { to: '/admin/reports', label: 'Reports', icon: Flag, end: false },
+  { to: '/admin/settings', label: 'Settings', icon: Settings, end: false },
 ] as const;
 
 /**
@@ -525,7 +527,7 @@ export function AdminLayout() {
         aria-label="Admin mobile navigation"
         className="glass-dock fixed inset-x-3 bottom-3 z-30 rounded-full p-1.5 md:hidden"
       >
-        <ul className="grid grid-cols-4 gap-0.5">
+        <ul className="grid grid-cols-5 gap-0.5">
           {ADMIN_NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
             <li key={to}>
               <NavLink

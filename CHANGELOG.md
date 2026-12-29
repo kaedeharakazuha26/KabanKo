@@ -15,6 +15,14 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.13.0] - 2026-12-29
+
+### Added
+- **Admin Settings tab & Change Admin Password (`/admin/settings`):** Added a **Settings** link to the Admin desktop sidebar and mobile dock (`AdminLayout.tsx`) with a glossy frosted-glass `AdminSettingsPage.tsx` containing an **Appearance** Light/Dark toggle, **Admin Account** summary card, **Change Admin Password** form (validation, show/hide toggles, session token refresh), and **Security Activity Logs**.
+- **Admin security endpoints (`AdminController.java`):** Added `ADMIN`-only `PUT /api/admin/security/password` (verifies current password, hashes with BCrypt, revokes older admin JWTs via `tokenVersion`, records `PASSWORD_CHANGED`, returns fresh token) and `GET /api/admin/security/logs`.
+
+---
+
 ## [1.12.0] - 2026-12-28
 
 ### Changed

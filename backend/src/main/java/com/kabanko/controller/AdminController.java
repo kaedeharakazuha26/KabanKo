@@ -11,10 +11,14 @@ import com.kabanko.dto.admin.AdminUserSummaryDto;
 import com.kabanko.dto.admin.ReverseTransactionRequest;
 import com.kabanko.dto.admin.UpdateProblemReportStatusRequest;
 import com.kabanko.dto.admin.UpdateUserStatusRequest;
+import com.kabanko.dto.auth.AuthResponse;
+import com.kabanko.dto.auth.ChangePasswordRequest;
+import com.kabanko.dto.auth.SecurityLogDto;
 import com.kabanko.dto.banking.PagedResponse;
 import com.kabanko.security.KaBankoUserDetails;
 import com.kabanko.service.AdminNotificationService;
 import com.kabanko.service.AdminService;
+import com.kabanko.service.AuthService;
 import com.kabanko.service.ProblemReportService;
 import com.kabanko.service.SecurityLogService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,11 +29,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -39,15 +45,21 @@ public class AdminController {
     private final AdminService adminService;
     private final AdminNotificationService adminNotificationService;
     private final ProblemReportService problemReportService;
+    private final AuthService authService;
+    private final SecurityLogService securityLogService;
 
     public AdminController(
             AdminService adminService,
             AdminNotificationService adminNotificationService,
-            ProblemReportService problemReportService
+            ProblemReportService problemReportService,
+            AuthService authService,
+            SecurityLogService securityLogService
     ) {
         this.adminService = adminService;
         this.adminNotificationService = adminNotificationService;
         this.problemReportService = problemReportService;
+        this.authService = authService;
+        this.securityLogService = securityLogService;
     }
 
     @GetMapping("/dashboard")
@@ -157,5 +169,25 @@ public class AdminController {
                 request,
                 principal.getUsername()
         ));
+    }
+
+    @PutMapping("/security/password")
+    public ResponseEntity<AuthResponse> changeAdminPassword(
+            @AuthenticationPrincipal KaBankoUserDetails principal,
+            @Valid @RequestBody ChangePasswordRequest request,
+            HttpServletRequest servletRequest
+    ) {
+        return ResponseEntity.ok(authService.changePassword(
+                principal.getUserId(),
+                request,
+                SecurityLogService.extractClientIp(servletRequest)
+        ));
+    }
+
+    @GetMapping("/security/logs")
+    public ResponseEntity<List<SecurityLogDto>> getAdminSecurityLogs(
+            @AuthenticationPrincipal KaBankoUserDetails principal
+    ) {
+        return ResponseEntity.ok(securityLogService.getRecentLogsForUser(principal.getUserId()));
     }
 }
