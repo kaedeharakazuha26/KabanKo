@@ -136,7 +136,7 @@ export function DashboardPage() {
       {/* Compact Neo-Brutalist Header */}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="rounded-full p-0.5 ring-2 ring-[#C575F8]">
+          <div className="inline-flex shrink-0 items-center justify-center rounded-full p-0.5 ring-2 ring-[#C575F8]">
             <UserAvatar
               avatarId={user?.avatarId}
               size="md"
@@ -293,10 +293,10 @@ export function DashboardPage() {
                 />
               </div>
 
-              {/* Rounded Quick Action Tiles (Top up, Send funds, My QR, Scan QR, Ledger, Settings) */}
+              {/* Clean 4-tile Quick Action bar (no duplicate QR buttons — QR Pay lives once right below) */}
               <nav
                 aria-label="Quick banking actions"
-                className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-6"
+                className="mt-5 grid grid-cols-4 gap-2"
               >
                 <Link
                   to="/cash-in"
@@ -317,30 +317,6 @@ export function DashboardPage() {
                   </span>
                   <span className="text-[11px] font-bold text-ink">Send funds</span>
                 </Link>
-
-                <button
-                  type="button"
-                  data-no-lift
-                  onClick={() => setMyQrOpen(true)}
-                  className="neo-tile group flex flex-col items-center gap-1.5 rounded-2xl p-2.5 text-center transition-all hover:-translate-y-0.5"
-                >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#C575F8] text-[#181818] transition-transform duration-200 group-hover:scale-108">
-                    <QrCode className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span className="text-[11px] font-bold text-ink">My QR</span>
-                </button>
-
-                <button
-                  type="button"
-                  data-no-lift
-                  onClick={() => setScanQrOpen(true)}
-                  className="neo-tile group flex flex-col items-center gap-1.5 rounded-2xl p-2.5 text-center transition-all hover:-translate-y-0.5"
-                >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F5F7] text-[#181818] ring-1 ring-border transition-transform duration-200 group-hover:scale-108 dark:bg-white/10 dark:text-white">
-                    <ScanLine className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span className="text-[11px] font-bold text-ink">Scan QR</span>
-                </button>
 
                 <Link
                   to="/transactions"
@@ -364,7 +340,7 @@ export function DashboardPage() {
               </nav>
             </section>
 
-            {/* Electric Lavender Barya QR Pay Banner */}
+            {/* Electric Lavender Barya QR Pay Banner (single dedicated QR entry point) */}
             <section className="relative overflow-hidden rounded-[2rem] border-2 border-[#181818]/10 bg-[#C575F8] p-4 text-[#181818] shadow-sm sm:p-5">
               <div className="flex items-center gap-3.5">
                 <div className="shrink-0">
@@ -381,18 +357,18 @@ export function DashboardPage() {
                     <button
                       type="button"
                       onClick={() => setMyQrOpen(true)}
-                      className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-[#181818] px-3.5 text-xs font-extrabold text-[#D8FF54] transition-transform hover:scale-[1.02]"
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#181818] px-4 text-xs font-extrabold text-[#D8FF54] transition-transform hover:scale-[1.02]"
                     >
                       <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Show My QR</span>
+                      <span>My QR</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setScanQrOpen(true)}
-                      className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border-2 border-[#181818]/20 bg-[#FFFFFF] px-3.5 text-xs font-extrabold text-[#181818] transition-colors hover:bg-[#D8FF54]"
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border-2 border-[#181818]/20 bg-[#FFFFFF] px-4 text-xs font-extrabold text-[#181818] transition-colors hover:bg-[#D8FF54]"
                     >
                       <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Scan Code</span>
+                      <span>Scan QR</span>
                     </button>
                   </div>
                 </div>
@@ -400,12 +376,12 @@ export function DashboardPage() {
             </section>
           </div>
 
-          {/* RIGHT COLUMN: Action Card Stack + Send Again + Dark Donut Activity + Recent Transactions */}
+          {/* RIGHT COLUMN: Desktop Action Card Stack + Send Again + Dark Donut Activity + Recent Transactions */}
           <div className="space-y-4">
-            {/* Signature Dribbble Action Card Stack (Charcoal container with Lime / White / Lavender cards) */}
+            {/* Signature Dribbble Action Card Stack (hidden on mobile where bottom dock already gives Cash In/Transfer) */}
             <section
               aria-label="Primary actions"
-              className="relative overflow-hidden rounded-[2rem] bg-[#181818] p-5 text-white shadow-lg"
+              className="relative hidden overflow-hidden rounded-[2rem] bg-[#181818] p-5 text-white shadow-lg lg:block"
             >
               <div className="mb-4 flex items-end justify-between gap-3">
                 <div>
@@ -491,7 +467,7 @@ export function DashboardPage() {
                       title={`Send to ${contact.fullName} (${contact.accountNumber})`}
                       className="btn-hover-soft relative flex min-w-[66px] shrink-0 flex-col items-center gap-1 text-center"
                     >
-                      <span className="relative rounded-full p-0.5 ring-2 ring-[#C575F8]">
+                      <span className="relative inline-flex items-center justify-center rounded-full p-0.5 ring-2 ring-[#C575F8]">
                         <UserAvatar
                           avatarId={contact.avatarId}
                           size="md"

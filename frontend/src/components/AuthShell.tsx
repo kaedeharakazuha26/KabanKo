@@ -38,9 +38,7 @@ export function AuthShell({
     <div className="flex min-h-screen flex-col bg-[#181818] text-white" data-surface="dark">
       {/* Top Bar */}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
-        <div className="rounded-full bg-[#FFFFFF] px-3 py-1.5 text-[#181818] shadow-xs">
-          <Logo size="sm" badge={isAdmin ? 'gold' : 'mint'} />
-        </div>
+        <Logo size="sm" inverted badge={isAdmin ? 'gold' : 'mint'} />
 
         <div className="flex items-center gap-2">
           {isAdmin ? (

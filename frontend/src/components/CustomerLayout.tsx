@@ -143,7 +143,7 @@ export function CustomerLayout() {
 
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="relative shrink-0 rounded-full ring-2 ring-[#C575F8]">
+                <div className="relative inline-flex shrink-0 items-center justify-center rounded-full p-0.5 ring-2 ring-[#C575F8]">
                   <UserAvatar
                     avatarId={user?.avatarId}
                     size="sm"

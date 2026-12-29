@@ -28,7 +28,7 @@ export function Logo({
       <img
         src={kabankoLogoMark}
         alt="KabanKo logo"
-        className={`${sizing.img} shrink-0 object-contain drop-shadow-[0_4px_10px_rgba(6,78,59,0.16)]`}
+        className={`${sizing.img} shrink-0 object-contain`}
       />
       <div className="min-w-0">
         <div

@@ -14,8 +14,10 @@ import {
   Users,
 } from 'lucide-react';
 import { ConfirmModal } from '../../components/ConfirmModal';
+import { StampSticker } from '../../components/KabanKoStickers';
 import { MyQrModal } from '../../components/MyQrModal';
 import { ScanQrModal } from '../../components/ScanQrModal';
+import { SplitPesoAmount } from '../../components/SplitPesoAmount';
 import { TransactionFlowStage } from '../../components/TransactionFlowStage';
 import { UserAvatar } from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
@@ -45,6 +47,8 @@ const STEPS: { id: TransferStep; label: string }[] = [
   { id: 'amount', label: 'Amount' },
   { id: 'receipt', label: 'Receipt' },
 ];
+
+const QUICK_SEND_AMOUNTS = ['100', '250', '500', '1000'] as const;
 
 export function TransferPage() {
   const { user, refreshUser } = useAuth();
@@ -275,15 +279,44 @@ export function TransferPage() {
   const isProjectedNegative = remainingCents < 0n;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <header>
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Transfer</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Verify your recipient first, then confirm the exact peso amount.
-        </p>
+    <div className="mx-auto max-w-2xl space-y-5">
+      {/* Bold Charcoal Hero Header */}
+      <header className="relative overflow-hidden rounded-[2rem] bg-[#181818] p-5 text-white shadow-lg sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex rounded-full bg-[#C575F8] px-2.5 py-0.5 text-[10px] font-black tracking-widest text-[#181818] uppercase">
+              Peer-to-Peer
+            </span>
+            <h1 className="pt-0.5 text-3xl leading-tight font-black tracking-tight sm:text-[2.15rem]">
+              Transfer <span className="font-serif-accent text-[#C575F8]">fast.</span>
+            </h1>
+            <p className="text-xs font-medium text-white/65 sm:text-sm">
+              Verify your recipient first, then confirm the exact peso amount.
+            </p>
+          </div>
+          <StampSticker
+            lines={['PESO', 'MEETS', 'PEOPLE']}
+            className="hidden sm:inline-flex"
+          />
+        </div>
+
+        {step !== 'receipt' && !submitting ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/[0.07] px-4 py-3">
+            <span className="text-[10px] font-black tracking-[0.14em] text-white/55 uppercase">
+              Available Balance
+            </span>
+            <span className="text-white">
+              <SplitPesoAmount
+                value={user?.balance ?? 0}
+                className="text-xl sm:text-2xl"
+                centsClassName="text-sm text-[#D8FF54]"
+              />
+            </span>
+          </div>
+        ) : null}
       </header>
 
-      {/* Step indicator */}
+      {/* Neo-Brutalist Step Pills */}
       <ol aria-label="Transfer steps" className="grid grid-cols-3 gap-2">
         {STEPS.map((item, index) => {
           const isCompleted = index < activeStepIndex;
@@ -292,21 +325,21 @@ export function TransferPage() {
             <li
               key={item.id}
               aria-current={isCurrent ? 'step' : undefined}
-              className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold sm:text-sm ${
+              className={`flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-extrabold sm:text-sm ${
                 isCurrent
-                  ? 'border-brand bg-brand-soft text-brand'
+                  ? 'border-[#181818] bg-[#D8FF54] text-[#181818] dark:border-[#D8FF54]'
                   : isCompleted
-                    ? 'border-brand-border bg-emerald-50 text-emerald-800'
-                    : 'border-border bg-surface-card text-ink-muted'
+                    ? 'border-[#C575F8]/40 bg-[#C575F8]/20 text-[#581c87] dark:text-[#e9c4ff]'
+                    : 'border-border bg-surface-elevated text-ink-muted'
               }`}
             >
               <span
-                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-black ${
                   isCurrent
-                    ? 'bg-brand text-white'
+                    ? 'bg-[#181818] text-[#D8FF54]'
                     : isCompleted
-                      ? 'bg-accent text-white'
-                      : 'bg-slate-200 text-ink-muted'
+                      ? 'bg-[#C575F8] text-[#181818]'
+                      : 'bg-border text-ink-muted'
                 }`}
               >
                 {isCompleted ? <Check className="h-3 w-3" aria-hidden="true" /> : index + 1}
@@ -318,22 +351,13 @@ export function TransferPage() {
       </ol>
 
       {step === 'lookup' ? (
-        <section className="card-soft-solid rounded-3xl p-6 shadow-sm sm:p-8">
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-border bg-surface px-4 py-3.5">
-            <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
-              Available Balance
-            </span>
-            <span className="text-lg font-extrabold text-ink tabular-nums">
-              {formatPhp(user?.balance ?? 0)}
-            </span>
-          </div>
-
+        <section className="neo-card rounded-[2rem] p-5 sm:p-7">
           {/* QR Pay Actions */}
           <div className="mb-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <button
               type="button"
               onClick={() => setScanQrOpen(true)}
-              className="btn-kabanko-gradient inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl px-4 text-sm font-extrabold"
+              className="btn-kabanko-gradient inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-4 text-sm font-black"
             >
               <ScanLine className="h-4.5 w-4.5" aria-hidden="true" />
               <span>Scan QR to Send</span>
@@ -341,9 +365,9 @@ export function TransferPage() {
             <button
               type="button"
               onClick={() => setMyQrOpen(true)}
-              className="glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-ink transition-colors hover:border-brand"
+              className="neo-tile inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors hover:border-[#C575F8]"
             >
-              <QrCode className="h-4.5 w-4.5 text-brand" aria-hidden="true" />
+              <QrCode className="h-4.5 w-4.5 text-[#9333ea] dark:text-[#C575F8]" aria-hidden="true" />
               <span>Receive via My QR</span>
             </button>
           </div>
@@ -351,7 +375,7 @@ export function TransferPage() {
           {apiError ? (
             <div
               role="alert"
-              className="mb-5 flex items-start gap-3 rounded-lg border border-danger-border bg-danger-bg px-4 py-3 text-danger-text"
+              className="mb-5 flex items-start gap-3 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-danger-text"
             >
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
               <div className="min-w-0 text-sm">
@@ -365,8 +389,8 @@ export function TransferPage() {
 
           {recentContacts.length > 0 ? (
             <div className="mb-6">
-              <div className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-brand uppercase">
-                <Users className="h-3.5 w-3.5" aria-hidden="true" />
+              <div className="mb-2.5 flex items-center gap-1.5 text-[11px] font-black tracking-[0.12em] text-ink-muted uppercase">
+                <Users className="h-3.5 w-3.5 text-[#C575F8]" aria-hidden="true" />
                 <span>Recent Contacts</span>
               </div>
               <div className="flex gap-2.5 overflow-x-auto pb-1">
@@ -377,10 +401,12 @@ export function TransferPage() {
                     disabled={lookingUp}
                     onClick={() => void lookupAccountNumber(contact.accountNumber)}
                     title={`${contact.fullName} (${contact.accountNumber})`}
-                    className="flex min-w-[92px] shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 px-3 py-2.5 text-center transition-all hover:border-brand hover:bg-emerald-50 disabled:opacity-60"
+                    className="flex min-w-[96px] shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-border bg-surface px-3 py-3 text-center transition-all hover:border-[#C575F8] hover:bg-[#C575F8]/12 disabled:opacity-60"
                   >
-                    <UserAvatar avatarId={contact.avatarId} size="md" alt={`${contact.fullName} avatar`} />
-                    <span className="max-w-[84px] truncate text-xs font-bold text-ink">
+                    <span className="inline-flex items-center justify-center rounded-full p-0.5 ring-2 ring-[#C575F8]">
+                      <UserAvatar avatarId={contact.avatarId} size="md" alt={`${contact.fullName} avatar`} />
+                    </span>
+                    <span className="max-w-[84px] truncate text-xs font-extrabold text-ink">
                       {contact.firstName}
                     </span>
                     <span className="font-mono text-[10px] font-medium text-ink-muted tabular-nums">
@@ -396,7 +422,7 @@ export function TransferPage() {
             <div>
               <label
                 htmlFor="transfer-recipient-account"
-                className="block text-sm font-semibold text-ink-secondary"
+                className="block text-xs font-black tracking-[0.12em] text-ink-muted uppercase"
               >
                 Recipient account number
               </label>
@@ -415,10 +441,10 @@ export function TransferPage() {
                 aria-invalid={Boolean(accountError)}
                 aria-describedby={accountError ? 'transfer-account-error' : 'transfer-account-hint'}
                 placeholder="0917 123 4567"
-                className="mt-1.5 block min-h-[48px] w-full rounded-2xl border border-emerald-200 bg-emerald-50/35 px-3.5 font-mono text-base font-semibold tracking-wide text-ink tabular-nums placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-subtle focus:border-brand focus:bg-white"
+                className="mt-2 block min-h-[54px] w-full rounded-2xl border-2 border-border bg-surface px-4 font-mono text-lg font-black tracking-wide text-ink tabular-nums placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-subtle focus:border-[#181818] focus:bg-surface-elevated focus:outline-none dark:focus:border-[#D8FF54]"
               />
               {accountError ? (
-                <p id="transfer-account-error" className="mt-1.5 text-xs font-medium text-danger-text">
+                <p id="transfer-account-error" className="mt-1.5 text-xs font-semibold text-danger-text">
                   {accountError}
                 </p>
               ) : (
@@ -432,7 +458,7 @@ export function TransferPage() {
             <button
               type="submit"
               disabled={lookingUp}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#181818] px-5 text-sm font-black text-[#D8FF54] transition-opacity hover:opacity-90 disabled:opacity-60 dark:bg-[#D8FF54] dark:text-[#181818]"
             >
               {lookingUp ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -446,21 +472,21 @@ export function TransferPage() {
       ) : null}
 
       {step === 'amount' && recipient ? (
-        <section className="card-soft-solid rounded-3xl p-6 shadow-sm sm:p-8">
-          {/* Verified recipient confirmation card */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-brand-border bg-brand-soft p-4">
+        <section className="neo-card rounded-[2rem] p-5 sm:p-7">
+          {/* Electric Lavender Verified Recipient Card */}
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#C575F8] p-4 text-[#181818]">
             <div className="flex min-w-0 items-start gap-3">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#181818] text-[#D8FF54]">
                 <UserCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-[11px] font-bold tracking-wider text-brand uppercase">
+                <p className="text-[10px] font-black tracking-widest uppercase opacity-75">
                   Verified recipient
                 </p>
-                <p className="mt-0.5 truncate text-base font-extrabold text-ink">
+                <p className="mt-0.5 truncate text-base font-black">
                   {recipient.recipientName}
                 </p>
-                <p className="font-mono text-xs font-semibold text-ink-secondary tabular-nums">
+                <p className="font-mono text-xs font-bold tabular-nums opacity-85">
                   {recipient.accountNumber}
                 </p>
               </div>
@@ -468,7 +494,7 @@ export function TransferPage() {
             <button
               type="button"
               onClick={handleChangeRecipient}
-              className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-brand-border bg-white px-3.5 text-xs font-bold text-brand transition-colors hover:bg-emerald-50"
+              className="inline-flex min-h-[36px] items-center justify-center rounded-full bg-[#FFFFFF] px-4 text-xs font-extrabold text-[#181818] transition-colors hover:bg-[#D8FF54]"
             >
               Change
             </button>
@@ -477,7 +503,7 @@ export function TransferPage() {
           {apiError ? (
             <div
               role="alert"
-              className="mb-5 flex items-start gap-3 rounded-lg border border-danger-border bg-danger-bg px-4 py-3 text-danger-text"
+              className="mb-5 flex items-start gap-3 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-danger-text"
             >
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
               <div className="min-w-0 text-sm">
@@ -491,21 +517,49 @@ export function TransferPage() {
 
           <form onSubmit={handleOpenConfirm} noValidate className="space-y-5">
             <div>
+              <p className="mb-2 text-xs font-black tracking-[0.12em] text-ink-muted uppercase">
+                Quick pick
+              </p>
+              <div className="grid grid-cols-4 gap-2">
+                {QUICK_SEND_AMOUNTS.map((val) => {
+                  const selected = amountInput.trim() === val;
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => {
+                        setAmountInput(val);
+                        setAmountError(null);
+                      }}
+                      className={`min-h-[38px] rounded-full border text-xs font-black tabular-nums transition-all ${
+                        selected
+                          ? 'border-[#181818] bg-[#D8FF54] text-[#181818] dark:border-[#D8FF54]'
+                          : 'border-border bg-surface text-ink hover:border-[#181818]'
+                      }`}
+                    >
+                      ₱{Number(val).toLocaleString('en-PH')}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <label
                   htmlFor="transfer-amount"
-                  className="block text-sm font-semibold text-ink-secondary"
+                  className="block text-xs font-black tracking-[0.12em] text-ink-muted uppercase"
                 >
                   Amount (PHP)
                 </label>
-                <span className="text-xs font-medium text-ink-muted tabular-nums">
+                <span className="text-xs font-semibold text-ink-muted tabular-nums">
                   Available: {formatPhp(user?.balance ?? 0)}
                 </span>
               </div>
-              <div className="relative mt-1.5">
+              <div className="relative mt-2">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-bold text-ink-muted"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-black text-ink-muted"
                 >
                   ₱
                 </span>
@@ -522,11 +576,11 @@ export function TransferPage() {
                   aria-invalid={Boolean(amountError)}
                   aria-describedby={amountError ? 'transfer-amount-error' : 'transfer-amount-hint'}
                   placeholder="0.00"
-                  className="block min-h-[48px] w-full rounded-lg border border-border-control bg-surface-card py-2 pl-9 pr-4 text-base font-bold text-ink tabular-nums placeholder:font-normal placeholder:text-ink-subtle focus:border-brand"
+                  className="block min-h-[60px] w-full rounded-2xl border-2 border-border bg-surface py-2 pl-12 pr-4 text-3xl font-black text-ink tabular-nums placeholder:font-bold placeholder:text-ink-subtle focus:border-[#181818] focus:bg-surface-elevated focus:outline-none dark:focus:border-[#D8FF54]"
                 />
               </div>
               {amountError ? (
-                <p id="transfer-amount-error" className="mt-1.5 text-xs font-medium text-danger-text">
+                <p id="transfer-amount-error" className="mt-1.5 text-xs font-semibold text-danger-text">
                   {amountError}
                 </p>
               ) : (
@@ -540,13 +594,13 @@ export function TransferPage() {
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="transfer-note"
-                  className="block text-sm font-semibold text-ink-secondary"
+                  className="block text-xs font-black tracking-[0.12em] text-ink-muted uppercase"
                 >
                   Note (optional)
                 </label>
                 <span
-                  className={`text-xs tabular-nums ${
-                    note.trim().length > MAX_NOTE_LENGTH ? 'font-semibold text-danger-text' : 'text-ink-muted'
+                  className={`text-xs font-bold tabular-nums ${
+                    note.trim().length > MAX_NOTE_LENGTH ? 'text-danger-text' : 'text-ink-muted'
                   }`}
                 >
                   {note.trim().length}/{MAX_NOTE_LENGTH}
@@ -564,10 +618,10 @@ export function TransferPage() {
                 aria-invalid={Boolean(noteError)}
                 aria-describedby={noteError ? 'transfer-note-error' : undefined}
                 placeholder="e.g. Dinner split"
-                className="mt-1.5 block w-full resize-none rounded-lg border border-border-control bg-surface-card px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:border-brand"
+                className="mt-2 block w-full resize-none rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-subtle focus:border-[#181818] focus:bg-surface-elevated focus:outline-none dark:focus:border-[#D8FF54]"
               />
               {noteError ? (
-                <p id="transfer-note-error" className="mt-1.5 text-xs font-medium text-danger-text">
+                <p id="transfer-note-error" className="mt-1.5 text-xs font-semibold text-danger-text">
                   {noteError}
                 </p>
               ) : null}
@@ -575,7 +629,7 @@ export function TransferPage() {
 
             <button
               type="submit"
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-hover active:bg-brand-deep"
+              className="btn-kabanko-gradient inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-black transition-all active:scale-[0.99]"
             >
               <span>Continue</span>
             </button>
@@ -596,7 +650,7 @@ export function TransferPage() {
       {step === 'receipt' && receipt ? (
         <section
           aria-label="Transfer receipt"
-          className="animate-stagger-1 space-y-5 rounded-3xl border border-brand-border bg-surface-card p-5 shadow-sm sm:p-6"
+          className="neo-card animate-stagger-1 space-y-5 rounded-[2rem] p-5 sm:p-6"
         >
           <TransactionFlowStage
             mode="transfer"
@@ -606,25 +660,27 @@ export function TransferPage() {
             recipientName={receipt.counterpartyName ?? recipient?.recipientName}
           />
           <div className="text-center">
-            <h2 className="text-xl font-extrabold text-ink">Transfer Complete</h2>
-            <p className="mt-1 text-sm font-medium text-brand">{receipt.wittyMessage}</p>
+            <h2 className="text-xl font-black text-ink">Transfer Complete</h2>
+            <p className="mt-1 text-sm font-semibold text-[#7e22ce] dark:text-[#C575F8]">
+              {receipt.wittyMessage}
+            </p>
           </div>
 
-          <dl className="mt-6 divide-y divide-border rounded-xl border border-border bg-surface">
+          <dl className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5">
-              <dt className="text-xs font-semibold text-ink-muted">Reference Number</dt>
+              <dt className="text-xs font-bold text-ink-muted">Reference Number</dt>
               <dd className="flex items-center gap-2">
-                <span className="font-mono text-sm font-bold text-ink tabular-nums">
+                <span className="font-mono text-sm font-black text-ink tabular-nums">
                   {receipt.referenceNumber}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyReference}
                   aria-label="Copy reference number"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-white text-ink-muted transition-colors hover:bg-slate-100 hover:text-ink"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface-elevated text-ink-muted transition-colors hover:bg-[#D8FF54] hover:text-[#181818]"
                 >
                   {copiedRef ? (
-                    <Check className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
@@ -633,46 +689,46 @@ export function TransferPage() {
             </div>
 
             <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-              <dt className="text-xs font-semibold text-ink-muted">Recipient</dt>
-              <dd className="text-right text-sm font-bold text-ink">
+              <dt className="text-xs font-bold text-ink-muted">Recipient</dt>
+              <dd className="text-right text-sm font-black text-ink">
                 {receipt.counterpartyName ?? recipient?.recipientName ?? 'Recipient'}
               </dd>
             </div>
 
             {receipt.counterpartyAccountNumber ? (
               <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-                <dt className="text-xs font-semibold text-ink-muted">Account Number</dt>
-                <dd className="font-mono text-sm font-semibold text-ink tabular-nums">
+                <dt className="text-xs font-bold text-ink-muted">Account Number</dt>
+                <dd className="font-mono text-sm font-bold text-ink tabular-nums">
                   {receipt.counterpartyAccountNumber}
                 </dd>
               </div>
             ) : null}
 
             <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-              <dt className="text-xs font-semibold text-ink-muted">Amount Sent</dt>
-              <dd className="text-base font-extrabold text-ink tabular-nums">
+              <dt className="text-xs font-bold text-ink-muted">Amount Sent</dt>
+              <dd className="rounded-full bg-[#F44398] px-3 py-0.5 text-sm font-black text-white tabular-nums">
                 -{formatPhp(receipt.amount)}
               </dd>
             </div>
 
             <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-              <dt className="text-xs font-semibold text-ink-muted">New Balance</dt>
-              <dd className="text-base font-extrabold text-brand tabular-nums">
+              <dt className="text-xs font-bold text-ink-muted">New Balance</dt>
+              <dd className="text-base font-black text-ink tabular-nums">
                 {formatPhp(receipt.balanceAfter)}
               </dd>
             </div>
 
             <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-              <dt className="text-xs font-semibold text-ink-muted">Status</dt>
+              <dt className="text-xs font-bold text-ink-muted">Status</dt>
               <dd>
-                <span className="inline-flex rounded-full border border-brand-border bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-brand">
+                <span className="inline-flex rounded-full bg-[#181818] px-2.5 py-0.5 text-[11px] font-black text-[#D8FF54] dark:bg-[#D8FF54] dark:text-[#181818]">
                   {receipt.status}
                 </span>
               </dd>
             </div>
 
             <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-              <dt className="text-xs font-semibold text-ink-muted">Date &amp; Time</dt>
+              <dt className="text-xs font-bold text-ink-muted">Date &amp; Time</dt>
               <dd className="text-sm font-medium text-ink">
                 {formatManilaDateTime(receipt.createdAt)}
               </dd>
@@ -680,24 +736,24 @@ export function TransferPage() {
 
             {receipt.note ? (
               <div className="flex items-start justify-between gap-4 px-4 py-3.5">
-                <dt className="shrink-0 text-xs font-semibold text-ink-muted">Note</dt>
+                <dt className="shrink-0 text-xs font-bold text-ink-muted">Note</dt>
                 <dd className="text-right text-sm text-ink-secondary">{receipt.note}</dd>
               </div>
             ) : null}
           </dl>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
               onClick={handleStartOver}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+              className="btn-kabanko-gradient inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-black transition-all"
             >
               <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
               <span>Send Another Transfer</span>
             </button>
             <Link
               to="/dashboard"
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-border-control bg-surface-card px-4 text-sm font-semibold text-ink transition-colors hover:bg-slate-100"
+              className="neo-tile inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-all"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Back to Dashboard</span>
