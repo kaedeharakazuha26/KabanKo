@@ -15,6 +15,16 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [2.0.2] - 2026-12-29
+
+### Fixed
+- **Mobile Admin Notification Popover Clipping (`AdminLayout.tsx`):** Switched mobile positioning from `absolute right-0` (which pushed the left side off-screen on phones) to viewport-centered `fixed inset-x-3 top-14` while preserving `md:absolute md:right-0 md:w-[350px]` on desktop. Hardened dark-mode popover opacity (`#1e1e1e`) so Acid Lime cards never bleed through notification text.
+
+### Docs
+- Updated `README.md` and `docs/screenshots/` with the new Neo-Brutalist Zine UI in **both Light Mode & Dark Mode** (plus PWA & fast native QR scanner notes through `v2.0.2`).
+
+---
+
 ## [2.0.1] - 2026-12-29
 
 ### Added & Changed

@@ -1,80 +1,87 @@
 <div align="center">
 
-<img src="frontend/src/assets/barya-avatar.png" alt="Barya — the KabanKo mascot" width="150" />
+<img src="frontend/src/assets/barya-avatar.png" alt="Barya — the KabanKo mascot" width="146" />
 
 # KabanKo
 
 > **"Your kaban, your rules."**
 
-[![Version](https://img.shields.io/badge/version-v1.14.0-1f6b36?style=flat-square)](CHANGELOG.md)
-[![Java](https://img.shields.io/badge/Java-25%20LTS-0c2e22?style=flat-square&logo=openjdk&logoColor=white)](backend/pom.xml)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-2ec7a0?style=flat-square&logo=springboot&logoColor=white)](backend/pom.xml)
-[![React](https://img.shields.io/badge/React-19-0a0a0a?style=flat-square&logo=react&logoColor=d9f970)](frontend/package.json)
-[![Live Demo](https://img.shields.io/badge/Live%20App-kabanko.vercel.app-d9f970?style=flat-square&labelColor=0c2e22)](https://kabanko.vercel.app)
+[![Version](https://img.shields.io/badge/version-v2.0.2-D8FF54?style=flat-square&labelColor=181818)](CHANGELOG.md)
+[![Java](https://img.shields.io/badge/Java-25%20LTS-181818?style=flat-square&logo=openjdk&logoColor=D8FF54)](backend/pom.xml)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-C575F8?style=flat-square&logo=springboot&logoColor=181818)](backend/pom.xml)
+[![React](https://img.shields.io/badge/React-19-181818?style=flat-square&logo=react&logoColor=D8FF54)](frontend/package.json)
+[![PWA](https://img.shields.io/badge/PWA-Installable-D8FF54?style=flat-square&labelColor=181818)](frontend/vite.config.ts)
+[![Live Demo](https://img.shields.io/badge/Live%20App-kabanko.vercel.app-C575F8?style=flat-square&labelColor=181818)](https://kabanko.vercel.app)
 
-KabanKo is a full-stack Filipino-inspired banking simulation built with **Java 25 + Spring Boot 3.5**, **React 19 + TypeScript + Tailwind CSS v4**, and **PostgreSQL 17 on Supabase** — combining serious fintech backend engineering (`BigDecimal`, `NUMERIC(19,2)`, pessimistic row locks, immutable double-entry ledger, stateless JWT revocation) with a frosted-glass light/dark UI, **QR Pay**, and *petsa de peligro* humor.
+KabanKo is a full-stack Filipino-inspired digital banking simulation built with **Java 25 + Spring Boot 3.5**, **React 19 + TypeScript + Tailwind CSS v4**, and **PostgreSQL 17 on Supabase** — combining serious fintech backend engineering (`BigDecimal`, `NUMERIC(19,2)`, pessimistic row locks, immutable double-entry ledger, stateless JWT revocation) with an original **Neo-Brutalist Zine** UI (**Acid Lime `#D8FF54`**, **Electric Lavender `#C575F8`**, **Deep Charcoal `#181818`**), **Light & Dark modes**, **QR Pay**, and an **installable PWA**.
 
 **[Live App](https://kabanko.vercel.app)** &middot; **[Admin Portal](https://kabanko.vercel.app/admin/login)** &middot; **[API Health](https://kabanko-api.onrender.com/api/health)** &middot; **[Changelog](CHANGELOG.md)**
 
 </div>
 
 > [!NOTE]
-> **Cloud-Only Architecture:** KabanKo runs in production on **Vercel + Render + Supabase PostgreSQL** (`ap-southeast-1`, Singapore). **LAN mode is intentionally disabled** — Spring Boot serves the REST API only, and React is deployed as an independent SPA on Vercel.
+> **Cloud-Only Architecture:** KabanKo runs in production on **Vercel + Render + Supabase PostgreSQL** (`ap-southeast-1`, Singapore). **LAN mode is intentionally disabled** — Spring Boot serves the REST API only, and React is deployed as an independent SPA/PWA on Vercel.
 
 ---
 
-## Screenshots
+## Screenshots (v2.0.2 Neo-Brutalist Zine UI)
 
-### Customer Portal & Login (Light Frosted Glass)
+### Login & Customer Dashboard — Light Mode & Dark Mode
 
-| Login Page (Live Production) | Customer Dashboard (`My QR` & `Scan QR`) |
+| Login Page (Production — No Demo Box) | Customer Dashboard — Light Mode |
 | :---: | :---: |
-| <img src="docs/screenshots/login.jpg" alt="KabanKo Login Page" width="100%" /> | <img src="docs/screenshots/dashboard.jpg" alt="KabanKo Customer Dashboard" width="100%" /> |
+| <img src="docs/screenshots/login.jpg" alt="KabanKo Login Page" width="100%" /> | <img src="docs/screenshots/dashboard.jpg" alt="KabanKo Customer Dashboard (Light Mode)" width="100%" /> |
 
-### KabanKo QR Pay (Receive & Scan to Send)
-
-| My KabanKo QR (Per-User + Request Amount) | Scan KabanKo QR (Live Camera + Image Upload) |
+| Customer Dashboard — Dark Mode | Transfer Page — Dark Mode |
 | :---: | :---: |
-| <img src="docs/screenshots/my-qr.jpg" alt="My KabanKo QR Modal" width="100%" /> | <img src="docs/screenshots/scan-qr.jpg" alt="Scan KabanKo QR Modal" width="100%" /> |
+| <img src="docs/screenshots/dashboard-dark.jpg" alt="KabanKo Customer Dashboard (Dark Mode)" width="100%" /> | <img src="docs/screenshots/transfer.jpg" alt="KabanKo Transfer Page (Dark Mode)" width="100%" /> |
 
-### Administrator Portal (Dark Frosted Glass) & Database
+### KabanKo QR Pay & Mobile Experience
 
-| Admin Overview (Bento KPIs & Volume Charts) | Inspect User Modal |
+| My KabanKo QR (Pure-White Quiet Zone) | Scan KabanKo QR (Native Fast Scanner) | Mobile Dashboard (Light) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/my-qr.jpg" alt="My KabanKo QR Modal" width="100%" /> | <img src="docs/screenshots/scan-qr.jpg" alt="Scan KabanKo QR Modal" width="100%" /> | <img src="docs/screenshots/dashboard-mob.jpg" alt="KabanKo Mobile Dashboard" width="220" /> |
+
+### Administrator Portal — Light Mode, Dark Mode & Database
+
+| Admin Overview — Light Mode | Admin Overview — Dark Mode |
 | :---: | :---: |
-| <img src="docs/screenshots/admin-dashboard.jpg" alt="Admin Dashboard Overview" width="100%" /> | <img src="docs/screenshots/admin-users-modal.jpg" alt="Admin Inspect User Modal" width="100%" /> |
+| <img src="docs/screenshots/admin-dashboard.jpg" alt="Admin Dashboard (Light Mode)" width="100%" /> | <img src="docs/screenshots/admin-dashboard-dark.jpg" alt="Admin Dashboard (Dark Mode)" width="100%" /> |
 
-| Admin Settings & Change Password | Supabase Schema Visualizer (`kabanko-db`) |
-| :---: | :---: |
-| <img src="docs/screenshots/admin-settings.jpg" alt="Admin Settings Page" width="100%" /> | <img src="docs/screenshots/supabase-schema.jpg" alt="Supabase Schema Visualizer" width="100%" /> |
+| Inspect User Modal (Portaled) | Admin Settings & Change Password | Supabase Schema Visualizer (`kabanko-db`) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/admin-users-modal.jpg" alt="Admin Inspect User Modal" width="100%" /> | <img src="docs/screenshots/admin-settings.jpg" alt="Admin Settings Page" width="100%" /> | <img src="docs/screenshots/supabase-schema.jpg" alt="Supabase Schema Visualizer" width="100%" /> |
 
 ---
 
 ## Features at a Glance
 
+### Neo-Brutalist Zine Design (`v2.0.x`)
+- **100% Original KabanKo Identity:** Acid Lime (`#D8FF54`), Electric Lavender (`#C575F8`), Deep Charcoal (`#181818`), Elevated Dark (`#232323`), Pure White (`#FFFFFF`), Cool Tile Gray (`#F5F5F7`), and category accents (`#F44398`, `#FF9B3D`, `#5CA9FB`).
+- **Typography & Stickers:** **`Inter Tight`** geometric grotesque headings/body paired with **`Instrument Serif`** italic emphasis words, plus pure-CSS/SVG stickers (`ZineTapeSticker`, `TornBadgeSticker`, `StampSticker`, `LimeDoodlePill`, `SmileySticker`) and `SplitPesoAmount` (bold whole pesos + smaller raised centavos).
+- **Matching Geometric Brand Mark:** Crisp Acid Lime `K` + vault pediment + Electric Lavender `₱` coin inside a `#181818` squircle across the app, favicon, QR center badge, and PWA launcher icons.
+- **Full Light Mode & Dark Mode:** Toggleable across every customer, admin, and auth screen with smooth View Transitions and persisted `localStorage` preference (`kabanko_theme`).
+
 ### Customer Portal
 - **Email or PH Mobile Authentication:** Sign up with full name, email address, required **Philippine mobile number** (`09XXXXXXXXX` / `+63` normalized automatically as your account number), password, and confirm password — assigns a random SVG avatar from 12 choices. Sign in with either your email or mobile number.
-- **Dashboard Workspace:** Deep-forest balance hero with hide/show toggle, electric-lime sparkline, time-range pills (`1W` / `1M` / `3M` / `1Y` / `ALL`), interactive metallic **`KabanKoCardDeck`** (`Graphite` / `Evergreen` / `Pearl`), **Send Again** recent contacts, striped mint **Activity Dynamics** chart, and latest ledger activity.
-- **QR Pay (Generate, Receive & Scan to Send):**
-  - **My QR:** Per-user QR code with KabanKo center logo badge (`qrcode.react`), optional **request specific amount & note** toggle, **Copy Pay Link**, and branded **Download QR PNG** export.
-  - **Scan QR:** Built-in scanner (`html5-qrcode`) supporting **Live Camera** and **Upload QR Image** fallback — decodes deep-link URLs (`/transfer?to=09XXXXXXXXX&amount=...&note=...`), verifies the real recipient on the backend, and jumps straight to the Amount / Confirm step.
-- **Cash In & 2-Step Transfers:** Preset top-up chips (`₱100`, `₱500`, `₱1,000`, `₱5,000`) or custom amounts (`₱1.00`–`₱1,000,000.00`), two-step recipient verification, **Recent Contacts**, animated checkout stage (`TransactionFlowStage`), deadlock-safe atomic transfers, and unique `TXN-YYYYMMDD-XXXXXX` receipts.
-- **Transaction History:** Filterable paginated ledger (`ALL`, `CASH_IN`, `INCOMING`, `OUTGOING`) including `REVERSAL` rows, counterparties, reference numbers, notes, Manila timestamps, and running `balanceAfter`.
-- **Tabbed Settings (`/settings`):**
-  1. **Account Settings:** Light/Dark frosted glass theme toggle, 12-avatar profile picture picker, account status summary, and change password (revokes older sessions).
-  2. **Report Issue:** Preset issue categories with instant answers, custom `Other` option, and optional `TXN-...` reference attachment.
-  3. **Security Activity Logs:** Personal login, logout, password-change, and account status events.
+- **Streamlined Dashboard Workspace:** Tilted Acid Lime **`KabanKoCardDeck`** (`Lime` / `Lavender` / `Obsidian`), unobstructed `Total Balance` with hide/show toggle, copyable PH mobile pill, single-row 4-tile Quick Actions (`Top up`, `Send funds`, `Ledger`, `Settings`), dedicated Electric Lavender **QR Pay** banner (`My QR` / `Scan QR`), desktop **"What do you want to do *today?*"** action stack, **Send Again** recent contacts, Charcoal **`Your Flow`** multi-segment Donut Chart (with **Bars** toggle), and **Recent Transactions**.
+- **QR Pay (Generate, Receive & Fast Native Scan):**
+  - **My QR:** Per-user QR code with KabanKo center logo badge (`qrcode.react`), `.qr-pure-white` quiet zone for dark-mode scanning, optional **request specific amount & note** toggle, **Copy Pay Link**, and branded **Download QR PNG** export.
+  - **Scan QR:** Lightweight single-stream `<video>` + `getUserMedia` scanner using hardware-accelerated native **`BarcodeDetector`** (Chrome/Edge/Android) with a **`jsQR`** fallback (Safari/Firefox) for both live camera and **Upload Image** — plus Refocus, Flip, Zoom, and Flash/Torch controls.
+- **Redesigned Cash In, Transfer & Transactions:** Charcoal hero headers, live `SplitPesoAmount` *After Top Up* preview, tactile preset cards (`Snack fund`, `Milk tea run`, `Popular`, `Kaban boost`), two-step recipient verification, **Recent Contacts**, animated checkout stage (`TransactionFlowStage`), deadlock-safe atomic transfers, circular colored direction icon rows, and unique `TXN-YYYYMMDD-XXXXXX` receipts.
+- **Tabbed Settings (`/settings`):** Account Settings (theme toggle, 12-avatar picker, **Install KabanKo App** PWA card, change password), **Report Issue** (preset issues + instant answers + `Other` + optional `TXN-...` ref), and **Security Activity Logs**.
 
 ### Administrator Portal
-- **Role-Gated Admin Login (`/admin/login`):** Dedicated admin gate rejecting customer accounts (*"Nice hustle, wrong vault door."*).
-- **Bento Overview Dashboard (`/admin`):** System KPIs (total balance, active/disabled users, cash-in & transfer volumes, total transactions), stacked daily (`14d`) / monthly (`12m`) bar chart (`Asia/Manila`), and Volume Mix donut ring.
-- **User Management (`/admin/users`):** Search/filter customers, toggle `ACTIVE` / `DISABLED` status with confirmation, and inspect profiles, recent transactions, and security logs inside a centered modal (**password hashes never exposed**).
-- **Transactions & Atomic Reversals (`/admin/transactions`):** Filter platform-wide transactions and execute compensating double-entry **`REVERSAL`** entries on disputed transfers or cash-ins.
-- **Problem Reports Inbox & Notification Bell (`/admin/reports`):** Live notification bell for new user sign-ups and submitted reports, status/admin note updates, and one-click reversal from linked tickets.
-- **Admin Settings & Change Password (`/admin/settings`):** Appearance toggle, Admin Account summary, **Change Admin Password** (BCrypt-hashed, increments `tokenVersion`, refreshes active JWT), and admin security activity logs.
+- **Role-Gated Admin Login (`/admin/login`):** Rejects customer accounts (*"Nice hustle, wrong vault door."*).
+- **Bento Overview Dashboard (`/admin`):** Acid Lime System Balance hero KPI, active/disabled user pills, stacked `#D8FF54` + `#F44398` daily (`14d`) / monthly (`12m`) volume chart (`Asia/Manila`), Charcoal **Volume Mix** donut ring, and Period Breakdown table.
+- **User Management (`/admin/users`):** Search/filter customers, toggle `ACTIVE` / `DISABLED` status with confirmation, and inspect profiles, transactions, and security logs inside a centered portaled modal (**password hashes never exposed**).
+- **Transactions & Atomic Reversals (`/admin/transactions`):** Filter platform-wide transactions and execute compensating double-entry **`REVERSAL`** entries.
+- **Problem Reports Inbox & Viewport-Safe Notification Bell (`/admin/reports`):** Live unread notification bell (`fixed inset-x-3` on mobile, anchored popover on desktop) for new sign-ups and submitted reports, status/note updates, and one-click reversal from linked tickets.
+- **Admin Settings & Change Password (`/admin/settings`):** Theme toggle, **Install KabanKo App** PWA card, Admin Account summary, **Change Admin Password** (BCrypt, `tokenVersion` revocation, fresh JWT), and admin security activity logs.
 
-### Design & UX
-- **Translucent Frosted Glass Branding:** Fixed vivid ambient glow orbs (`AmbientGlassBackdrop`) behind frosted sidebars, cards, popovers, and mobile pill docks in both **Light** and **Dark** modes, plus diagonal View Transitions theme wipe and smooth route/tab animations.
-- **Viewport-Safe Modals:** All modals (`Inspect User`, `ConfirmModal`, `ReverseTransactionModal`, `MyQrModal`, `ScanQrModal`) render via `createPortal(..., document.body)` with backdrop blur.
+### Installable PWA
+- Powered by `vite-plugin-pwa` with Web App Manifest (`standalone`, `#181818` theme/background, shortcuts for **Cash In**, **Transfer**, and **Scan QR**), auto-updating Workbox service worker, `InstallAppCard`, and floating `OfflineBanner`.
+- **Banking-Safe Caching:** Caches static UI shell assets and Google Fonts only — `/api/**` and `*.onrender.com` are explicitly **`NetworkOnly`**.
 
 ---
 
@@ -82,21 +89,17 @@ KabanKo is a full-stack Filipino-inspired banking simulation built with **Java 2
 
 ```mermaid
 flowchart LR
-    User["Browser (Customer / Admin)"] --> Vercel["Vercel (React 19 + Vite SPA)<br/>kabanko.vercel.app"]
+    User["Browser / PWA (Customer & Admin)"] --> Vercel["Vercel (React 19 + Vite SPA)<br/>kabanko.vercel.app"]
     Vercel -->|"HTTPS REST + Bearer JWT<br/>(VITE_API_BASE_URL)"| Render["Render (Spring Boot 3.5 API)<br/>Docker Java 25 · Singapore"]
     Render -->|"JDBC IPv4 Session Pooler :5432<br/>(SSL Required)"| Supabase["Supabase (PostgreSQL 17)<br/>Flyway V1 → V3"]
 ```
 
-- **Production:** Frontend on **Vercel**, non-root Java `25` Alpine Docker API on **Render**, and **PostgreSQL 17** on **Supabase** (Singapore region).
-- **Local Dev & Tests:** H2 in PostgreSQL compatibility mode (`jdbc:h2:mem:kabanko;MODE=PostgreSQL;...`) with realistic seeded demo accounts (`juan@kabanko.ph`, `maria@kabanko.ph`, `admin`).
 - **Money Precision:** `BigDecimal` (scale 2) in Java and `NUMERIC(19,2)` in SQL — zero `float`/`double`.
 - **Stateless Auth & Instant Revocation:** HS256 JWT (`Authorization: Bearer <token>`) checked against `user.status == ACTIVE` and `claim.ver == user.tokenVersion` on every request.
 
 ---
 
 ## Database Schema (Flyway `V1`–`V3`)
-
-Migrations in [`backend/src/main/resources/db/migration/`](backend/src/main/resources/db/migration) run automatically on startup:
 
 | Migration | Tables / Changes |
 | --- | --- |
@@ -106,77 +109,23 @@ Migrations in [`backend/src/main/resources/db/migration/`](backend/src/main/reso
 
 ---
 
-## REST API Summary
-
-All errors share a consistent JSON envelope: `{ timestamp, status, error, message, wittyMessage, fieldErrors? }`.
-
-### Public & Auth
-| Method | Endpoint | Auth | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/health` | Public | `{ "status": "UP", "app": "KabanKo", "version": "1.14.0" }` |
-| `POST` | `/api/auth/register` | Public | Registers `CUSTOMER` + PH mobile account (`201 Created`) |
-| `POST` | `/api/auth/login` | Public | Login via email, username, or PH mobile number → JWT + profile |
-| `POST` | `/api/auth/logout` | Auth | Increments `tokenVersion` and records `LOGOUT` |
-| `GET` | `/api/auth/me` | Auth | Current user profile and account summary |
-
-### Customer (`/api/customer/**` — `ROLE_CUSTOMER`)
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/api/customer/dashboard` | Balance, totals, and recent 5 completed transactions |
-| `GET` | `/api/customer/contacts/recent` | Recent transfer contacts for one-tap Send Again |
-| `POST` | `/api/customer/cash-in` | `{ amount, note? }` → receipt & updated balance |
-| `GET` | `/api/customer/accounts/lookup?accountNumber=...` | Verifies recipient account number & full name (also used after QR scan) |
-| `POST` | `/api/customer/transfers` | `{ recipientAccountNumber, amount, note? }` → deadlock-safe atomic transfer |
-| `GET` | `/api/customer/transactions?filter=&page=0&size=20` | Paginated history (`ALL`, `CASH_IN`, `INCOMING`, `OUTGOING`) |
-| `PUT` | `/api/customer/security/password` | Changes password, revokes older JWTs, returns fresh JWT |
-| `PUT` | `/api/customer/security/avatar` | Updates chosen SVG avatar ID |
-| `GET` | `/api/customer/security/logs` | Personal security activity logs |
-| `GET` / `POST` | `/api/customer/reports` | View own problem reports or submit a new issue with optional `TXN-...` ref |
-
-### Admin (`/api/admin/**` — `ROLE_ADMIN`)
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/api/admin/dashboard` | System-wide KPIs |
-| `GET` | `/api/admin/users?search=&status=&page=0&size=20` | Searchable paginated customer list |
-| `GET` | `/api/admin/users/{userId}` | Customer detail, transactions & security logs |
-| `PATCH` | `/api/admin/users/{userId}/status` | Activate / disable account (revokes JWTs on disable) |
-| `GET` | `/api/admin/transactions?search=&type=&page=0&size=20` | Platform-wide transaction monitor |
-| `POST` | `/api/admin/transactions/{referenceNumber}/reverse` | Atomic compensating double-entry reversal |
-| `GET` | `/api/admin/reports?period=daily\|monthly` | Aggregated 14-day / 12-month volume buckets (`Asia/Manila`) |
-| `GET` | `/api/admin/notifications` | Unread count & notification feed (`NEW_REPORT`, `NEW_USER`) |
-| `PATCH` / `POST` | `/api/admin/notifications/{id}/read` & `/read-all` | Mark notification(s) as read |
-| `GET` / `PATCH` | `/api/admin/reports-inbox` & `/{reportId}` | Manage submitted problem reports & open count (`/open-count`) |
-| `PUT` | `/api/admin/security/password` | Changes admin password, revokes older admin JWTs, returns fresh JWT |
-| `GET` | `/api/admin/security/logs` | Admin security activity logs |
-
----
-
 ## Tech Stack
 
 | Layer | Technology |
 | --- | --- |
 | **Backend** | Java `25` LTS, Spring Boot `3.5.16` (Web, Data JPA, Security, Validation), Flyway (`V1`–`V3`), JJWT `0.12.6`, Maven Wrapper |
 | **Database** | PostgreSQL `17` (Supabase Session Pooler in prod), H2 in PostgreSQL mode (dev/test) |
-| **Frontend** | React `19`, TypeScript, Vite `8`, Tailwind CSS `v4`, React Router `7`, Axios, Lucide React |
-| **QR Pay** | `qrcode.react` (per-user QR generation + PNG export), `html5-qrcode` (live camera & uploaded image scan) |
-| **Testing** | JUnit 5 / Spring Boot Test (`69` backend tests), Vitest + Testing Library (`41` frontend tests) |
+| **Frontend** | React `19`, TypeScript, Vite `8`, Tailwind CSS `v4`, React Router `7`, Axios, Lucide React, `Inter Tight` + `Instrument Serif` |
+| **QR Pay & PWA** | `qrcode.react`, native `BarcodeDetector` + `jsQR`, `vite-plugin-pwa` (Workbox `NetworkOnly` for APIs) |
+| **Testing** | JUnit 5 / Spring Boot Test (`69` backend tests), Vitest + Testing Library (`43` frontend tests) |
 | **Deployment** | Docker (`eclipse-temurin:25-jre-alpine`), Render, Vercel, Supabase |
 
 ---
 
 ## Local Development
 
-### Prerequisites
-- **Java 25 LTS** (Maven Wrapper `mvnw` / `mvnw.cmd` is bundled)
-- **Node.js** & **npm**
-
-The default `dev` profile runs with in-memory H2 (PostgreSQL mode) and seeds **dev-only** accounts:
-- **Customer 1:** `juan@kabanko.ph` / `09171001001` / `Juan@1234`
-- **Customer 2:** `maria@kabanko.ph` / `09172002002` / `Maria@1234`
-- **Admin:** `admin` / `Admin@1234` (`/admin/login`)
-
 ```powershell
-# Windows PowerShell — Terminal 1 (Backend on :8080)
+# Windows PowerShell — Terminal 1 (Backend on :8080, dev H2 + seeded accounts)
 cd backend
 .\mvnw.cmd spring-boot:run
 
@@ -186,22 +135,16 @@ npm.cmd install
 npm.cmd run dev
 ```
 
+Seeded **dev-only** accounts:
+- **Customer 1:** `juan@kabanko.ph` / `09171001001` / `Juan@1234`
+- **Customer 2:** `maria@kabanko.ph` / `09172002002` / `Maria@1234`
+- **Admin:** `admin` / `Admin@1234` (`/admin/login`)
+
 ```powershell
 # Run tests & production builds
 cd backend; .\mvnw.cmd test
 cd frontend; npm.cmd test -- --run; npm.cmd run build
 ```
-
-*(On macOS/Linux, use `./mvnw` and `npm`.)*
-
----
-
-## Cloud Deployment (Supabase → Render → Vercel)
-
-1. **Supabase:** Create a PostgreSQL project (`ap-southeast-1`) and copy the **IPv4 Session Pooler** JDBC URL (`port 5432`, `sslmode=require`) and username (`postgres.<project-ref>`). Flyway automatically applies `V1`–`V3` on startup.
-2. **Render:** Deploy [`render.yaml`](render.yaml) (or Docker Web Service, `rootDir: backend`, `healthCheckPath: /api/health`) with `SPRING_PROFILES_ACTIVE=prod`, `DB_POOL_SIZE=5`, `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `JWT_SECRET` (≥ 32 bytes), `ALLOWED_ORIGINS`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME`, and `APP_TIMEZONE=Asia/Manila`.
-3. **Vercel:** Import the repo with **Root Directory** = `frontend` ([`frontend/vercel.json`](frontend/vercel.json) handles SPA rewrites) and set `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api`.
-4. **Wake-Up Note:** Free-tier Supabase pauses after **7 days** of DB inactivity (restore from dashboard); Free-tier Render sleeps after **15 minutes** (~30–60s cold start on first request).
 
 ---
 
@@ -213,6 +156,6 @@ KabanKo is a **banking simulation built strictly for educational and presentatio
 
 <div align="center">
 
-<sub>Built with Java 25, Spring Boot, React &amp; ☕ &middot; Version <strong>v1.14.0</strong> &middot; See <a href="CHANGELOG.md">CHANGELOG.md</a> for full release history.</sub>
+<sub>Built with Java 25, Spring Boot, React &amp; ☕ &middot; Version <strong>v2.0.2</strong> &middot; See <a href="CHANGELOG.md">CHANGELOG.md</a> for full release history.</sub>
 
 </div>

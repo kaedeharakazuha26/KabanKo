@@ -13,7 +13,7 @@ public class HealthController {
 
     private final String version;
 
-    public HealthController(@Value("${kabanko.version:2.0.1}") String version) {
+    public HealthController(@Value("${kabanko.version:2.0.2}") String version) {
         this.version = version;
     }
 
