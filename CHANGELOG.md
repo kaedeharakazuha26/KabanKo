@@ -15,6 +15,17 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.14.0] - 2026-12-29
+
+### Added
+- **KabanKo QR Pay (Receive via QR, Per-User QR Generation & Scan to Send):**
+  - Added `frontend/src/lib/qr.ts` to build/parse validated deep-link URLs (`/transfer?to=09XXXXXXXXX[&amount=...][&note=...]`) with zero credentials or trusted names embedded.
+  - Added **`MyQrModal.tsx`** (`qrcode.react`) with KabanKo center logo badge, optional **request specific amount & note** toggle, **Copy Pay Link**, and branded **Download QR PNG** card export.
+  - Added **`ScanQrModal.tsx`** (`html5-qrcode`) supporting both **Live Camera** scanning and **Upload QR Image** fallback, with clean camera shutdown and validation against non-KabanKo QR codes.
+  - Integrated **My QR** & **Scan QR** quick actions into `DashboardPage.tsx` and Step 1 of `TransferPage.tsx`, plus deep-link `?to=&amount=&note=&scan=1` handling that automatically runs backend recipient verification.
+
+---
+
 ## [1.13.3] - 2026-12-29
 
 ### Removed

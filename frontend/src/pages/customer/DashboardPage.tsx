@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeftRight,
@@ -10,12 +10,16 @@ import {
   EyeOff,
   History,
   PlusCircle,
+  QrCode,
   RefreshCw,
+  ScanLine,
   Settings,
 } from 'lucide-react';
 import { ActivityDynamicsCard } from '../../components/ActivityDynamicsCard';
 import { BaryaAvatar } from '../../components/BaryaMascot';
 import { KabanKoCardDeck } from '../../components/KabanKoCardDeck';
+import { MyQrModal } from '../../components/MyQrModal';
+import { ScanQrModal } from '../../components/ScanQrModal';
 import { UserAvatar } from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -64,6 +68,7 @@ const RANGE_PILLS = ['1W', '1M', '3M', '1Y', 'ALL'] as const;
 export function DashboardPage() {
   const { user } = useAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
   const [recentContacts, setRecentContacts] = useState<RecentContactDto[]>([]);
@@ -72,6 +77,8 @@ export function DashboardPage() {
   const [copiedAccount, setCopiedAccount] = useState(false);
   const [balanceHidden, setBalanceHidden] = useState(false);
   const [activeRange, setActiveRange] = useState<(typeof RANGE_PILLS)[number]>('1M');
+  const [myQrOpen, setMyQrOpen] = useState(false);
+  const [scanQrOpen, setScanQrOpen] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -368,10 +375,10 @@ export function DashboardPage() {
               </div>
             </section>
 
-            {/* Quick Action Circles (Acre Send / Top up / Ledger / Settings style) */}
+            {/* Quick Action Circles (Top up / Send / My QR / Scan QR / Ledger / Settings) */}
             <nav
               aria-label="Quick banking actions"
-              className="card-soft-solid grid grid-cols-4 gap-2 rounded-3xl p-3"
+              className="card-soft-solid grid grid-cols-3 gap-1.5 rounded-3xl p-3 sm:grid-cols-6"
             >
               <Link
                 to="/cash-in"
@@ -392,6 +399,30 @@ export function DashboardPage() {
                 </span>
                 <span className="text-[11px] font-bold text-ink">Send funds</span>
               </Link>
+
+              <button
+                type="button"
+                data-no-lift
+                onClick={() => setMyQrOpen(true)}
+                className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-all hover:-translate-y-0.5"
+              >
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand-soft text-brand shadow-2xs ring-1 ring-brand-border transition-transform duration-200 group-hover:scale-108">
+                  <QrCode className="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
+                <span className="text-[11px] font-bold text-ink">My QR</span>
+              </button>
+
+              <button
+                type="button"
+                data-no-lift
+                onClick={() => setScanQrOpen(true)}
+                className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-all hover:-translate-y-0.5"
+              >
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink shadow-2xs ring-1 ring-border transition-transform duration-200 group-hover:scale-108">
+                  <ScanLine className="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
+                <span className="text-[11px] font-bold text-ink">Scan QR</span>
+              </button>
 
               <Link
                 to="/transactions"
@@ -554,6 +585,27 @@ export function DashboardPage() {
           </div>
         </div>
       ) : null}
+
+      {dashboard ? (
+        <MyQrModal
+          open={myQrOpen}
+          accountNumber={dashboard.accountNumber}
+          holderName={user?.fullName ?? 'KabanKo User'}
+          onClose={() => setMyQrOpen(false)}
+        />
+      ) : null}
+
+      <ScanQrModal
+        open={scanQrOpen}
+        onClose={() => setScanQrOpen(false)}
+        onScanned={(payload) => {
+          setScanQrOpen(false);
+          const params = new URLSearchParams({ to: payload.accountNumber });
+          if (payload.amount) params.set('amount', payload.amount);
+          if (payload.note) params.set('note', payload.note);
+          navigate(`/transfer?${params.toString()}`);
+        }}
+      />
     </div>
   );
 }

@@ -7,11 +7,15 @@ import {
   Check,
   Copy,
   Loader2,
+  QrCode,
+  ScanLine,
   Search,
   UserCheck,
   Users,
 } from 'lucide-react';
 import { ConfirmModal } from '../../components/ConfirmModal';
+import { MyQrModal } from '../../components/MyQrModal';
+import { ScanQrModal } from '../../components/ScanQrModal';
 import { TransactionFlowStage } from '../../components/TransactionFlowStage';
 import { UserAvatar } from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
@@ -68,6 +72,8 @@ export function TransferPage() {
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<TransactionReceipt | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
+  const [myQrOpen, setMyQrOpen] = useState(false);
+  const [scanQrOpen, setScanQrOpen] = useState(false);
 
   const lookupAccountNumber = useCallback(async (rawNumber: string) => {
     setApiError(null);
@@ -117,13 +123,37 @@ export function TransferPage() {
 
   useEffect(() => {
     const preselected = searchParams.get('to');
+    const preAmount = searchParams.get('amount');
+    const preNote = searchParams.get('note');
+    const openScan = searchParams.get('scan') === '1';
+
+    if (preselected || preAmount || preNote || openScan) {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete('to');
+          next.delete('amount');
+          next.delete('note');
+          next.delete('scan');
+          return next;
+        },
+        { replace: true },
+      );
+    }
+
+    if (preAmount) {
+      const check = validateTransactionAmount(preAmount);
+      if (check.valid && check.normalizedAmount) {
+        setAmountInput(check.normalizedAmount);
+      }
+    }
+    if (preNote) {
+      setNote(preNote.slice(0, MAX_NOTE_LENGTH));
+    }
     if (preselected) {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        next.delete('to');
-        return next;
-      }, { replace: true });
       void lookupAccountNumber(preselected);
+    } else if (openScan) {
+      setScanQrOpen(true);
     }
   }, [searchParams, setSearchParams, lookupAccountNumber]);
 
@@ -289,13 +319,33 @@ export function TransferPage() {
 
       {step === 'lookup' ? (
         <section className="card-soft-solid rounded-3xl p-6 shadow-sm sm:p-8">
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-border bg-surface px-4 py-3.5">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-border bg-surface px-4 py-3.5">
             <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
               Available Balance
             </span>
             <span className="text-lg font-extrabold text-ink tabular-nums">
               {formatPhp(user?.balance ?? 0)}
             </span>
+          </div>
+
+          {/* QR Pay Actions */}
+          <div className="mb-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => setScanQrOpen(true)}
+              className="btn-kabanko-gradient inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl px-4 text-sm font-extrabold"
+            >
+              <ScanLine className="h-4.5 w-4.5" aria-hidden="true" />
+              <span>Scan QR to Send</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMyQrOpen(true)}
+              className="glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-ink transition-colors hover:border-brand"
+            >
+              <QrCode className="h-4.5 w-4.5 text-brand" aria-hidden="true" />
+              <span>Receive via My QR</span>
+            </button>
           </div>
 
           {apiError ? (
@@ -680,6 +730,30 @@ export function TransferPage() {
           if (!submitting) {
             setConfirmOpen(false);
           }
+        }}
+      />
+
+      {user?.accountNumber ? (
+        <MyQrModal
+          open={myQrOpen}
+          accountNumber={user.accountNumber}
+          holderName={user.fullName}
+          onClose={() => setMyQrOpen(false)}
+        />
+      ) : null}
+
+      <ScanQrModal
+        open={scanQrOpen}
+        onClose={() => setScanQrOpen(false)}
+        onScanned={(payload) => {
+          setScanQrOpen(false);
+          if (payload.amount) {
+            setAmountInput(payload.amount);
+          }
+          if (payload.note) {
+            setNote(payload.note);
+          }
+          void lookupAccountNumber(payload.accountNumber);
         }}
       />
     </div>
