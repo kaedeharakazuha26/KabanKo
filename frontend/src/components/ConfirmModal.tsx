@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Loader2, X } from 'lucide-react';
 
 export interface ConfirmModalProps {
@@ -115,11 +116,11 @@ export function ConfirmModal({
       ? 'bg-danger text-white hover:bg-danger-hover active:bg-red-900'
       : 'bg-brand text-white hover:bg-brand-hover active:bg-brand-deep';
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         aria-hidden="true"
-        className="fixed inset-0 bg-slate-900/60"
+        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
         onClick={() => {
           if (!loading) {
             onCancel();
@@ -182,6 +183,7 @@ export function ConfirmModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

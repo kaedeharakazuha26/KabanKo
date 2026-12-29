@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertCircle, Loader2, RotateCcw, X } from 'lucide-react';
 import { api, extractApiError } from '../lib/api';
 import { formatPhp } from '../lib/format';
@@ -97,11 +98,11 @@ export function ReverseTransactionModal({
     }
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         aria-hidden="true"
-        className="fixed inset-0 bg-slate-900/60"
+        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
         onClick={() => {
           if (!submitting) {
             onClose();
@@ -221,6 +222,7 @@ export function ReverseTransactionModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

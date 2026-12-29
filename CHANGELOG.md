@@ -15,6 +15,13 @@ Whenever adding or editing features, bump the version together in:
 
 ---
 
+## [1.13.2] - 2026-12-29
+
+### Fixed
+- **Clipped/mispositioned modals (`Inspect User`, `ConfirmModal`, `ReverseTransactionModal`):** Fixed a CSS containing-block trap where `fill-mode: both` on `route-enter`, `tab-panel-enter`, and `stagger-rise` animations left `transform`/`filter` permanently active on `<main>` ancestors, causing `position: fixed` modals to clip against `<main>` instead of centering over the viewport. Switched those animations to `backwards` with `transform: none; filter: none;`, excluded `.fixed`/`[role="dialog"]` from stagger animations, and rendered all three modals via `createPortal(..., document.body)` with soft backdrop blur.
+
+---
+
 ## [1.13.1] - 2026-12-29
 
 ### Fixed
