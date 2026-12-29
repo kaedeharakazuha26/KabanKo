@@ -370,18 +370,13 @@ export function AdminLayout() {
 
       {/* Main Content Area */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        {/* Glossy Utility Top Bar */}
-        <header className="glass-topbar sticky top-0 z-20 flex items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+        {/* Mobile glossy bar; desktop removes the navbar bar and keeps only floating utility buttons */}
+        <header className="admin-topbar sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-2.5 sm:px-6 md:static md:justify-end md:px-8 md:pt-4 md:pb-0">
           <div className="flex min-w-0 items-center gap-2 md:hidden">
             <Logo size="sm" badge="gold" />
             <span className="shrink-0 rounded-full border border-[#38cba0]/40 bg-[#38cba0]/14 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#0f5e48] uppercase dark:text-[#66e0be]">
               Admin
             </span>
-          </div>
-
-          <div className="hidden items-center gap-2 md:flex">
-            <span className="h-2 w-2 rounded-full bg-[#38cba0]" aria-hidden="true" />
-            <span className="text-xs font-bold text-ink-muted">Vault Control Center</span>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -421,7 +416,7 @@ export function AdminLayout() {
                 <div
                   role="region"
                   aria-label="Admin notifications"
-                  className="glass-sidebar animate-modal-enter absolute right-0 mt-2 w-[min(92vw,350px)] overflow-hidden rounded-3xl"
+                  className="glass-popover animate-modal-enter absolute right-0 z-50 mt-2 w-[min(92vw,350px)] overflow-hidden rounded-3xl"
                 >
                   <div className="flex items-center justify-between gap-2 border-b border-black/8 px-4 py-3 dark:border-white/10">
                     <div>
@@ -514,7 +509,7 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:py-6">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:pt-2 lg:pb-6">
           {/* Keyed wrapper animates every admin tab/page transition */}
           <div key={location.pathname} className="animate-route-enter">
             <Outlet />
