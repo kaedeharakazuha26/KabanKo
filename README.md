@@ -148,12 +148,6 @@ cd frontend; npm.cmd test -- --run; npm.cmd run build
 
 ---
 
-## Educational Disclaimer
-
-KabanKo is a **banking simulation built strictly for educational and presentation purposes**.
-- No real Philippine Pesos (`₱`), real bank accounts, SMS/email OTPs, or external payment networks are involved.
-- Never commit `.env` files, database passwords, or JWT secrets to Git. Use [`backend/.env.example`](backend/.env.example) and [`frontend/.env.example`](frontend/.env.example) as templates only.
-
 <div align="center">
 
 <sub>Built with Java 25, Spring Boot, React &amp; ☕ &middot; Version <strong>v2.0.2</strong> &middot; See <a href="CHANGELOG.md">CHANGELOG.md</a> for full release history.</sub>
